@@ -15,7 +15,9 @@
 
 ## Запуск
 
-На Windows запусти **`start.cmd`** или выполни из папки проекта:
+Онлайн-версия на GitHub Pages: **https://bal1st1k.github.io/yoruline/**
+
+Локально на Windows запусти **`start.cmd`** или выполни из папки проекта:
 
 ```powershell
 node server.cjs
