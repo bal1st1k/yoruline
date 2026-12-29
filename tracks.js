@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT · route studies traced from the owner's supplied reference maps.
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE · route studies traced from the owner's supplied reference maps.
  * These are playable schematic adaptations, not surveyed road coordinates.
  * Coordinates below are image-space centre lines, ordered START → FINISH.
  * No map in this collection is artificially closed into a circuit.
@@ -142,7 +142,7 @@
   for(const direction of ['east','west']){
     const line=direction==='east'?highwayLine:highwayLine.slice().reverse();
     tracks.push({id:'wangan-'+direction,name:'Wangan '+(direction==='east'?'East':'West'),family:'wangan',sceneryTheme:'wangan',traffic:true,closed:false,raceType:'sprint',width:210,lengthMeters:21600,difficulty:'Скоростная',accent:direction==='east'?'#73dbe9':'#f7ba72',scenerySeed:direction==='east'?4921:4922,
-      subtitle:direction==='east'?'К Токио. Через залив.':'К Канагаве. Сквозь ночь.',description:'Трёхполосное японское шоссе: '+(direction==='east'?'мост Цуруми-Цубаса, промышленный район, тоннель аэропорта и Ohi Tollgate.':'аэропорт, тоннель Тамагава и Ukima Tollgate.')+' Редкий попутный поток со столкновениями. За финиш — 1500 монет.',
+      subtitle:direction==='east'?'К Токио. Через залив.':'К Канагаве. Сквозь ночь.',description:'Трёхполосное японское шоссе: '+(direction==='east'?'мост Цуруми-Цубаса, промышленный район, тоннель аэропорта и Ohi Tollgate.':'аэропорт, тоннель Тамагава и Ukima Tollgate.')+' Редкий попутный поток со столкновениями. За финиш — 1500 кредитов.',
       sourceImage:'for promt/wangan midnight/трасы/wangan-'+direction+'/wangan-'+direction+'-img01.jpg',referenceNote:'Игровая адаптация предоставленной схемы Wangan Line.',controlPoints:line.map(([x,y])=>[(x-230)*65,(y-150)*65]),
       referencePhotos:[1,2,3,4].map(i=>'for promt/wangan midnight/трасы/wangan-'+direction+'/wangan-'+direction+'-0'+i+'.jpg')});
   }

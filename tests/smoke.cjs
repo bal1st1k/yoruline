@@ -151,9 +151,9 @@ function engineChecks() {
     }
     assert.equal(createTrack('missing').id, 'akina');
   });
-  check('the supplied 55 cars, 43 engines and 11 upgrades form a complete usable catalogue', () => {
-    assert.equal(cars.length, 55); assert.equal(engines.length, 43); assert.equal(upgrades.length, 11);
-    assert.equal(cars[0].id, 'ae85');
+  check('the supplied 66 cars, 56 engines and 11 upgrades form a complete usable catalogue', () => {
+    assert.equal(cars.length, 66); assert.equal(engines.length, 56); assert.equal(upgrades.length, 11);
+    assert.equal(cars.find(car=>!car.shopExclusive).id, 'ae85');
     assert.equal(new Set(cars.map(car => car.id)).size, cars.length);
     for (let i = 0; i < cars.length; i++) {
       const car = cars[i], build = computeBuild(car.id);
@@ -162,7 +162,7 @@ function engineChecks() {
       assert.equal(build.weightKg, car.weightKg);
       assert.equal(build.engineId, car.stockEngineId);
       assert.equal(getSwapPrice(car.id, car.stockEngineId), 0);
-      assert.ok(car.price >= 6000);
+      assert.ok(car.price >= (car.brand==='ВАЗ'?1800:6000));
       if (i) {
         assert.ok(car.powerToWeight >= cars[i - 1].powerToWeight);
         if(!car.shopExclusive){const previous=cars.slice(0,i).filter(item=>!item.shopExclusive).at(-1);if(previous)assert.ok(car.price>=previous.price);}
@@ -353,8 +353,14 @@ function engineChecks() {
     const lines = wet.racingLines;
     assert.equal(lines.length, 10);
     assert.equal(new Set(lines.map(line => line.points.map(({ x, y }) => x + ',' + y).join(';'))).size, 10);
-    assert.equal(new Set(dry.rivals.map(rival => rival.lineRank)).size, 3);
-    assert.equal(dry.rivals[0].lineRank, 1);
+    assert.equal(new Set(dry.rivals.flatMap(rival => rival.lineRanks)).size, 10);
+    assert.equal(new Set(lines.map(line => line.style)).size, 10);
+    assert.deepEqual([...new Set(dry.rivals.flatMap(rival => rival.lineRanks))].sort((a,b)=>a-b), lines.map((_,index)=>index));
+    const sectorRanks=Array.from({length:8},(_,sector)=>{
+      dry._rivalPoint(dry.rivals[0],dry.track.length*(sector+.5)/8);
+      return dry.rivals[0].lineRank;
+    });
+    assert.equal(new Set(sectorRanks).size,8);
     assert.ok(lines[0].estimate > dry.racingLines[0].estimate);
     for (let rank = 0; rank < lines.length; rank++) {
       assert.ok(rank === 0 || lines[rank - 1].estimate <= lines[rank].estimate);
@@ -369,7 +375,23 @@ function engineChecks() {
     assert.notEqual(wet.rivals[0].carId, wet.car.id);
     for (let seed = 1; seed <= 12; seed++) {
       const duel = new Engine({ mode: 'duel', seed });
-      assert.ok(duel.rivals[0].lineRank <= 3);
+      assert.equal(new Set(duel.rivals[0].lineRanks).size, 10);
+    }
+  });
+  check('rival lines and speed targets stay continuous at sector and lap boundaries', () => {
+    for (const trackId of ['akina', 'irohazaka', 'harbor', 'ridge']) {
+      const engine = new Engine({ trackId, seed: 1 });
+      const laps = engine.track.closed ? 2 : 1;
+      for (const rival of engine.rivals) for (let lap = 0; lap < laps; lap++) {
+        for (let sector = 1; sector <= (engine.track.closed ? 8 : 7); sector++) {
+          const boundary = engine.track.length * (lap + sector / 8);
+          const before = engine._rivalPoint(rival, boundary - .01);
+          const after = engine._rivalPoint(rival, boundary + .01);
+          assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < .1, `${trackId} position at sector ${sector}`);
+          assert.ok(Math.abs(after.target - before.target) < .5, `${trackId} speed at sector ${sector}`);
+          assert.ok(Math.abs(Math.atan2(Math.sin(after.angle - before.angle), Math.cos(after.angle - before.angle))) < .01, `${trackId} heading at sector ${sector}`);
+        }
+      }
     }
   });
   check('the three competitive lines match or beat player autopilot on dry and wet Akina', () => {
@@ -377,7 +399,7 @@ function engineChecks() {
       for (const rank of [1, 2, 3]) {
         const duel = new Engine({ trackId: 'akina', carId: 'ae85', mode: 'duel', duelRole: 'lead', weather });
         const rival = duel.rivals[0];
-        rival.lineRank = rank;
+        rival.lineRanks=Array(10).fill(rank-1);
         begin(duel);
         for (let frame = 0; frame < 18000 && duel.state !== 'finished'; frame++) duel.update(1 / 60, duel.getAutopilotInput());
         assert.equal(duel.state, 'finished');
@@ -663,7 +685,7 @@ function documentChecks() {
   check('page IDs, local assets and script dependency order match the application', () => {
     assert.equal(available.size, ids.length, 'HTML IDs must be unique');
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1].split('?')[0]);
-    assert.deepEqual(scripts, ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'shop.js', 'radio.js', 'autumn.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'bmw-archive.js', 'bmw.js', 'vw.js', 'audi.js', 'garage.js', 'app.js']);
+    assert.deepEqual(scripts, ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'shop.js', 'radio.js', 'autumn.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'bmw-archive.js', 'bmw.js', 'vw.js', 'audi.js', 'tlt.js', 'garage.js', 'app.js']);
     const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css(?:\?[^"]*)?)"/g)].map(match => match[1].split('?')[0]);
     for (const asset of [...scripts, ...styles]) {
       assert.ok(!asset.includes('://'), 'The game must remain independent of a network connection');
@@ -691,7 +713,7 @@ function documentChecks() {
     assert.equal(clean.version, 3); assert.equal(clean.credits, 1200);
     assert.deepEqual(clean.owned, ['ae85']); assert.equal(clean.selectedCar, 'ae85');
     assert.equal(clean.selectedTrack, 'akina');
-    assert.deepEqual(clean.inventory, { cases: { street: 0, s2000: 0, 'ae86-akina':0, 'ae86-project-d':0, legends:0,brothers:0,roadster:0,mercedes:0,blackbird:0,italy:0,mustang:0,bmw:0,vw:0,audi:0 }, cards: {} });
+    assert.deepEqual(clean.inventory, { cases: { street: 0, s2000: 0, 'ae86-akina':0, 'ae86-project-d':0, legends:0,brothers:0,roadster:0,mercedes:0,blackbird:0,italy:0,mustang:0,bmw:0,vw:0,audi:0,tlt:0 }, cards: {} });
     for (const car of core.cars) assert.deepEqual(clean.equippedCards[car.id], {});
     for (const car of core.cars) {
       assert.equal(clean.selectedEngines[car.id], car.stockEngineId);
@@ -764,7 +786,7 @@ function documentChecks() {
     assert.equal(clean.version, 3); assert.equal(clean.credits, 23456);
     assert.equal(clean.upgrades.ae85.turbo, 3); assert.equal(clean.upgrades.ae85.tires, 2);
     assert.equal(clean.selectedCar, 'ae86'); assert.equal(clean.selectedEngines.ae86, 'sr20det');
-    assert.deepEqual(clean.inventory, { cases: { street: 0, s2000: 0, 'ae86-akina':0, 'ae86-project-d':0, legends:0,brothers:0,roadster:0,mercedes:0,blackbird:0,italy:0,mustang:0,bmw:0,vw:0,audi:0 }, cards: {} });
+    assert.deepEqual(clean.inventory, { cases: { street: 0, s2000: 0, 'ae86-akina':0, 'ae86-project-d':0, legends:0,brothers:0,roadster:0,mercedes:0,blackbird:0,italy:0,mustang:0,bmw:0,vw:0,audi:0,tlt:0 }, cards: {} });
     assert.deepEqual(clean.equippedCards.ae86, {});
   });
 }
@@ -802,7 +824,7 @@ async function serverChecks() {
       const home = await request('/');
       assert.equal(home.status, 200);
       assert.match(home.headers['content-type'], /text\/html/);
-      assert.match(home.body, /NEON DRIFT/);
+      assert.match(home.body, /YORULINE/);
       assert.equal(home.headers['x-content-type-options'], 'nosniff');
       const style = await request('/styles.css');
       assert.equal(style.status, 200);

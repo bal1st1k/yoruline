@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — a persistent five-race parts counter. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — a persistent five-race parts counter. */
 (function (root) {
   'use strict';
   const cards = root.NDCards || (typeof require === 'function' ? require('./tuning-cards.js') : null);
@@ -51,7 +51,49 @@
     assets:{hero:'assets/audi/hero.png',card:'assets/audi/hero.png',closed:'assets/cases/audi-closed.png',open:'assets/cases/audi-open.png'},
     photos:{'ttrs-8j':['assets/audi/hero.png','assets/audi/hero.png']}
   });
-  const specialCases=Object.freeze(Object.fromEntries([s2000,...takumi,legends,brothers,roadster,mercedes,blackbird,italy,mustang,bmw,vw,audi].map(item=>[item.caseId,item])));
+  const tltPhotos = Object.fromEntries([
+    ["vaz-2101-rear","Вид сзади","File:Moscow,_Lyublinsky_Park_district,_cars_June_2025_02.jpg","Retired electrician","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2101-front","Вид спереди","File:Moscow,_Lyublinsky_Park_district,_cars_June_2025_03.jpg","Retired electrician","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2101","Вид сбоку в три четверти","File:Moscow,_Lyublinsky_Park_district,_cars_June_2025_04.jpg","Retired electrician","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2103","Фото модели","File:Vaz_2103_1972_time_series_(3).jpg","Bricizar","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2105","Фото модели","File:Lada_(7906196964).jpg","Torsten Maue","CC BY 2.0","https://creativecommons.org/licenses/by/2.0"],
+    ["vaz-2106","Фото модели","File:Lada_2106.JPG","Александр Земляникин","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],
+    ["vaz-2107","Фото модели","File:Lada_(7906720346).jpg","Torsten Maue","CC BY 2.0","https://creativecommons.org/licenses/by/2.0"],
+    ["vaz-2108","Фото модели","File:VAZ-2108_Riga_2017_(35129274611).jpg","Егор Журавлёв","CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0"],
+    ["vaz-2109","Фото модели","File:2000_VAZ_21093_light_blue_front.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2110","Фото модели","File:Lada_110_saloon_Turkey.jpg","Mr.choppers","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],
+    ["vaz-2113","Фото модели","File:2009_Lada_Samara_211340_silver_front.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2114","Фото модели","File:2004_VAZ-2114_light_beige_front.jpg","trolleyfan","CC BY 4.0","https://creativecommons.org/licenses/by/4.0"],
+    ["vaz-2121","Фото модели","File:VAZ-2121_Niva.jpg","Sah68","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],
+    ["vaz-2103-side","Спереди и сбоку","File:Detmold_-_2017-08-26_-_Shiguli_Lada_1500-2103_BJ_1974_(03).jpg","Tsungam","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2103-rear","Сзади","File:1982_VAZ-21033,_rear_right,_Greenwich_2018.jpg","Mr.choppers","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],
+    ["vaz-2105-side","Боковой ракурс","File:Lada_front_%26_side.jpg","Theodulf","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],
+    ["vaz-2105-rear","Сзади","File:2008_Lada_210540_white_rear.jpg","gleb","CC BY 4.0","https://creativecommons.org/licenses/by/4.0"],
+    ["vaz-2106-side","Спереди и сбоку","File:Lada_1600_--_Front.JPG","Bull-Doser","Public domain","https://commons.wikimedia.org/wiki/File:Lada_1600_--_Front.JPG"],
+    ["vaz-2106-rear","Сзади","File:Lada_1600_--_Rear.JPG","Bull-Doser","Public domain","https://commons.wikimedia.org/wiki/File:Lada_1600_--_Rear.JPG"],
+    ["vaz-2107-side","Спереди и сбоку","File:Lada_2107_(side).jpg","Fiver, der Hellseher","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2107-rear","Сзади","File:Lada_2107_(rear).jpg","Fiver, der Hellseher","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2108-side","В профиль","File:Lada-Samara-2108-side.jpg","Liftarn","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],
+    ["vaz-2108-rear","Сзади","File:Lada-Samara-2108-rear.jpg","Liftarn","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],
+    ["vaz-2109-side","Передний левый ракурс","File:1996_Lada_Samara_1500I_5-Door_Hatchback_in_Purple,_Front_Left,_12-01-2022.jpg","Nathen BR","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2109-rear","Сзади","File:1996_Lada_Samara_1500I_5-Door_Hatchback_in_Purple,_Rear_Left,_12-01-2022.jpg","Nathen BR","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2110-side","В профиль","File:2004_Lada_21102_silver_side.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2110-rear","Сзади","File:2004_Lada_21102_silver_rear.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2113-side","В профиль","File:2008_Lada_211340_grey_side.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2113-rear","Сзади","File:2009_Lada_Samara_211340_silver_rear.jpg","Throwawayacc222","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2114-side","В профиль","File:LADA_Samara_and_Park_Lipki.jpg","ИринаЯ","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],
+    ["vaz-2114-rear","Сзади","File:2004_VAZ-2114_dark_green_rear.jpg","gleb","CC BY 4.0","https://creativecommons.org/licenses/by/4.0"],
+    ["vaz-2121-side","Боковой ракурс","File:Moscow_car_show_2025-08-03_VAZ-2121-Taiga_03.jpg","Retired electrician","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],
+    ["vaz-2121-rear","Сзади","File:1993_VAZ_2121_Sahara_rear.jpg","gleb","CC BY 4.0","https://creativecommons.org/licenses/by/4.0"],
+  ].map(([key,caption,file,artist,license,licenseUrl])=>[key,{
+    src:`assets/tlt/${key}.jpg`, source:`https://commons.wikimedia.org/wiki/${file}`, caption, artist, license, licenseUrl
+  }]));
+  const tltIds=Object.keys(catalog.vazModels);
+  const tlt=Object.freeze({caseId:'tlt',label:'ТОЛЬЯТТИНСКИЙ ЦЕХ',carId:tltIds[0],carIds:tltIds,
+    casePrice:500,blueChance:.75,yellowChance:.10,currencyChance:.09,carChance:.06,maxRewards:1,
+    assets:{closed:'assets/cases/tlt-closed.svg',open:'assets/cases/tlt-open.svg'},
+    photoCredits:tltPhotos,cardPhotos:Object.fromEntries(tltIds.map(id=>[id,tltPhotos[id].src]))});
+  const specialCases=Object.freeze(Object.fromEntries([s2000,...takumi,legends,brothers,roadster,mercedes,blackbird,italy,mustang,bmw,vw,audi,tlt].map(item=>[item.caseId,item])));
   const pityLimit=30;
   const pityCars=Object.freeze(['jzz30','jzx90','jzx81']);
   const pityRoot='for promt/гарант/';
@@ -119,7 +161,7 @@
     save.shop.purchased.push(Number(offer.id.split(':')[1]));
     return { ok: true, card: offer.card, price: prices.card };
   }
-  const api = { prices, assets, s2000, takumi, legends, brothers, roadster, mercedes, blackbird, italy, mustang, bmw, vw, audi, specialCases, pityLimit, pityCars, pityOffer, getCarOffer, getPity, ensureStock, getStock, remainingRaces, purchaseCase, purchaseCard, purchaseS2000, purchaseExclusiveCar };
+  const api = { prices, assets, s2000, takumi, legends, brothers, roadster, mercedes, blackbird, italy, mustang, bmw, vw, audi, tlt, specialCases, pityLimit, pityCars, pityOffer, getCarOffer, getPity, ensureStock, getStock, remainingRaces, purchaseCase, purchaseCard, purchaseS2000, purchaseExclusiveCar };
   root.NDShop = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);

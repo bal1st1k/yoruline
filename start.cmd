@@ -10,7 +10,7 @@ goto launch
 set "ND_NODE=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe"
 if exist "%ND_NODE%" goto launch
 echo.
-echo NEON DRIFT: Node.js was not found.
+echo YORULINE: Node.js was not found.
 echo Open index.html directly in your browser to play offline.
 echo This launcher does not install anything.
 echo.
@@ -20,7 +20,7 @@ exit /b 1
 :launch
 if not defined PORT set "PORT=4177"
 echo.
-echo NEON DRIFT - Night shift
+echo YORULINE - Night shift
 echo Keep this window open while playing. Ctrl+C stops the server.
 echo.
 "%ND_NODE%" "%~dp0server.cjs" --open

@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Smiles Per Hour: a warm red-and-cream roadster catalogue. */
 #menu-shell #roadster-showcase{--rd-paper:#f5e8cd;--rd-red:#a82e27;--rd-ink:#342d23;background:var(--rd-paper);color:var(--rd-ink);border:1px solid #bfa674;overflow:hidden}
 #roadster-showcase .rd-masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 30px;background:#a82e27;color:#fff0cf;font:9px/1.7 var(--mono);letter-spacing:1.2px}

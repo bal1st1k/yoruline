@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 'use strict';
 
 // Local static hosting only: this process never accepts writes or binds to the LAN.
@@ -89,19 +89,19 @@ function main() {
   const suppliedPort = process.env.PORT || '4177';
   const port = Number(suppliedPort);
   if (!/^\d+$/.test(suppliedPort) || !Number.isInteger(port) || port < 1 || port > 65535) {
-    console.error('NEON DRIFT: PORT должен быть числом от 1 до 65535.');
+    console.error('YORULINE: PORT должен быть числом от 1 до 65535.');
     process.exitCode = 1; return;
   }
   const server = createServer();
   server.on('error',error => {
     if (error.code === 'EADDRINUSE') {
-      console.error(`NEON DRIFT: порт ${port} уже занят. Закрой другое окно игры или выбери другой порт: set PORT=4178`);
-    } else console.error(`NEON DRIFT: ${error.message}`);
+      console.error(`YORULINE: порт ${port} уже занят. Закрой другое окно игры или выбери другой порт: set PORT=4178`);
+    } else console.error(`YORULINE: ${error.message}`);
     process.exitCode = 1;
   });
   server.listen(port,HOST,() => {
     const url = `http://${HOST}:${port}/`;
-    console.log(`\n  NEON DRIFT — Ночная смена\n  ${url}\n\n  Оставь это окно открытым. Ctrl+C — остановить сервер.\n`);
+    console.log(`\n  YORULINE — Ночная смена\n  ${url}\n\n  Оставь это окно открытым. Ctrl+C — остановить сервер.\n`);
     if (process.argv.includes('--open')) {
       // Open only after listen succeeds; the URL contains a fixed host and validated port.
       const browser = spawn('cmd.exe',['/d','/c','start','',url],{
@@ -112,7 +112,7 @@ function main() {
     }
   });
   const shutdown = () => {
-    console.log('\nNEON DRIFT: сервер остановлен.');
+    console.log('\nYORULINE: сервер остановлен.');
     server.close(() => { process.exitCode = 0; });
     if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
     const timeout = setTimeout(() => { server.closeAllConnections?.(); },1500);

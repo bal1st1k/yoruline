@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Additional BMW editorial content; facts sourced in docs/bmw-motorsport.md. */
 (function(root){
  'use strict';

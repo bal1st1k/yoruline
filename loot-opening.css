@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* The reward is already committed; this state machine only presents it. */
 #modal-backdrop>#modal-loot{--loot-color:#70afff;--loot-soft:#70afff26;border-color:var(--loot-color);box-shadow:0 28px 100px #0009,0 0 42px var(--loot-soft);overflow-anchor:none}
 #modal-backdrop>#modal-loot[data-reward-kind=currency]{--loot-color:#b78af1;--loot-soft:#b78af12b}

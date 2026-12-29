@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Rasterize static highway and mountain scenery off the animation thread. */
 'use strict';
 self.document={createElement(){return new OffscreenCanvas(1,1);}};

@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 (function (root) {
   'use strict';
   const id = 'ttrs-8j';

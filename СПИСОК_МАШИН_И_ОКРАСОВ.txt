@@ -1,0 +1,84 @@
+YORULINE — СПИСОК МАШИН И ОКРАСОВ
+
+Окрас: «Да» означает выбор цвета кузова в игре. Штатный цвет без выбора отмечен «Нет».
+Магазин включает машины витрин, кейсов и гаранта.
+
+
+ОБЫЧНЫЕ МАШИНЫ (26)
++-----------------------------------------------------------------+---------------+
+| Машина                                                          | Окрас         |
++-----------------------------------------------------------------+---------------+
+| Honda Civic SiR-II (EG6)                                        | Нет           |
+| Honda Civic Type R (EK9)                                        | Нет           |
+| Honda Integra Type R (DC2)                                      | Нет           |
+| Honda NSX (NA1)                                                 | Нет           |
+| Mazda RX-7 Type R (FD3S)                                        | Нет           |
+| Mitsubishi Lancer Evolution III GSR (CE9A)                      | Нет           |
+| Mitsubishi Lancer Evolution IV RS (CN9A)                        | Нет           |
+| Mitsubishi Lancer Evolution V RS (CP9A)                         | Нет           |
+| Mitsubishi Lancer Evolution VI GSR Tommi Mäkinen Edition (CP9A) | Нет           |
+| Mitsubishi Lancer Evolution VII GSR (CT9A)                      | Нет           |
+| Nissan 180SX (RPS13)                                            | Нет           |
+| Nissan SilEighty (RPS13)                                        | Нет           |
+| Nissan Silvia K's (S13)                                         | Нет           |
+| Nissan Silvia K's Aero (S14)                                    | Нет           |
+| Nissan Silvia Spec-R (S15)                                      | Нет           |
+| Nissan Skyline 25GT Turbo (ER34)                                | Нет           |
+| Nissan Skyline GT-R (BNR32)                                     | Нет           |
+| Nissan Skyline GT-R V-Spec II (BNR32)                           | Нет           |
+| Nissan Skyline GT-R V-Spec II Nür (BNR34)                       | Нет           |
+| Subaru Impreza WRX STi Coupe Type R Version V (GC8F)            | Нет           |
+| Toyota Altezza (SXE10)                                          | Да, 6 цветов  |
+| Toyota Corolla Levin SR (AE85)                                  | Да, 6 цветов  |
+| Toyota MR-S S-Edition (ZZW30)                                   | Да, 6 цветов  |
+| Toyota MR2 (SW20)                                               | Да, 6 цветов  |
+| Toyota Sprinter Trueno GT-APEX (AE86)                           | Да, 6 цветов  |
+| Toyota Supra RZ (JZA80)                                         | Да, 6 цветов  |
++-----------------------------------------------------------------+---------------+
+
+
+МАШИНЫ МАГАЗИНА (40)
++--------------------------------------------------------+---------------+
+| Машина                                                 | Окрас         |
++--------------------------------------------------------+---------------+
+| Alfa Romeo 155 Q4                                      | Нет           |
+| Alfa Romeo GTV 3.0 V6 24V                              | Нет           |
+| Audi TT RS Coupé (8J, 2009)                            | Да, 6 цветов  |
+| BMW M3 3.2 Euro (E36)                                  | Нет           |
+| BMW M3 Coupé (E46)                                     | Нет           |
+| BMW M3 Sport Evolution (E30)                           | Нет           |
+| Fiat Coupé 20V Turbo                                   | Нет           |
+| Ford Mustang GT (2005 S197)                            | Нет           |
+| Honda Civic Type R (FD2)                               | Нет           |
+| Honda S2000 (AP1)                                      | Нет           |
+| Lancia Delta HF Integrale Evoluzione II                | Нет           |
+| Lexus IS200 (GXE10)                                    | Нет           |
+| Lexus IS300 (JCE10)                                    | Нет           |
+| Mazda Roadster (NA6CE)                                 | Нет           |
+| Mazda Roadster RS (NB8C)                               | Нет           |
+| Mercedes-Benz 190 E 2.5-16 Evolution II (W201)         | Нет           |
+| Nissan Fairlady Z (S30)                                | Нет           |
+| Nissan Fairlady Z Version S (Z33)                      | Нет           |
+| Porsche 911 Turbo 3.3 (Typ 930) [Blackbird Spec]       | Нет           |
+| Toyota Chaser GT Twin Turbo (JZX81)                    | Да, 6 цветов  |
+| Toyota Mark II Tourer V (JZX90)                        | Да, 6 цветов  |
+| Toyota Soarer 2.5 GT-T (JZZ30)                         | Да, 6 цветов  |
+| Toyota Sprinter Trueno GT-APEX (AE86) [Akina Spec]     | Нет           |
+| Toyota Sprinter Trueno GT-APEX (AE86) [Project D Spec] | Нет           |
+| Volkswagen Corrado VR6 (53i)                           | Да, 6 цветов  |
+| Volkswagen Golf GTI (Mk5)                              | Да, 6 цветов  |
+| Volkswagen Golf GTI 16V (Mk2)                          | Да, 6 цветов  |
+| Volkswagen Golf R32 (Mk4)                              | Да, 6 цветов  |
+| Volkswagen Golf Rallye G60 (Mk2)                       | Да, 6 цветов  |
+| ВАЗ-2101 «Копейка»                                     | Да, 6 цветов  |
+| ВАЗ-2103 «Тройка»                                      | Да, 6 цветов  |
+| ВАЗ-2105 «Пятёрка»                                     | Да, 6 цветов  |
+| ВАЗ-2106 «Шестёрка»                                    | Да, 6 цветов  |
+| ВАЗ-2107 «Семёрка»                                     | Да, 6 цветов  |
+| ВАЗ-2108 «Восьмёрка»                                   | Да, 6 цветов  |
+| ВАЗ-2109 «Девятка»                                     | Да, 6 цветов  |
+| ВАЗ-2110 «Десятка»                                     | Да, 6 цветов  |
+| ВАЗ-2113 «Тришка 16V»                                  | Да, 6 цветов  |
+| ВАЗ-2114 «Четырка»                                     | Да, 6 цветов  |
+| ВАЗ-2121 «Нива»                                        | Да, 6 цветов  |
++--------------------------------------------------------+---------------+

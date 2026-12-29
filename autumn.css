@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Autumn applies to menu and modal scopes. The live race and its HUD keep their palette. */
 :is(#menu-shell,#modal-backdrop,.toast){
   --bg:#16120f;--surface:#201b16;--panel:#261f18;--line:#44382a;

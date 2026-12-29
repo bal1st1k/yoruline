@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — local arcade shell. No network, no dependencies. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — local arcade shell. No network, no dependencies. */
 (() => {
   'use strict';
   const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -10,7 +10,7 @@
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };
   const ghostKey = (trackId, weather) => `neon-drift.ghost.v1.${trackId}.${weather}`;
   const randomItem = items => items[Math.floor(Math.random() * items.length)];
-  const labels = Object.fromEntries(tracks.map(track => [track.id, { en: track.name.toUpperCase(), district: track.name.toUpperCase(), surface: track.family==='wangan'?'WANGAN / ПОТОК':track.closed === false ? 'ТОГЕ / СПРИНТ' : 'ГОРОД / КОЛЬЦО', condition: track.closed === false ? 'СТАРТ → ФИНИШ' : '3 КРУГА' }]));
+  const labels = Object.fromEntries(tracks.map(track => [track.id, { en: track.name.toUpperCase(), district: track.name.toUpperCase(), surface: track.family==='wangan'?'WANGAN / ПОТОК':track.closed === false ? 'ТОГЕ / СПРИНТ' : 'КОЛЬЦО / 3 КРУГА', condition: track.closed === false ? 'СТАРТ → ФИНИШ' : '3 КРУГА' }]));
   const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const number = value => Math.floor(value || 0).toLocaleString('ru-RU');
   const time = seconds => {
@@ -177,7 +177,7 @@
       const record = save.records[track.id];
       const car = cars.find(item => item.id === record.carId);
       return `<div class="record-row"><div class="record-route"><span>${String(index + 1).padStart(2,'0')}</span><div><b>${track.name}</b><small>${car ? car.name : 'МАШИНА ИЗ ПРОШЛОГО ЗАЕЗДА'}</small></div></div><div class="record-time"><span>ВРЕМЯ ЗАЕЗДА</span><b>${time(record.bestTime)}</b></div><div class="record-time"><span>${track.closed === false ? 'ЛУЧШИЙ ДРИФТ' : 'ЛУЧШИЙ КРУГ'}</span><b>${track.closed === false ? number(record.bestDrift) : time(record.bestLap)}</b></div><button class="button button-outline" data-race-track="${track.id}"${track.raceClosed?' disabled':''}>${track.raceClosed?'ВРЕМЕННО ЗАКРЫТА':'НА СТАРТ '+icon('arrow')}</button></div>`;
-    }).join('') + `<div class="records-next">${completed.length} из ${tracks.length} маршрутов в архиве. <button class="text-button" data-nav="home">ВЫБРАТЬ СЛЕДУЮЩИЙ МАРШРУТ ${icon('arrow')}</button></div>` : `<div class="records-empty"><strong>Здесь появится твой первый рекорд.</strong><p>Выбери маршрут и заверши заезд — время, лучший круг и машина сохранятся здесь.</p><button class="button button-lime" data-nav="home">ВЫБРАТЬ МАРШРУТ ${icon('arrow')}</button></div>`;
+    }).join('') + `<div class="records-next">${completed.length} из ${tracks.length} маршрутов в архиве. <button class="text-button" data-nav="home">ВЫБРАТЬ СЛЕДУЮЩИЙ МАРШРУТ ${icon('arrow')}</button></div>` : `<div class="records-empty"><strong>Здесь появится твой первый рекорд.</strong><p>Выбери маршрут и заверши заезд — время, результат и машина сохранятся здесь.</p><button class="button button-lime" data-nav="home">ВЫБРАТЬ МАРШРУТ ${icon('arrow')}</button></div>`;
   }
   function updateReady() {
     $('#ready-car-name').textContent = cars.find(car=>car.id===save.selectedCar).name;
@@ -277,7 +277,7 @@
       message = action === 'credits' ? 'Кредиты начислены' : 'Кейсы добавлены';
     } else if (action === 'cars') { save.owned = cars.map(car=>car.id); message = 'Все машины открыты'; }
     else if (action === 'engines') {
-      for (const car of cars) save.ownedEngines[car.id] = car.tuningLocked ? [car.stockEngineId] : engines.filter(engine=>engine.swapAllowed!==false||engine.id===car.stockEngineId).map(engine=>engine.id);
+      for (const car of cars) save.ownedEngines[car.id] = car.tuningLocked ? [car.stockEngineId] : engines.filter(engine=>NDCatalog.canUseEngine(car.id,engine.id)).map(engine=>engine.id);
       message = 'Все моторы открыты';
     } else if (['blue','yellow','red'].includes(action)) {
       for (const card of NDCards.cards.filter(card=>card.rarity===action)) save.inventory.cards[card.id] = Math.min(99999,(save.inventory.cards[card.id]||0)+10);
@@ -338,7 +338,7 @@
     $('#race-setup-note').textContent = {
       race:'Погода применяется к выбранной трассе.',
       'time-attack':'Свободный заезд. Призрак сохраняется отдельно для каждой трассы и погоды.',
-      duel:'Свободный заезд на перевале. Выбери погоду и свою роль.',
+      duel:'Дуэль на горной трассе. Выбери погоду и свою роль.',
       random:'Свободный заезд на штатной машине из каталога. Все три условия выбираются случайно.'
     }[mode];
   }
@@ -385,7 +385,7 @@
         status.textContent = next.duelRole ? 'Сборки уравнены. ' + duelRule : 'Гонка на четырёх машинах. Сборки соперников уравнены с твоей.';
       } else if (ghost) {
         showMatchCard(right, 'ЛИЧНЫЙ ПРИЗРАК', cars.find(car => car.id === ghost.carId).name, next.ghost.sprite, time(ghost.time));
-        status.textContent = 'Призрак лучшего круга для этой трассы и погоды.';
+        status.textContent = 'Призрак лучшего времени для этой трассы и погоды.';
       } else {
         showMatchCard(right, 'ЛИЧНЫЙ ПРИЗРАК', 'Первая попытка', null, 'Призрак появится после первого завершённого круга или спринта.');
         status.textContent = 'Соло · запиши свою первую траекторию.';
@@ -449,9 +449,9 @@
     document.body.style.overflow = 'hidden';
     $('#race-track-label').textContent = labels[trackId].district;
     $('#race-session-label').textContent = trial ? 'ПРОБНЫЙ ЗАЕЗД / VOLKSWAGEN' : raceModes[race.mode]
-      ? `${raceModes[race.mode]} / ${weatherNames[race.weather]}` : 'НОЧНАЯ СМЕНА / NEON DRIFT';
+      ? `${raceModes[race.mode]} / ${weatherNames[race.weather]}` : 'ЗАЕЗД / YORULINE';
     $('.race-position').hidden = !race.rivals.length || !!race.duelRole;
-    $('#exit-race span').textContent = trial ? 'ВЕРНУТЬСЯ В САЛОН' : 'ВЕРНУТЬСЯ В ГОРОД';
+    $('#exit-race span').textContent = trial ? 'ВЕРНУТЬСЯ В САЛОН' : 'ВЕРНУТЬСЯ В МЕНЮ';
     $('#countdown').hidden = false;
     $('#lap-notice').classList.remove('show');
     raceRenderer.resize();
@@ -535,7 +535,7 @@
       $('b',countdown).textContent = (race.launchDelay - data.time).toFixed(1);
       $('span',countdown).textContent = 'СТАРТ ПРЕСЛЕДОВАТЕЛЯ';
     } else if (data.state === 'running' && !countdownEndAt) {
-      $('b',countdown).textContent = 'GO'; $('span',countdown).textContent = 'ГОРОД ТВОЙ';
+      $('b',countdown).textContent = 'GO'; $('span',countdown).textContent = 'ТВОЯ ЛИНИЯ';
       countdown.classList.remove('bump'); void countdown.offsetWidth; countdown.classList.add('bump');
       countdownEndAt = performance.now() + 850; audio.play('go');
     } else if (countdownEndAt && performance.now() >= countdownEndAt) countdown.hidden = true;
@@ -572,7 +572,7 @@
         : (duel.won ? 'Запас до цели ' : 'До цели не хватило ') + Math.abs(duel.margin).toFixed(2).replace('.',',') + ' с';
       note.textContent = `${goal} · ${margin}`;
     }
-    $('#result-eyebrow').textContent = regular ? (result.position === 1 ? 'ЭТА НОЧЬ ПРИНАДЛЕЖИТ ТЕБЕ' : 'ЕЩЁ ОДНА НОЧЬ. ЕЩЁ ОДНА ИСТОРИЯ.')
+    $('#result-eyebrow').textContent = regular ? (result.position === 1 ? 'ПЕРВЫЙ НА ФИНИШЕ' : 'ФИНИШ ЗАЧТЁН. ВПЕРЕДИ НОВЫЙ СТАРТ.')
       : `${raceModes[race.mode]} / ${weatherNames[race.weather]}`;
     $('#result-medal').textContent = solo ? '⏱' : duel ? duel.won ? '✓' : '—' : String(result.position).padStart(2,'0');
     $('#result-time').textContent = time(result.time);
@@ -778,12 +778,12 @@
       const [id,paint]=button.dataset.applyPaint.split(':');
       const car=cars.find(item=>item.id===id);
       if(!car||!save.owned.includes(id)||!NDCatalog.hasCarPaint(id,paint))return;
-      const origin=button.closest('#vw-showcase')?'#vw-showcase':'#build-summary';
+      const origin=button.closest('#tlt-showcase')?'#tlt-showcase':button.closest('#vw-showcase')?'#vw-showcase':'#build-summary';
       save.paints[id]=paint;
       if(id==='ttrs-8j')garageUI.audiPreviewPaint=paint;
       persist();renderGarage();garageUI.renderShop();
       if(save.selectedCar===id)refreshDemo();
-      const focusTarget=origin==='#vw-showcase'?`[data-vw-paint="${paint}"]`:`[data-apply-paint="${id}:${paint}"]`;
+      const focusTarget=origin==='#tlt-showcase'?`[data-tlt-paint="${paint}"]`:origin==='#vw-showcase'?`[data-vw-paint="${paint}"]`:`[data-apply-paint="${id}:${paint}"]`;
       document.querySelector(`${origin} ${focusTarget}`)?.focus({preventScroll:true});
       toast(NDCatalog.getCarPaints(id)[paint][0]+' сохранён для '+car.name+'.');return;
     }
@@ -810,6 +810,7 @@
       if (!car) return;
       if (!save.owned.includes(car.id)) {
         if(car.pityOnly){garageUI.shopTab='pity';navigate('shop');$('#pity-showcase').scrollIntoView({block:'start',behavior:'smooth'});toast('Эта Toyota доступна только на гаранте специальных кейсов.');return;}
+        if(car.showcaseId==='tlt-showcase'){garageUI.selectTlt(car.id);garageUI.shopTab='tlt';navigate('shop');$('#tlt-showcase').scrollIntoView({block:'start'});return;}
         if (car.shopExclusive) { if(car.paint){garageUI.vwModel=car.id;garageUI.vwView=0;garageUI.vwPreviewPaint=null;} garageUI.shopTab=car.paint?'vw':car.showcaseId==='bmw-showcase'?'bmw':car.showcaseId==='mustang-showcase'?'mustang':car.showcaseId==='italy-showcase'?'italy':car.showcaseId==='blackbird-showcase'?'blackbird':car.showcaseId==='mercedes-showcase'?'mercedes':car.showcaseId==='roadster-showcase'?'roadster':car.showcaseId==='brothers-showcase'?'brothers':car.showcaseId==='legends-showcase'?'legends':car.showcaseId==='takumi-showcase'?'akina':'shadow';navigate('shop'); $('#'+car.showcaseId).scrollIntoView({block:'start',behavior:'smooth'}); toast(car.name+' продаётся в магазине.'); return; }
         if (save.credits < car.price) { audio.play('error'); toast(`До ${car.name} ещё ₡ ${number(car.price-save.credits)}. Заработай их в заезде.`,true); return; }
         save.credits-=car.price; save.owned.push(car.id); audio.play('buy'); toast(`${car.name} теперь в твоём гараже.`);
@@ -820,7 +821,7 @@
       const engine = engines.find(item => item.id === button.dataset.engine), carId = save.selectedCar;
       if (!engine) return;
       if (cars.find(car=>car.id===carId).tuningLocked || cars.find(car=>car.id===carId).swapLocked) { toast('На этой машине замена мотора отключена.',true); return; }
-      if(engine.swapAllowed===false&&engine.id!==cars.find(car=>car.id===carId).stockEngineId){toast('Этот мотор недоступен для свапа.',true);return;}
+      if(!NDCatalog.canUseEngine(carId,engine.id)){toast('Этот мотор недоступен для свапа.',true);return;}
       const price = getSwapPrice(carId,engine.id), owned = save.ownedEngines[carId].includes(engine.id);
       if (!owned && save.credits < price) { audio.play('error'); toast('Не хватает ₡ ' + number(price-save.credits) + ' на этот свап.',true); return; }
       if (!owned) { save.credits -= price; save.ownedEngines[carId].push(engine.id); audio.play('buy'); }
@@ -844,10 +845,20 @@
     if(button.dataset.exclusiveCar){
       const id=button.dataset.exclusiveCar;
       if(save.owned.includes(id)){
-        save.selectedCar=id;persist();refreshMenus();refreshDemo();garageUI.tab='cars';navigate('garage');toast(cars.find(car=>car.id===id).name+' на линии старта.');
+        const openEngines=button.hasAttribute('data-tlt-engines');
+        garageUI.tab=openEngines?'engines':'cars';
+        if(openEngines){
+          garageUI.engineCompatibility=$('#engine-compatibility').value='compatible';
+          garageUI.engineType=$('#engine-type').value='all';
+        }
+        save.selectedCar=id;persist();refreshMenus();refreshDemo();navigate('garage');
+        if(openEngines)$('#garage-pane-engines').scrollIntoView({block:'start'});
+        else toast(cars.find(car=>car.id===id).name+' на линии старта.');
       }else{
+        if(NDCatalog.vazModels[id]&&(garageUI.tltModel!==id||garageUI.tltChecks.size!==NDTlt.checks.length))return;
         const purchase=NDShop.purchaseExclusiveCar(save,id);
         if(!purchase.ok){toast(purchase.message,true);return;}
+        if(NDCatalog.vazModels[id] && NDCatalog.hasCarPaint(id,garageUI.tltPaint))save.paints[id]=garageUI.tltPaint;
         if(NDCatalog.vwModels[id] && garageUI.vwPreviewPaint)save.paints[id]=garageUI.vwPreviewPaint;
         if(id==='ttrs-8j' && garageUI.audiPreviewPaint)save.paints[id]=garageUI.audiPreviewPaint;
         persist();refreshMenus();audio.play('buy');toast(cars.find(car=>car.id===id).name+' добавлена в гараж.');
@@ -1014,23 +1025,23 @@
 
   $('#export-save').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.href=url;link.download=`NeonDrift-garage-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Копия гаража выгружена в файл.');
+    link.href=url;link.download=`Yoruline-garage-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Копия гаража выгружена в файл.');
   });
   $('#import-save').addEventListener('change',async event=>{
     const file=event.target.files[0];event.target.value='';if(!file)return;
-    if(file.size>200000){toast('Файл слишком большой. Нужен экспорт гаража Neon Drift.',true);return;}
+    if(file.size>200000){toast('Файл слишком большой. Нужен экспорт гаража Yoruline.',true);return;}
     try{
       const data=JSON.parse(await file.text());
       if(data?.schema!=='neon-drift' || ![1,2,3].includes(data.version) || !Array.isArray(data.owned) || typeof data.credits!=='number')throw new Error('format');
       pendingImport=sanitize(data);openModal('import');
-    }catch(_){toast('Этот файл не похож на гараж Neon Drift.',true);}
+    }catch(_){toast('Этот файл не похож на гараж Yoruline.',true);}
   });
   $('#confirm-import').addEventListener('click',()=>{
     if(!pendingImport)return;
-    save=pendingImport;closeModal(false);applySettings();persist();refreshMenus();refreshDemo();toast('Гараж восстановлен. Город ждёт.');
+    save=pendingImport;closeModal(false);applySettings();persist();refreshMenus();refreshDemo();toast('Гараж восстановлен. Можно снова на старт.');
   });
   // A small read-only diagnostics API makes the shipped build inspectable.
-  window.NeonDrift=Object.freeze({version:'4.4.3',getState:()=>({page:currentPage,racing,paused,modal:currentModal,track:save.selectedTrack,car:save.selectedCar,credits:save.credits,storageAvailable,hud:race?.getHUD()||null})});
+  window.Yoruline=window.NeonDrift=Object.freeze({version:'4.4.6',getState:()=>({page:currentPage,racing,paused,modal:currentModal,track:save.selectedTrack,car:save.selectedCar,credits:save.credits,storageAvailable,hud:race?.getHUD()||null})});
   applySettings();refreshMenus();refreshDemo();requestAnimationFrame(frame);
   if(migratedFromV1){persist();setTimeout(()=>toast('Гараж обновлён: машины перенесены, кредиты ×10.' + (backupSucceeded ? ' Копия старого прогресса сохранена.' : ' Экспортируй гараж для резервной копии.')),900);}
   if(migratedFromV2){persist();setTimeout(()=>toast('Гараж обновлён. Купленные детали и моторы сохранены; кейсы выдаются за финиш.'),900);}

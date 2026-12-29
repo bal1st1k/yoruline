@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Lightweight seasonal decoration; CSS animates a fixed pool, never the race renderer. */
 (function(root){
   'use strict';

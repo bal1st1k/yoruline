@@ -7,7 +7,7 @@ const {chromium}=require('C:/Users/admin.AN-12BK/.cache/codex-runtimes/codex-pri
   await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});
   await page.evaluate(()=>{const s=NDProgress.defaults();s.credits=500000;s.settings.reducedMotion=true;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));});await page.reload({waitUntil:'networkidle'});
   await page.locator('[data-nav="shop"]:visible').first().click();await page.locator('#shop-section').selectOption('bmw');
-  assert.equal(await page.evaluate(()=>NeonDrift.version),'4.4.3');
+  assert.equal(await page.evaluate(()=>Yoruline.version),'4.4.6');
   for(const id of ['m3-e30','m3-e36','m3-e46']){
    await page.locator(`.bm-models [data-bmw-model="${id}"]`).click();assert.equal(await page.locator(`.bm-models [data-bmw-model="${id}"]`).getAttribute('aria-pressed'),'true');
    for(const img of await page.locator('#bmw-showcase img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}

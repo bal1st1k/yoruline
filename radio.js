@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Optional live radio. The offline game makes no radio requests until enabled by a gesture. */
 (function(root){
   'use strict';

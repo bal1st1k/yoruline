@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — civil highway traffic, separate from collectible cars. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — civil highway traffic, separate from collectible cars. */
 (function(root){
   'use strict';
   const vehicles=Array.from({length:10},(_,index)=>({id:'traffic-'+(index+1),sprite:'for promt/wangan midnight/спрайты для потока/traffic-'+String(index+1).padStart(2,'0')+'.jpg',raceSprite:'assets/traffic/'+(index+1)+'.png',spriteAngle:-Math.PI/2,halfLength:index<4?31:23,halfWidth:index<4?13:11,color:'#c6d4ce'}));

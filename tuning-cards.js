@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — all 33 supplied tuning cards, transcribed and mapped by family.
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — all 33 supplied tuning cards, transcribed and mapped by family.
  * The artwork prints part names and TIER 1/2/3, but NO performance percentages.
  * modifiers below are GAME BALANCE from the unchanged catalog.js formulas.
  * A higher tier replaces the slot effect; it never stacks with lower cards.

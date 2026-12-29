@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 (function (root) {
   'use strict';
   const { cars, engines, vwModels, vwPaints, vwPhoto, getCarSprite } = root.NDCatalog;
@@ -95,7 +95,7 @@
     const history = histories[id];
     const [detailView] = history.details[0];
     return `<article class="vw-page">
-      <header class="vw-masthead"><span class="vw-monogram">VW</span><strong>Volkswagen <small>WOLFSBURG EDITION</small></strong><span>NEON DRIFT<br>1989–2005</span></header>
+      <header class="vw-masthead"><span class="vw-monogram">VW</span><strong>Volkswagen <small>WOLFSBURG EDITION</small></strong><span>YORULINE<br>1989–2005</span></header>
       <section class="vw-intro"><p class="vw-kicker">ДИЛЕРСКАЯ КОЛЛЕКЦИЯ / 01–05</p><h2>Народный калибр</h2><p>Пять спортивных Volkswagen. Выбери модель, рассмотри её с шести сторон и подбери цвет кузова.</p></section>
       <nav class="vw-models" aria-label="Выбор модели">${offer.carIds.map((key,index) => `
         <button type="button" data-vw-model="${key}" aria-pressed="${key===id}"><small>0${index+1} / ${vwModels[key].year} · ${vwModels[key].generation}</small><strong>${vwModels[key].name}</strong><span>${histories[key].signature}</span></button>`).join('')}</nav>
@@ -143,7 +143,7 @@
           <div class="vw-actions"><button class="vw-button" data-action="buy-case" data-case="vw">Купить за ₡ ${number(offer.casePrice)}</button><button class="vw-button vw-outline" data-action="open-case" data-case="vw" ${count?'':'disabled'}>Открыть свой ×${count}</button></div>
         </div>
       </section>
-      <footer class="vw-footer"><strong>VOLKSWAGEN / NEON DRIFT</strong><p>Ракурсы созданы для игры. Цвета доступны для всех пяти моделей. Цены в кредитах основаны на немецких ценах новых автомобилей того периода, с пересчётом марок в евро.</p></footer>
+      <footer class="vw-footer"><strong>VOLKSWAGEN / YORULINE</strong><p>Ракурсы созданы для игры. Цвета доступны для всех пяти моделей. Цены в кредитах основаны на немецких ценах новых автомобилей того периода, с пересчётом марок в евро.</p></footer>
     </article>`;
   }
 

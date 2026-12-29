@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — earned cases, card inventory and atomic crafting. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — earned cases, card inventory and atomic crafting. */
 (function (root) {
   'use strict';
   const catalog = root.NDCards || (typeof require === 'function' ? require('./tuning-cards.js') : null);

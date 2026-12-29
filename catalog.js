@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — supplied garage data, transparent game economy and build maths. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — supplied garage data, transparent game economy and build maths. */
 (function (root) {
   'use strict';
 
@@ -111,6 +111,44 @@
     id, name, powerHp, weightKg, referenceUsd, priceBasis, sourceUrl, description,
     gamePrice: (id === 'trd-4age' ? 12000 : round50((referenceUsd[0] + referenceUsd[1]) / 2 * discount)), swapAllowed: !id.startsWith('vw-') && !['cepa','s14b25','s50b32','s54b32','modular-46-3v','182-b6','ar67203','ar16102','835a8','4ageu','vq35de','m102-992','type-930-60'].includes(id), offerDate: ['1jz-gte','3sge','4age','1g-fe','2jz-ge','k20a','bp-ve','b6-ze','l24','vq35de'].includes(id) ? '2026-10-30' : ['f20c','4ageu','trd-4age'].includes(id) ? '2026-10-28' : offerDate
   }));
+  // Игровые параметры и палитры из техпаспорта «Тольяттинский цех».
+  const vazRows = [
+    ['2101','Копейка',1970,'2101',64,955,'FR',20,142,1800,'165/Коррида/C92A1D|127/Вишня/6E1820|209/Охра золотистая/C89228|205/Палевый/DFD5B8|423/Голубой/5E94B8|445/Морская волна/1E4D58'],
+    ['2103','Тройка',1972,'2103',77,1030,'FR',16,152,2400,'118/Ярко-красный/B81D18|410/Васильковый/234B82|209/Охра золотистая/C89228|325/Зелёный/1F422B|235/Светло-бежевый/E2D7BD|424/Дипломат/1C2A44'],
+    ['2106','Шестёрка',1976,'2106',80,1035,'FR',15.5,154,2700,'215/Сафари/DDD2B4|110/Рубин/8C161E|201/Белая ночь/EEF0EC|447/Синяя полночь/1B283C|315/Липа зелёная/6B8C42|377/Мурена/1B4B52'],
+    ['2121','Нива',1977,'2121',80,1150,'AWD',19,132,3400,'209/Охра золотистая/C89228|165/Коррида/C92A1D|307/Зелёный сад/2B4F32|235/Бежевый/DDD1B5|419/Светло-голубой/75A2C4|127/Вишнёвый/6E1820'],
+    ['2105','Пятёрка',1980,'2105',64,995,'FR',18,145,2100,'165/Коррида/C92A1D|425/Адриатика/3A6E8C|235/Бежевый/DDD1B5|315/Липа зелёная/6B8C42|202/Белый/F2F3EE|180/Гранатовый/5E151E'],
+    ['2107','Семёрка',1982,'2103-ozon',75,1030,'FR',15,150,2900,'107/Баклажан/3B1932|377/Мурена/1B4B52|110/Рубин/8C161E|420/Балтика/1E3E59|140/Яшма/6B1B29|202/Белый/F2F3EE'],
+    ['2108','Восьмёрка',1984,'21083',70,900,'FF',14,156,3200,'182/Кармен/B81A22|626/Мокрый асфальт/4A4E52|464/Валентина/483E6B|215/Сафари/DDD2B4|481/Голубой/6495B8|202/Белый/F2F3EE'],
+    ['2109','Девятка',1987,'21083',72,945,'FF',13.5,156,3600,'127/Вишня/75161E|626/Мокрый асфальт/4A4E52|464/Валентина/483E6B|371/Амулет/234B3C|276/Приз/C5B99E|690/Снежная королева/C8CCD0'],
+    ['2110','Десятка',1995,'2112',92,1040,'FF',12,185,4800,'387/Папирус/9FA392|690/Снежная королева/C8CCD0|371/Амулет/234B3C|408/Чароит/3A3D52|280/Мираж/B8C2BA|606/Млечный путь/262930'],
+    ['2114','Четырка',2001,'2111',78,985,'FF',13,160,4200,'630/Кварц/6E7378|690/Снежная королева/C8CCD0|606/Млечный путь/262930|360/Сочи/3A5458|391/Робин Гуд/1E3B2B|192/Портвейн/5E1924'],
+    ['2113','Тришка 16V',2004,'21124',90,965,'FF',11.5,185,5200,'606/Млечный путь/262930|240/Белое облако/F4F5F2|630/Кварц/6E7378|104/Калина/A81B24|665/Космос/17181B|690/Снежная королева/C8CCD0']
+  ];
+  const vazModels = Object.fromEntries(vazRows.map(([index,nick,year,motor,power,mass,drive,seconds,top,price,colors]) => {
+    const palette=Object.fromEntries(colors.split('|').map(entry=>{const [code,name,hex]=entry.split('/');return [code,[name,'#'+hex]];}));
+    return ['vaz-'+index,{index,nick,year,paintCodes:colors.split('|').map(entry=>entry.split('/')[0]),motor:'vaz-'+motor,power,mass,drive,seconds,top,price,palette,paint:colors.split('/')[0]}];
+  }));
+  const vazEngines = [
+    ['2101','1,2 л · 8V · Вебер',64,112,89,6200],
+    ['2103','1,5 л · 8V · Вебер',77,118,106,6200],
+    ['2106','1,6 л · 8V · Озон',80,121,116,6200],
+    ['2121','1,6 л · 8V · Озон',80,122,116,6000],
+    ['2105','1,3 л · 8V · ременной ГРМ',64,114,94,6200],
+    ['2103-ozon','1,5 л · 8V · Озон',75,120,116,6200],
+    ['21083','1,5 л · 8V · Солекс',70,104,106,6200],
+    ['2112','1,5 л · 16V DOHC · впрыск',92,118,130,6500],
+    ['2111','1,5 л · 8V SOHC · впрыск',78,106,116,6200],
+    ['21124','1,6 л · 16V DOHC · Супер-Авто',90,120,131,6500],
+    ['21126','1,6 л · 16V DOHC · валы и ресивер',135,118,155,7200,3500,['FF']],
+    ['415','1,3 л · двухсекционный ротор Ванкеля',140,98,186,7000,6800,['FR','FF']],
+    ['21124-t','1,6 л · 16V DOHC · турбина TD04L',240,132,310,7500,9500,['FF']]
+  ].map(([index,description,powerHp,weightKg,torque,redline,gamePrice,layouts])=>({
+    id:'vaz-'+index,name:'ВАЗ-'+({'2103-ozon':'2103 (Озон)','415':'415 РПД','21124-t':'21124-Т'}[index]||index),
+    description,powerHp,weightKg,torque,redline,gamePrice:gamePrice||0,priceBasis:layouts?'fixed':'stock-only',referenceUsd:[0,0],
+    swapAllowed:!!layouts,layouts
+  }));
+  engines.push(...vazEngines);
   const engineById = Object.fromEntries(engines.map(engine => [engine.id, engine]));
 
   // Columns: id, full supplied name, brand, layout, stock engine, PS, kg, sprite.
@@ -147,6 +185,54 @@
       '179': ['Blue Grey Metallic', '#646E78'],
       '567': ['Champagne Gold Metallic', '#C5B79C'],
       '205': ['Astor Black Metallic', '#1E2022']
+    },
+    altezza: {
+      '576': ['Super Bright Yellow', '#F2C418'],
+      '8M6': ['Spectra Blue Mica', '#1E407A'],
+      '3P0': ['Super Red V', '#C81A22'],
+      '040': ['Super White II', '#F2F3EE'],
+      '1C0': ['Millennium Silver Metallic', '#C2C6CA'],
+      '202': ['Black Onyx', '#18191C']
+    },
+    ae85: {
+      '3E5': ['Super Red II', '#C41E24'],
+      '041': ['White', '#F0EFEA'],
+      '147': ['Silver Metallic', '#B8BDC2'],
+      '547': ['Citrus Yellow', '#DFB830'],
+      '8B4': ['Dark Blue Metallic', '#1E3654'],
+      '202': ['Black', '#1A1B1E']
+    },
+    mrs: {
+      '3P0': ['Super Red V', '#C81A22'],
+      '576': ['Super Bright Yellow', '#F2C418'],
+      '8M6': ['Spectra Blue Mica', '#1E407A'],
+      '6R4': ['Electric Green Mica', '#28523A'],
+      '040': ['Super White II', '#F2F3EE'],
+      '1D0': ['Liquid Silver Metallic', '#BFC4C8']
+    },
+    mr2: {
+      '3E5': ['Super Red II', '#C41E24'],
+      '746': ['Turquoise Pearl', '#1B6B6E'],
+      '576': ['Super Bright Yellow', '#F2C418'],
+      '8B6': ['Tropical Blue Metallic', '#1F4578'],
+      '040': ['Super White II', '#F2F3EE'],
+      '202': ['Black', '#18191C']
+    },
+    ae86: {
+      '3E5': ['Super Red II', '#C41E24'],
+      '041': ['White', '#F2F1EC'],
+      '138': ['Silver Metallic', '#B5BAC0'],
+      '557': ['Flash Yellow', '#E8BE28'],
+      '8B4': ['Night Blue Metallic', '#1D324D'],
+      '202': ['Black', '#191A1D']
+    },
+    supra: {
+      '3L2': ['Renaissance Red', '#C11B24'],
+      '8L5': ['Royal Sapphire Pearl', '#1E325C'],
+      '6P3': ['Deep Jewel Green Pearl', '#1B382C'],
+      '040': ['Super White II', '#F2F3EE'],
+      '199': ['Alpine Silver Metallic', '#BFC4C8'],
+      '202': ['Black Onyx', '#18191C']
     }
   };
   const vwModels = {
@@ -164,7 +250,7 @@
     LZ7S:['Daytona Grey Pearl','#4B4E53'],
     LZ9Z:['Panther Black Crystal','#19181B']
   });
-  const getCarPaints = id => id==='ttrs-8j'?audiPaints:Object.hasOwn(vwModels,id)?vwPaints:toyotaPaints[id];
+  const getCarPaints = id => id==='ttrs-8j'?audiPaints:Object.hasOwn(vwModels,id)?vwPaints:vazModels[id]?.palette||toyotaPaints[id];
   const hasCarPaint = (id,paint) => typeof paint==='string' && Object.hasOwn(getCarPaints(id)??{},paint);
   const paintSprite = (id, paint) => `assets/cars/${id}-${paint}.png`;
   const vwPhoto = (id, paint, view = 0) => `assets/vw/${id}/${paint}-${view}.webp`;
@@ -173,6 +259,7 @@
     return race || Object.hasOwn(toyotaPaints,car.id) ? car.raceSprite || car.sprite : car.sprite;
   };
   const carRows = [
+    ...Object.entries(vazModels).map(([id,m])=>[id,`ВАЗ-${m.index} «${m.nick}»`,'ВАЗ',m.drive,m.motor,m.power,m.mass,paintSprite(id,m.paint)]),
     ['ttrs-8j','Audi TT RS Coupé (8J, 2009)','Audi','AWD','cepa',340,1450,'assets/cars/ttrs-8j-LZ3M.png'],
     ...Object.entries(vwModels).map(([id, model]) => [id,`Volkswagen ${model.name} (${model.generation})`,'Volkswagen',model.drive,model.engine,model.power,model.mass,paintSprite(id,model.paint)]),
     ['m3-e30','BMW M3 Sport Evolution (E30)','BMW','FR','s14b25',238,1200,'assets/bmw/m3-e30-sprite.jpg'],
@@ -251,7 +338,7 @@
     ['fd3s', 'Mazda RX-7 Type R (FD3S)', 'Mazda', 'FR', '13b-rew', 230, 1280,
       'fd3s-sprite.jpg']
   ];
-  const colors = { Audi:'#b81820', Volkswagen:'#aec4da', BMW:'#58a5d9', Ford:'#ba4534', Fiat:'#e5bc48', 'Alfa Romeo':'#c34b47', Lancia:'#83ae9e', Porsche:'#c9cbd0', 'Mercedes-Benz':'#c1c9d2', Lexus:'#b4c9dd', Toyota: '#d7ff63', Nissan: '#79edd7', Honda: '#ff839d', Mitsubishi: '#a6a0ff', Subaru: '#7da9ff', Mazda: '#ffb26c' };
+  const colors = { 'ВАЗ':'#b54635', Audi:'#b81820', Volkswagen:'#aec4da', BMW:'#58a5d9', Ford:'#ba4534', Fiat:'#e5bc48', 'Alfa Romeo':'#c34b47', Lancia:'#83ae9e', Porsche:'#c9cbd0', 'Mercedes-Benz':'#c1c9d2', Lexus:'#b4c9dd', Toyota: '#d7ff63', Nissan: '#79edd7', Honda: '#ff839d', Mitsubishi: '#a6a0ff', Subaru: '#7da9ff', Mazda: '#ffb26c' };
   // Source nose directions were inspected in all supplied JPEGs by the renderer pass.
   const leftFacingSprites = new Set(['m3-e30','m3-e36','m3-e46','mustang-gt','alfa-155','alfa-gtv','930-blackbird','w201-evo2','na6ce','jzz30','jzx90','jzx81','is200','is300','altezza','ek9', 'dc2', '180sx', 's14', 's13', 's15', 'sileighty', 'er34', 'ae85', 'mrs', 'supra', 'fd3s', 'evo3', 'evo6', 's2000', 'ae86-akina']);
   const updateSprites = {
@@ -278,6 +365,12 @@
   const stockLevels = { gearbox: 0, tires: 0, suspension: 0, differential: 0, nitro: 0 };
   const cars = carRows.map(([id, name, brand, drivetrain, stockEngineId, stockPowerHp, weightKg, sprite]) => {
     const powerToWeight = stockPowerHp / weightKg;
+    const vaz=vazModels[id];
+    if(vaz)return {id,name,brand,drivetrain,stockEngineId,stockEngineLabel:engineById[stockEngineId].name,stockPowerHp,weightKg,
+      sprite,raceSprite:sprite,spriteAngle:0,paint:vaz.paint,price:vaz.price,powerToWeight,hpPerTonne:powerToWeight*1000,
+      shopExclusive:true,tuningLocked:false,swapLocked:false,team:'Тольяттинский цех',showcaseId:'tlt-showcase',
+      tag:`${drivetrain} / ${stockPowerHp} PS`,color:colors[brand],stats:buildStats(stockPowerHp,weightKg,drivetrain,stockLevels),
+      description:`${vaz.year} · ${stockPowerHp} PS · ${weightKg} кг. Тюнинг и совместимые свапы доступны в гараже.`};
     const stockEngineLabel = id === 'altezza' ? '3S-GE' : engineById[stockEngineId].name.replace(' 16V', '');
     const edition = id === 'ae86-akina' ? 'Akina Spec' : id === 'ae86-project-d' ? 'Project D Spec' : '';
     const legend = ['fd2','nb8c','s30','z33'].includes(id);
@@ -324,10 +417,18 @@
     const numeric = typeof value === 'number' || typeof value === 'string' ? Number(value) : 0;
     return Number.isFinite(numeric) ? clamp(Math.floor(numeric), 0, max) : 0;
   }
+  function canUseEngine(carId, engineId) {
+    const car=carById[carId], engine=engineById[engineId];
+    if(!car||!engine)return false;
+    if(engine.id===car.stockEngineId)return true;
+    if(car.tuningLocked||car.swapLocked||engine.swapAllowed===false)return false;
+    if(car.id==='vaz-2121'&&engine.id==='vaz-415')return true;
+    if(car.brand==='ВАЗ')return engine.layouts?.includes(car.drivetrain)??false;
+    return !engine.layouts;
+  }
   function computeBuild(carId, levels = {}, requestedEngineId) {
     const car = carById[carId] || carById.ae85;
-    const requested = engineById[car.tuningLocked || car.swapLocked ? car.stockEngineId : requestedEngineId];
-    const engine = requested && (requested.swapAllowed !== false || requested.id === car.stockEngineId) ? requested : engineById[car.stockEngineId];
+    const engine = engineById[canUseEngine(car.id,requestedEngineId)?requestedEngineId:car.stockEngineId];
     const supplied = !car.tuningLocked && levels && typeof levels === 'object' && !Array.isArray(levels) ? levels : {};
     const tune = Object.fromEntries(upgrades.map(upgrade => [upgrade.id, safeLevel(supplied[upgrade.id], upgrade.maxLevel)]));
     const stockEngine = engineById[car.stockEngineId];
@@ -353,7 +454,7 @@
   function getSwapPrice(carId, engineId) {
     const car = carById[carId] || carById.ae85;
     const engine = engineById[engineId];
-    if (!engine || engine.swapAllowed === false || engine.id === car.stockEngineId) return 0;
+    if (!canUseEngine(car.id,engineId) || engine.id === car.stockEngineId) return 0;
     return engine.priceBasis === 'fixed' ? engine.gamePrice : Math.min(engine.gamePrice, round50(car.price * 0.75));
   }
   function getUpgradePrice(upgradeId, currentLevel, _carId) {
@@ -361,7 +462,7 @@
     return upgrade ? upgrade.basePrice * (safeLevel(currentLevel, upgrade.maxLevel) + 1) : 0;
   }
 
-  const api = { cars, engines, upgrades, computeBuild, getSwapPrice, getUpgradePrice, vwModels, vwPaints, vwPhoto, audiPaints, getCarSprite, getCarPaints, hasCarPaint };
+  const api = { cars, engines, upgrades, computeBuild, getSwapPrice, getUpgradePrice, canUseEngine, vazModels, vwModels, vwPaints, vwPhoto, audiPaints, getCarSprite, getCarPaints, hasCarPaint };
   root.NDCatalog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

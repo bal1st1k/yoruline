@@ -1,11 +1,10 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — versioned garage data and lossless v1 migration. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — versioned garage data and lossless v1 migration. */
 (function (root) {
   'use strict';
   const core = root.NDCore || (typeof require === 'function' ? require('./engine.js') : null);
   const { cars, tracks, upgrades } = core;
   const catalog = root.NDCatalog || (typeof require === 'function' ? require('./catalog.js') : null);
-  const engines = catalog.engines;
   const cardCatalog = root.NDCards || (typeof require === 'function' ? require('./tuning-cards.js') : null);
   const shop = root.NDShop || (typeof require === 'function' ? require('./shop.js') : null);
   const radio = root.NDRadio || (typeof require === 'function' ? require('./radio.js') : null);
@@ -13,7 +12,6 @@
   const bounded = (value, fallback = 0, max = 1e9) => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : fallback;
   const legacyCars = { vector: 'ae86', specter: 's15', comet: 'fd3s' };
   const carExists = id => cars.some(car => car.id === id);
-  const engineExists = id => engines.some(engine => engine.id === id);
   const stock = id => cars.find(car => car.id === id)?.stockEngineId || cars[0].stockEngineId;
   const baseId = cars.some(car => car.id === 'ae85') ? 'ae85' : cars[0].id;
   const defaultTrack = tracks.some(track => track.id === 'akina') ? 'akina' : tracks[0].id;
@@ -61,7 +59,7 @@
       const paint=rawPaints[car.id];
       if (clean.owned.includes(car.id) && catalog.hasCarPaint(car.id,paint)) clean.paints[car.id] = paint;
       for (const upgrade of upgrades) clean.upgrades[car.id][upgrade.id] = Math.floor(bounded(obj(rawUpgrades[car.id])[upgrade.id], 0, upgrade.maxLevel));
-      const inventory = Array.isArray(rawOwnedEngines[car.id]) ? rawOwnedEngines[car.id].filter(id=>engineExists(id)&&(id===car.stockEngineId||engines.find(engine=>engine.id===id).swapAllowed!==false)) : [];
+      const inventory = Array.isArray(rawOwnedEngines[car.id]) ? rawOwnedEngines[car.id].filter(id=>catalog.canUseEngine(car.id,id)) : [];
       clean.ownedEngines[car.id] = [...new Set([stock(car.id), ...inventory])];
       if (clean.ownedEngines[car.id].includes(rawSelectedEngines[car.id])) clean.selectedEngines[car.id] = rawSelectedEngines[car.id];
       if (car.swapLocked) { clean.ownedEngines[car.id] = [car.stockEngineId]; clean.selectedEngines[car.id] = car.stockEngineId; }

@@ -1,5 +1,5 @@
-/*! NEON DRIFT | Made by bal1st1k */
-/* NEON DRIFT — deterministic racing simulation, classic browser script / CommonJS. */
+/*! YORULINE | Made by bal1st1k */
+/* YORULINE — deterministic racing simulation, classic browser script / CommonJS. */
 (function (root) {
   'use strict';
 
@@ -23,6 +23,7 @@
   // Manufacturer reference figures. Other models use a declared hp/tonne estimate.
   // The supplied catalogue's exact power and weight remain authoritative for builds.
   const performanceReferences={
+    ...Object.fromEntries(Object.entries(catalog.vazModels).map(([id,model])=>[id,{zeroToHundred:model.seconds,source:'for promt/Тольяттинский цех/Новий Text Document.txt'}])),
     'ttrs-8j':{zeroToHundred:4.6,source:'for promt/Городской спорткласс/Новий Text Document.txt',note:'User reference for the original 2009 TT RS Coupé.'},
     ...Object.fromEntries(Object.entries(catalog.vwModels).map(([id, model]) => [id, {zeroToHundred:model.seconds,source:'for promt/Народный калибр/СТРОКИ ДЛЯ ТЕХБАЗЫ.txt'}])),
     'm3-e30':{zeroToHundred:6.5,source:'for promt/BMW Motorsport/общие ттх.txt',note:'User balance specification.'},
@@ -157,11 +158,21 @@
     const { points, width, closed } = track, count = points.length;
     const at = index => closed ? (index + count) % count : clamp(index, 0, count - 1);
     const bend = points.map((_, i) => clamp(angleDiff(points[at(i + 3)].angle, points[at(i - 3)].angle) / .7, -1, 1));
-    const lines = Array.from({ length: 10 }, (_, variant) => {
-      const look = 4 + variant % 4, apex = .065 + variant * .012, bias = (variant - 4.5) * .021;
-      // Keep a centerline candidate and avoid sharp lateral corrections on hairpins.
-      const offsets = bend.map((turn, i) => variant === 0 ? 0
-        : width * clamp(bias + apex * turn - .07 * (bend[at(i - look)] + bend[at(i + look)]), -.24, .24));
+    const styles = [
+      { name:'center', bias:0, early:0, apex:0, late:0 },
+      { name:'early-apex', bias:0, early:.23, apex:.13, late:-.04 },
+      { name:'late-apex', bias:0, early:-.04, apex:.13, late:.23 },
+      { name:'wide-entry', bias:0, early:.25, apex:-.03, late:-.12 },
+      { name:'inside-defense', bias:0, early:-.10, apex:.29, late:-.10 },
+      { name:'aggressive-attack', bias:0, early:.08, apex:.36, late:.08 },
+      { name:'outside-line', bias:0, early:-.20, apex:-.08, late:-.20 },
+      { name:'late-brake', bias:0, early:.13, apex:.02, late:.29 },
+      { name:'early-rotation', bias:0, early:.31, apex:-.08, late:-.02 },
+      { name:'defensive-wide', bias:0, early:-.13, apex:.08, late:-.25 }
+    ];
+    const lines = styles.map(style => {
+      const offsets = bend.map((turn, i) => width * clamp(
+        style.bias + style.early * bend[at(i + 5)] + style.apex * turn + style.late * bend[at(i - 5)], -.30, .30));
       const route = points.map((point, i) => {
         const offset = (offsets[at(i - 2)] + offsets[at(i + 2)] + 2 * (offsets[at(i - 1)] + offsets[at(i + 1)]) + 3 * offsets[i]) / 9;
         return { x: point.x + point.normalX * offset, y: point.y + point.normalY * offset };
@@ -171,7 +182,7 @@
         const prev = route[at(i - 1)], next = route[at(i + 1)];
         point.angle = Math.atan2(next.y - prev.y, next.x - prev.x);
       });
-      return { points: route, segments };
+      return { style:style.name, points: route, segments };
     });
     lineGeometry.set(track.id, lines);
     return lines;
@@ -264,7 +275,9 @@
         const raceDistance=this.duelRole?0:this.track.closed?-90-index*80:45+Math.floor(index/2)*65;
         const point=sampleTrack(this.track,raceDistance),lane=(index===1?1:-1)*this.track.width*0.22;
         const rivalCar=lineup[index];
-        return {id:index,name:opponentNames[index],color,x:point.x+point.normalX*lane,y:point.y+point.normalY*lane,px:point.x,py:point.y,angle:point.angle,vx:0,vy:0,speed:0,steer:0,drifting:false,boosting:false,braking:false,throttle:0,nitro:1,integrity:1,progress:0,lap:1,raceDistance,gridStart:raceDistance,gridLane:this.duelRole?this.track.width*.28:lane,releaseAt:this.duelRole==='lead'?duelDelay:0,finished:false,finishTime:null,sprite:rivalCar.raceSprite||rivalCar.sprite,spriteAngle:rivalCar.raceSprite?0:rivalCar.spriteAngle||0,carId:rivalCar.id};
+        const lineRanks=Array.from({length:10},(_,rank)=>rank);
+        for(let i=lineRanks.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[lineRanks[i],lineRanks[j]]=[lineRanks[j],lineRanks[i]];}
+        return {id:index,name:opponentNames[index],color,x:point.x+point.normalX*lane,y:point.y+point.normalY*lane,px:point.x,py:point.y,angle:point.angle,vx:0,vy:0,speed:0,steer:0,drifting:false,boosting:false,braking:false,throttle:0,nitro:1,integrity:1,progress:0,lap:1,raceDistance,gridStart:raceDistance,gridLane:this.duelRole?this.track.width*.28:lane,releaseAt:this.duelRole==='lead'?duelDelay:0,finished:false,finishTime:null,sprite:rivalCar.raceSprite||rivalCar.sprite,spriteAngle:rivalCar.raceSprite?0:rivalCar.spriteAngle||0,carId:rivalCar.id,lineRanks};
       });
       const m=this.build.multipliers,hpPerTonne=this.build.hpPerTonne;
       this._maxSpeed=clamp((270+hpPerTonne*0.78)*(1+(m.transmission-1)*0.16),300,650);
@@ -301,10 +314,8 @@
       }
       this._buildSpeedProfile();
       this.racingLines=this.rivals.length?this._rankRacingLines():[];
-      const alternateRanks=[1,2,3,4,5,6,7,8,9];
       for(const rival of this.rivals){
-        const rank=this.mode==='duel'?Math.floor(this.random()*3):rival.id===0?0:alternateRanks.splice(Math.floor(this.random()*alternateRanks.length),1)[0];
-        rival.lineRank=rank+1;
+        rival.lineRank=rival.lineRanks[0]+1;
         const point=this._rivalPoint(rival,rival.raceDistance);
         Object.assign(rival,{x:point.x,y:point.y,px:point.x,py:point.y,angle:point.angle});
       }
@@ -406,21 +417,36 @@
           }
         }
         const estimate = line.segments.reduce((seconds, length, i) => seconds + 2 * length / (limits[i] + limits[(i + 1) % count]), 0);
-        return { points: line.points, limits, estimate };
+        return { style:line.style, points: line.points, limits, estimate };
       }).sort((a,b) => a.estimate - b.estimate);
     }
 
     _rivalPoint(rival, distance) {
       const point=sampleTrack(this.track,distance);
-      const line=this.racingLines[rival.lineRank-1];
+      const lap=Math.max(0,Math.floor(distance/this.track.length)),lapDistance=this.track.closed?(distance%this.track.length+this.track.length)%this.track.length:clamp(distance,0,this.track.length);
+      const sectorCount=8,sectorLength=this.track.length/sectorCount,sector=Math.min(sectorCount-1,Math.floor(lapDistance/sectorLength));
+      const rankAt=index=>rival.lineRanks[(index+lap*3)%rival.lineRanks.length];
+      const currentRank=rankAt(sector),previousRank=sector===0&&lap>0
+        ?rival.lineRanks[(sectorCount-1+(lap-1)*3)%rival.lineRanks.length]
+        :rankAt((sector-1+sectorCount)%sectorCount);
+      rival.lineRank=currentRank+1;
+      const line=this.racingLines[currentRank],previous=this.racingLines[previousRank];
       const nextIndex=this.track.closed?(point.index+1)%line.points.length:Math.min(point.index+1,line.points.length-1);
       const here=line.points[point.index],next=line.points[nextIndex];
       const t=clamp((point.distance-this.track.points[point.index].distance)/(this.track.segmentLengths[point.index]||1),0,1);
+      const previousNext=previous.points[nextIndex],previousHere=previous.points[point.index];
+      // Begin the new line at the sector boundary; blending before it caused a jump back to the old line.
+      const blend=clamp((lapDistance-sector*sectorLength)/140,0,1);
+      const lineX=lerp(lerp(previousHere.x,previousNext.x,t),lerp(here.x,next.x,t),blend);
+      const lineY=lerp(lerp(previousHere.y,previousNext.y,t),lerp(here.y,next.y,t),blend);
+      const previousAngle=previousHere.angle+angleDiff(previousNext.angle,previousHere.angle)*t;
+      const lineAngle=here.angle+angleDiff(next.angle,here.angle)*t;
+      const previousTarget=lerp(previous.limits[point.index],previous.limits[nextIndex],t);
       const grid=clamp(1-(distance-rival.gridStart)/185,0,1)**2;
-      return {x:lerp(lerp(here.x,next.x,t),point.x+point.normalX*rival.gridLane,grid),
-        y:lerp(lerp(here.y,next.y,t),point.y+point.normalY*rival.gridLane,grid),
-        angle:here.angle+angleDiff(next.angle,here.angle)*t,
-        distance:point.distance,target:lerp(line.limits[point.index],line.limits[nextIndex],t)};
+      return {x:lerp(lineX,point.x+point.normalX*rival.gridLane,grid),
+        y:lerp(lineY,point.y+point.normalY*rival.gridLane,grid),
+        angle:previousAngle+angleDiff(lineAngle,previousAngle)*blend,
+        distance:point.distance,target:lerp(previousTarget,lerp(line.limits[point.index],line.limits[nextIndex],t),blend)};
     }
 
     _ghostFrame(t) {

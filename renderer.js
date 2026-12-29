@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* Nightdrive — deterministic scenery and a deliberately unrotated world camera. */
 (function () {
   'use strict';
@@ -73,7 +73,7 @@
   function getSprite(path, angle) {
     if (!path || typeof Image === 'undefined') return null;
     if (spriteCache.has(path)) return spriteCache.get(path);
-    while (spriteCache.size >= 64) {
+    while (spriteCache.size >= 96) {
       const oldest = spriteCache.keys().next().value;
       const entry = spriteCache.get(oldest);
       if (entry.canvas) { entry.canvas.width = 1; entry.canvas.height = 1; }

@@ -1,4 +1,4 @@
-/*! NEON DRIFT | Made by bal1st1k */
+/*! YORULINE | Made by bal1st1k */
 /* NEON DRIVE — original procedural audio. No media files or background timers. */
 (function (root) {
   'use strict';
@@ -14,7 +14,21 @@
     pulses: four, weights: [1, 0.86, 0.96, 0.9], cycle: 0.5, decay: 0.92,
     rasp: 0.12, body: 0.24, intake: 0.12, cutoff: 1650, resonance: 0.65,
     turbo: 0, spool: 0.3, whistle: 1600, cam: 1, gears: 5, roughness: 3, ...values });
+  const vazCarb=(name,values={})=>profile(name,{idle:820,redline:6200,gears:4,body:.3,decay:1.12,cutoff:1450,rasp:.12,roughness:5,...values});
   const profiles = Object.freeze({
+    'vaz-2101':vazCarb('ВАЗ-2101 · 1,2',{body:.24}),
+    'vaz-2103':vazCarb('ВАЗ-2103 · 1,5 Weber',{body:.32,cutoff:1520}),
+    'vaz-2106':vazCarb('ВАЗ-2106 · 1,6 Озон',{body:.36,cutoff:1400}),
+    'vaz-2121':vazCarb('ВАЗ-2121 · Нива',{redline:6000,body:.4,decay:1.18}),
+    'vaz-2105':vazCarb('ВАЗ-2105 · ременной ГРМ',{rasp:.08,cutoff:1560}),
+    'vaz-2103-ozon':vazCarb('ВАЗ-2103 · 1,5 Озон',{gears:5,cutoff:1510}),
+    'vaz-21083':vazCarb('ВАЗ-21083 · Солекс',{gears:5,body:.25,cutoff:1740,rasp:.15}),
+    'vaz-2111':profile('ВАЗ-2111 · 8V',{redline:6200,body:.29,cutoff:1640}),
+    'vaz-2112':profile('ВАЗ-2112 · 16V',{redline:6500,intake:.19,cutoff:1940}),
+    'vaz-21124':profile('ВАЗ-21124 · Супер-Авто',{redline:6500,body:.3,cutoff:1830}),
+    'vaz-21126':profile('ВАЗ-21126 · валы и ресивер',{idle:940,redline:7200,intake:.3,rasp:.24,cutoff:2250}),
+    'vaz-415':profile('ВАЗ-415 · РПД',{idle:960,redline:7000,cycle:1,pulses:[0,.5],weights:[1,.94],body:.15,decay:.73,cutoff:2460,rasp:.26}),
+    'vaz-21124-t':profile('ВАЗ-21124-Т · TD04L',{idle:920,redline:7500,turbo:.84,spool:.43,whistle:1720,body:.33,rasp:.24}),
     cepa:profile('CEPA · five-cylinder TFSI',{redline:6800,gears:6,pulses:[0,.2,.4,.6,.8],weights:[1,.84,.96,.88,.93],turbo:.9,spool:.4,body:.37,rasp:.24,intake:.2,cutoff:2100,whistle:1750,roughness:2.5}),
     'vw-kr':profile('KR · GTI 16V',{redline:7200,body:.21,intake:.25,rasp:.21,cutoff:2350,decay:.83}),
     'vw-1h':profile('1H · G-Lader',{redline:6500,body:.33,intake:.34,rasp:.18,cutoff:1950,decay:1.04}),
