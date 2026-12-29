@@ -6,7 +6,7 @@ const ctx=()=>new Proxy({createLinearGradient:gradient,createRadialGradient:grad
 const canvas=()=>({width:800,height:600,getContext:ctx,getBoundingClientRect:()=>({width:800,height:600})});
 class Path {constructor(){pathBuilds++} moveTo(){} lineTo(){} closePath(){}}
 const sandbox={Path2D:Path,window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas},requestIdleCallback(fn){jobs.push(fn);return jobs.length},cancelIdleCallback(){}};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','renderer.js'),'utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','js','renderer.js'),'utf8'),sandbox);
 const renderer=new sandbox.NDRenderer.Renderer(canvas()), camera={x:0,y:0,zoom:1};
 let vectors=0;renderer._drawSceneryVector=()=>{vectors++};renderer._drawScenery(ctx(),camera);assert.equal(vectors,1);assert.ok(jobs.length);
 while(jobs.length) jobs.shift()();assert.ok(renderer.sceneryTiles.size>0);assert.ok(renderer.sceneryTiles.size<=64);
@@ -38,8 +38,8 @@ console.log('PASS worker results are cached, workers stop on destroy, and stale 
 // Run the worker entry point in a deterministic worker-like environment.
 const workerMessages=[];const workerCanvas=function(w,h){this.width=w;this.height=h;this.getContext=ctx;this.transferToImageBitmap=()=>({close(){}});};
 const workerScope={OffscreenCanvas:workerCanvas,postMessage:(data,transfer)=>workerMessages.push({data,transfer}),Path2D:Path};workerScope.self=workerScope;
-vm.createContext(workerScope);workerScope.importScripts=()=>vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','renderer.js'),'utf8'),workerScope);
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','highway-cache-worker.js'),'utf8'),workerScope);
+vm.createContext(workerScope);workerScope.importScripts=()=>vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','js','renderer.js'),'utf8'),workerScope);
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'..','js','highway-cache-worker.js'),'utf8'),workerScope);
 const route={family:'wangan',width:210,closed:false,points:[{x:0,y:0,angle:0,normalX:0,normalY:1},{x:1000,y:0,angle:0,normalX:0,normalY:1}]};
 workerScope.onmessage({data:{type:'init',generation:7,track:route,quality:'high',props:[],texture:[]}});workerScope.onmessage({data:{type:'tile',generation:6,gx:0,gy:0,key:'stale'}});assert.equal(workerMessages.length,1);
 workerScope.onmessage({data:{type:'tile',generation:7,gx:0,gy:0,key:'0:0'}});assert.equal(workerMessages[1].data.type,'tile');assert.equal(workerMessages[1].transfer[0],workerMessages[1].data.bitmap);

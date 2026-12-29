@@ -1,7 +1,7 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),core=require('../engine.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),core=require('../js/engine.js');
 const gradient=()=>({addColorStop(){}}),context=()=>new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>k in o?o[k]:()=>{}}),canvas=()=>({width:1280,height:800,getContext:context,getBoundingClientRect:()=>({width:1280,height:800})});
-const sandbox={window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('renderer.js','utf8'),sandbox);
+const sandbox={window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('js/renderer.js','utf8'),sandbox);
 const track=core.createTrack('irohazaka'),high=new sandbox.NDRenderer.Renderer(canvas()),low=new sandbox.NDRenderer.Renderer(canvas(),{quality:'low'});high._buildEnvironment(track);low._buildEnvironment(track);
 assert.equal(track.sceneryTheme,'iroha-autumn-night');assert.equal(track.closed,false);assert.equal(track.width,110);assert.equal(track.points.length,1600);assert.equal(track.checkpoints.length,31);assert.ok(Math.abs(track.length-45195.68257608033)<.000001);
 assert.deepEqual(JSON.parse(JSON.stringify(high.sceneryProps)),JSON.parse(JSON.stringify(low.sceneryProps)));

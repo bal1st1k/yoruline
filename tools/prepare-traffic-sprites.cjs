@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const canvasPackage = process.env.ND_CANVAS_PACKAGE || '@napi-rs/canvas';
 const { createCanvas, loadImage } = require(canvasPackage);
-const { vehicles: cars } = require('../traffic.js');
+const { vehicles: cars } = require('../js/traffic.js');
 const root = path.resolve(__dirname, '..');
 
 async function prepare(car) {

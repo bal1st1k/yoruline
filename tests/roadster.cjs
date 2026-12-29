@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const catalog=require('../catalog.js'),core=require('../engine.js'),cards=require('../tuning-cards.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js'),audio=require('../audio.js');
+const catalog=require('../js/catalog.js'),core=require('../js/engine.js'),cards=require('../js/tuning-cards.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js'),audio=require('../js/audio.js');
 const fresh=()=>progress.defaults(),sequence=(...values)=>()=>values.shift()??0,clone=value=>JSON.parse(JSON.stringify(value));
 const car=catalog.cars.find(c=>c.id==='na6ce'),motor=catalog.engines.find(e=>e.id==='b6-ze');
 assert.deepEqual([car.stockPowerHp,car.weightKg,car.drivetrain,car.tuningLocked,car.shopExclusive,car.price],[116,960,'FR',false,true,12000]);
@@ -43,7 +43,7 @@ for(let i=0;i<16;i++)assert.equal(roll(.95,(i+.1)/16).r.amount,500+100*i);
 console.log('PASS exact 80/10/9/1 distribution, boundaries, 1–3 rewards, duplicates, money, independent guarantee and old-save migration');
 {
  const elements=new Map(),el=()=>({innerHTML:'',textContent:'',hidden:false,classList:{toggle(){}},setAttribute(){}}),sandbox={NDCore:core,NDCards:cards,NDShop:shop,NDLoot:loot,document:{querySelector(s){if(!elements.has(s))elements.set(s,el());return elements.get(s);},querySelectorAll(){return [];}}};
- vm.createContext(sandbox);vm.runInContext(fs.readFileSync('garage.js','utf8'),sandbox);const ui=Object.create(sandbox.NDUX.Interface.prototype);ui.getSave=fresh;ui.renderRoadsterShop();const html=elements.get('#roadster-showcase').innerHTML;
+ vm.createContext(sandbox);vm.runInContext(fs.readFileSync('js/garage.js','utf8'),sandbox);const ui=Object.create(sandbox.NDUX.Interface.prototype);ui.getSave=fresh;ui.renderRoadsterShop();const html=elements.get('#roadster-showcase').innerHTML;
  assert.match(html,/data-exclusive-car="na6ce"/);assert.match(html,/data-case="roadster"/);assert.match(html,/data-roadster-wink/);assert.doesNotMatch(html,/undefined|NaN/);
  const reward=ui.rewardMarkup({type:'car',carId:'na6ce'},true);assert.match(reward,/1%/);assert.match(reward,/rarity-gold/);assert.match(reward,/edition-badge/);
 }

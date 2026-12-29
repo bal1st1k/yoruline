@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('fs'),catalog=require('../catalog.js'),cards=require('../tuning-cards.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js'),audio=require('../audio.js'),{Engine}=require('../engine.js');
+const assert=require('node:assert/strict'),fs=require('fs'),catalog=require('../js/catalog.js'),cards=require('../js/tuning-cards.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js'),audio=require('../js/audio.js'),{Engine}=require('../js/engine.js');
 const id='mustang-gt',car=catalog.cars.find(c=>c.id===id),motor=catalog.engines.find(e=>e.id===car.stockEngineId),fresh=()=>progress.defaults(),seq=(...v)=>()=>v.shift()??0;
 assert.deepEqual([car.stockPowerHp,car.weightKg,car.drivetrain,car.price,car.tuningLocked,car.swapLocked],[300,1570,'FR',32000,true,true]);assert.deepEqual([motor.powerHp,motor.weightKg,motor.swapAllowed],[300,205,false]);
 assert.equal(cards.computeBuild(id,{turbo:3},'k20a',{'turbo':'turbo-red'}).powerHp,300);assert.equal(cards.computeBuild(id,{},'k20a').engineId,motor.id);assert.equal(cards.computeBuild('ae85',{},motor.id).engineId,'3au');

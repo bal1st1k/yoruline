@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const canvasPackage = process.env.ND_CANVAS_PACKAGE || '@napi-rs/canvas';
 const { createCanvas, loadImage } = require(canvasPackage);
-const { cars } = require('../catalog.js');
+const { cars } = require('../js/catalog.js');
 const root = path.resolve(__dirname, '..');
 const highResolution = new Set(['jzz30','jzx90','jzx81']);
 

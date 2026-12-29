@@ -466,7 +466,7 @@
       if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined')return;
       const generation=this.sceneryGeneration;
       try{
-        const worker=new Worker('highway-cache-worker.js?v=4.0.2');this.highwayWorker=worker;
+        const worker=new Worker('js/highway-cache-worker.js?v=4.0.2');this.highwayWorker=worker;
         worker.onmessage=event=>{
           const data=event.data;
           if(this.destroyed||generation!==this.sceneryGeneration||worker!==this.highwayWorker){if(data.bitmap)data.bitmap.close();return;}

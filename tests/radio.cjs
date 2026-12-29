@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),progress=require('../progress.js'),radio=require('../radio.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),progress=require('../js/progress.js'),radio=require('../js/radio.js');
 function fixture(){
  const media=[],events=new Map(),timers=new Map();let timerId=0,nextPlay=null;
  class Media{
@@ -10,7 +10,7 @@ function fixture(){
   emit(name){this.listeners.get(name)?.();}
  }
  const sandbox={Audio:Media,navigator:{onLine:true},addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:name=>events.delete(name),setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};
- vm.createContext(sandbox);vm.runInContext(fs.readFileSync('radio.js','utf8'),sandbox);const states=[],player=new sandbox.NDRadio.RadioPlayer({onState:s=>states.push(s.phase)});
+ vm.createContext(sandbox);vm.runInContext(fs.readFileSync('js/radio.js','utf8'),sandbox);const states=[],player=new sandbox.NDRadio.RadioPlayer({onState:s=>states.push(s.phase)});
  return {player,media,states,sandbox,events,timers,nextPlay:value=>nextPlay=value};
 }
 (async()=>{

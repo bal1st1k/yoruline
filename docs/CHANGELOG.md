@@ -140,4 +140,4 @@ Toyota Altezza, Corolla Levin AE85, MR-S, MR2, Sprinter Trueno AE86 и Supra п�
 
 Сформирована система гаража с машинами, двигателями и карточками улучшений.
 
-Более ранние и детальные заметки сохранены в [README.md](README.md).
+Более ранние и детальные заметки сохранены в [README-history.md](README-history.md).

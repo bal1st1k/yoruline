@@ -1,16 +1,16 @@
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
-const cat=require('../catalog.js'), shop=require('../shop.js'), loot=require('../loot.js'), progress=require('../progress.js');
+const cat=require('../js/catalog.js'), shop=require('../js/shop.js'), loot=require('../js/loot.js'), progress=require('../js/progress.js');
 const specs=[['fd2',225,1260,31000,false],['nb8c',160,1040,15000,false],['s30',150,1050,39000,false],['z33',280,1440,29000,true]];
 for(const [id,hp,kg,price,locked] of specs){const car=cat.cars.find(x=>x.id===id); assert.deepEqual([car.stockPowerHp,car.weightKg,car.price,car.tuningLocked],[hp,kg,price,locked]); for(const f of [car.sprite,car.raceSprite,...shop.legends.photos[id]])assert.ok(fs.existsSync(path.join(__dirname,'..',f)),f); const save=progress.defaults();save.credits=100000;assert.ok(shop.purchaseExclusiveCar(save,id).ok);assert.equal(save.credits,100000-price);assert.equal(cat.computeBuild(id,{turbo:3},'2jzgte').engineId,locked?car.stockEngineId:'2jzgte');}
 for(let i=0;i<4;i++){const save=progress.defaults(); save.inventory.cases.legends=1;const seq=[0,.985+(i+.5)*.00375]; const result=loot.openCase(save,()=>seq.shift(),'legends');assert.equal(result.rewards[0].carId,specs[i][0]);assert.ok(save.owned.includes(specs[i][0])); assert.equal(progress.sanitize(save).lastReward.carId,specs[i][0]);}
 {const save=progress.defaults();save.inventory.cases.legends=1;const seq=[.99,.986,.986,0,.1,0];const result=loot.openCase(save,()=>seq.shift(),'legends');assert.equal(result.count,3);assert.equal(result.rewards[0].type,'car');assert.equal(result.rewards[1].duplicate,true);assert.equal(result.rewards[2].type,'card');assert.equal(save.owned.filter(x=>x==='fd2').length,1);assert.equal(progress.sanitize(save).inventory.cases.legends,0);}
 console.log('PASS legends specs, assets, purchases, tuning, four car drops, duplicates, multiple rewards and save round trip');
 
-const vm=require('node:vm'), core=require('../engine.js'), cards=require('../tuning-cards.js');
+const vm=require('node:vm'), core=require('../js/engine.js'), cards=require('../js/tuning-cards.js');
 const elements=new Map(),element=()=>({innerHTML:'',textContent:'',hidden:false,src:'',classList:{toggle(){}},setAttribute(){}});
 const sandbox={NDCore:core,NDCards:cards,NDShop:shop,NDLoot:loot,document:{querySelector(selector){if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);},querySelectorAll(){return [];}}};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','garage.js'),'utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','garage.js'),'utf8'),sandbox);
 const ui=Object.create(sandbox.NDUX.Interface.prototype), save=progress.defaults();save.owned.push('nb8c','s2000');Object.assign(ui,{getSave:()=>save,inventoryRarity:'all',inventorySlot:'all'});
 ui.renderInventory();const ownedHtml=elements.get('#inventory-car-cards').innerHTML;
 assert.match(ownedHtml,/data-car-card="nb8c"/);assert.match(ownedHtml,/data-car-card="s2000"/);assert.doesNotMatch(ownedHtml,/data-car-card="z33"/);

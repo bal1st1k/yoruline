@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{Engine}=require('../engine.js');
+const assert=require('node:assert/strict'),{Engine}=require('../js/engine.js');
 
 // Inflate every traffic car longitudinally by 100 units. At no point may
 // these conservative occupied intervals cover all three lanes together.

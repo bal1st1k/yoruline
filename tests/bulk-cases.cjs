@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js');
+const assert=require('node:assert/strict'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js');
 const clone=x=>JSON.parse(JSON.stringify(x)),fresh=()=>progress.defaults();
 const rng=seed=>()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296;};
 function cleanTime(s){if(s.lastReward)s.lastReward.timestamp=0;if(s.lastDrop)s.lastDrop.timestamp=0;return s;}

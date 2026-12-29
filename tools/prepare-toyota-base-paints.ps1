@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $ids = @('altezza', 'ae85', 'mrs', 'mr2', 'ae86', 'supra')
 $modes = @{ altezza = 'tan'; ae85 = 'light'; mrs = 'light'; mr2 = 'red'; ae86 = 'light'; supra = 'red' }
-$catalogPath = Join-Path $root 'catalog.js'
+$catalogPath = Join-Path $root 'js\catalog.js'
 $dataJson = & node -e "const c=require(process.argv[1]);const ids=process.argv.slice(2);process.stdout.write(JSON.stringify(Object.fromEntries(ids.map(id=>{const car=c.cars.find(x=>x.id===id);return [id,{source:car.sprite,angle:car.spriteAngle,colors:c.getCarPaints(id)}]}))))" $catalogPath @ids
 if ($LASTEXITCODE -ne 0) { throw 'Could not read the Toyota paint catalogue.' }
 $models = $dataJson | ConvertFrom-Json -AsHashtable

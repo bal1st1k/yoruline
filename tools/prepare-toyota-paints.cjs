@@ -1,7 +1,7 @@
 'use strict';
 // Rebuild from the original JPEGs before applying the paint masks.
 const sharp = require(process.env.ND_SHARP || 'sharp');
-const { cars, getCarPaints, getCarSprite } = require('../catalog.js');
+const { cars, getCarPaints, getCarSprite } = require('../js/catalog.js');
 const prepareCarSprite = require('./prepare-car-sprites.cjs');
 
 const sources = {

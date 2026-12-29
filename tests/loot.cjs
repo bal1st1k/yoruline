@@ -4,11 +4,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const catalog = require('../catalog.js');
-const cards = require('../tuning-cards.js');
-const core = require('../engine.js');
-const progress = require('../progress.js');
-const loot = require('../loot.js');
+const catalog = require('../js/catalog.js');
+const cards = require('../js/tuning-cards.js');
+const core = require('../js/engine.js');
+const progress = require('../js/progress.js');
+const loot = require('../js/loot.js');
 let passed = 0;
 const check = (name, work) => { work(); passed++; console.log(`PASS ${name}`); };
 const snapshot = value => JSON.stringify(value);

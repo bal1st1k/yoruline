@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const catalog=require('../catalog.js'),shop=require('../shop.js'),progress=require('../progress.js'),loot=require('../loot.js');
-const {Engine}=require('../engine.js');
+const catalog=require('../js/catalog.js'),shop=require('../js/shop.js'),progress=require('../js/progress.js'),loot=require('../js/loot.js');
+const {Engine}=require('../js/engine.js');
 const ids=Object.keys(catalog.vazModels);
 assert.equal(ids.length,11);
 assert.deepEqual(ids.map(id=>catalog.vazModels[id].price),[1800,2400,2700,3400,2100,2900,3200,3600,4800,4200,5200]);
@@ -17,7 +17,7 @@ function open(roll,alreadyOwned){
   assert.equal(result.count,1);assert.equal(save.inventory.cases.tlt,0);
   return result.rewards[0];
 }
-const {getCard}=require('../tuning-cards.js');
+const {getCard}=require('../js/tuning-cards.js');
 assert.equal(getCard(open(.7499).cardId).rarity,'blue');
 assert.equal(getCard(open(.75).cardId).rarity,'yellow');
 assert.equal(open(.9399).type,'currency');

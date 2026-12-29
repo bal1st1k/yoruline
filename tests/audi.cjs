@@ -1,15 +1,15 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const catalog = require('../catalog.js');
-const core = require('../engine.js');
-const cards = require('../tuning-cards.js');
-const shop = require('../shop.js');
-const progress = require('../progress.js');
-const loot = require('../loot.js');
-const audio = require('../audio.js');
+const catalog = require('../js/catalog.js');
+const core = require('../js/engine.js');
+const cards = require('../js/tuning-cards.js');
+const shop = require('../js/shop.js');
+const progress = require('../js/progress.js');
+const loot = require('../js/loot.js');
+const audio = require('../js/audio.js');
 globalThis.NDCatalog=catalog;globalThis.NDCore=core;globalThis.NDShop=shop;
-require('../audi.js');
+require('../js/audi.js');
 
 const id = 'ttrs-8j';
 const car = catalog.cars.find(car => car.id === id);

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const core=require('../engine.js'),progress=require('../progress.js');
+const core=require('../js/engine.js'),progress=require('../js/progress.js');
 const track=core.createTrack('tsuchisaka');
 assert.equal(track.id,'tsuchisaka');assert.equal(track.closed,false);assert.equal(track.raceType,'sprint');assert.equal(track.lengthMeters,6712);assert.equal(track.width,110);
 assert.ok(track.start.x<track.finish.x&&track.start.y<track.finish.y);assert.ok(track.points.length>=360);
@@ -13,7 +13,7 @@ console.log('PASS Tsuchisaka selection, source assets, save migration and comple
 let canvases=0;const gradient=()=>({addColorStop(){}}),context=()=>new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>k in o?o[k]:()=>{}});
 const canvas=()=>{canvases++;return {width:1280,height:800,getContext:context,getBoundingClientRect:()=>({width:1280,height:800})};};
 const sandbox={window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync('renderer.js','utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync('js/renderer.js','utf8'),sandbox);
 function roadDistance(x,y){let best=Infinity;for(let i=1;i<track.points.length;i++){const a=track.points[i-1],b=track.points[i],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-a.x-t*dx,y-a.y-t*dy));}return best;}
 let props;
 for(const quality of ['high','low']){
@@ -38,8 +38,8 @@ for(const quality of ['high','low']){
 console.log('PASS day forest, clear wall/tree footprints, bridge, roadside construction, deterministic quality modes, bounded raster cache and no heavy painting during race frames');
 const messages=[],workerScope={postMessage:(data,transfer)=>messages.push({data,transfer})};workerScope.self=workerScope;
 workerScope.OffscreenCanvas=class{constructor(w,h){this.width=w;this.height=h;}getContext(){return context();}transferToImageBitmap(){return {close(){}};}};
-vm.createContext(workerScope);workerScope.importScripts=()=>vm.runInContext(fs.readFileSync('renderer.js','utf8'),workerScope);
-vm.runInContext(fs.readFileSync('highway-cache-worker.js','utf8'),workerScope);
+vm.createContext(workerScope);workerScope.importScripts=()=>vm.runInContext(fs.readFileSync('js/renderer.js','utf8'),workerScope);
+vm.runInContext(fs.readFileSync('js/highway-cache-worker.js','utf8'),workerScope);
 workerScope.onmessage({data:{type:'init',generation:9,track,quality:'high',props:JSON.parse(props),texture:[]}});
 for(const progress of [0,.23,.65,.95]){const p=track.points[Math.floor(progress*(track.points.length-1))],gx=Math.floor(p.x/512),gy=Math.floor(p.y/512);workerScope.onmessage({data:{type:'tile',generation:9,gx,gy,key:gx+':'+gy}});}
 assert.equal(messages[0].data.type,'ready');assert.equal(messages.length,5);for(const result of messages.slice(1)){assert.equal(result.data.type,'tile');assert.equal(result.transfer[0],result.data.bitmap);}

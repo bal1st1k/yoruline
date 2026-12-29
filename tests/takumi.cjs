@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const core=require('../engine.js'),catalog=require('../catalog.js'),cards=require('../tuning-cards.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js');
+const core=require('../js/engine.js'),catalog=require('../js/catalog.js'),cards=require('../js/tuning-cards.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js');
 const fresh=()=>progress.defaults(),clone=value=>JSON.parse(JSON.stringify(value));
 const roll=(chance,detail=0)=>{let first=true;return()=>first?(first=false,chance):detail;};
 let passed=0;
@@ -91,7 +91,7 @@ check('imports preserve previous progress and both editions while removing forbi
 check('shop shows both editions and the dealership exposes them only after ownership',()=>{
   const elements=new Map(),element=()=>({innerHTML:'',textContent:'',hidden:false,classList:{toggle(){}},setAttribute(){}});
   const sandbox={NDCore:core,NDCards:cards,NDShop:shop,NDLoot:loot,document:{querySelector(selector){if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);}}};
-  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','garage.js'),'utf8'),sandbox);
+  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','garage.js'),'utf8'),sandbox);
   const ui=Object.create(sandbox.NDUX.Interface.prototype),save=fresh();Object.assign(ui,{getSave:()=>save,query:'ae86',brand:'all',onlyOwned:false,sort:'ratio',carPage:0});
   ui.renderTakumiShop();const html=elements.get('#takumi-showcase').innerHTML;assert.match(html,/23[\s\u00a0]000/);assert.match(html,/54[\s\u00a0]000/);assert.match(html,/91%/);assert.match(html,/2%/);assert.doesNotMatch(html,/undefined|NaN/);
   ui.renderCars();assert.doesNotMatch(elements.get('#car-grid').innerHTML,/edition-badge/);

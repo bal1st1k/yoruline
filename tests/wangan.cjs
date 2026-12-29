@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const core=require('../engine.js'),traffic=require('../traffic.js'),progress=require('../progress.js');
+const core=require('../js/engine.js'),traffic=require('../js/traffic.js'),progress=require('../js/progress.js');
 for(const id of ['wangan-east','wangan-west']){
  const e=new core.Engine({trackId:id,seed:42}); assert.equal(e.track.family,'wangan');assert.equal(e.track.closed,false);assert.equal(e.track.width,210);assert.equal(e.track.lengthMeters,21600);assert.equal(e.traffic.length,12);
  assert.ok(fs.existsSync(e.track.sourceImage));for(const photo of e.track.referencePhotos)assert.ok(fs.existsSync(photo));
@@ -29,6 +29,6 @@ console.log('PASS every Wangan finish pays exactly 1500 regardless of position o
 const vm=require('node:vm');
 const gradient=()=>({addColorStop(){}}),ctx=()=>new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(o,k)=>k in o?o[k]:()=>{}}),canvas=()=>({width:1000,height:650,getContext:ctx,getBoundingClientRect:()=>({width:1000,height:650})});
 const sandbox={window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','renderer.js'),'utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','renderer.js'),'utf8'),sandbox);
 for(const id of ['wangan-east','wangan-west'])for(const quality of ['high','low']){const renderer=new sandbox.NDRenderer.Renderer(canvas(),{quality}),engine=new core.Engine({trackId:id});renderer.render(engine,.016);assert.ok(renderer.sceneryProps.filter(p=>p.type==='highway-detail').length>100);assert.ok(renderer.cache.canvas.width*renderer.cache.canvas.height<6510000);renderer.destroy();}
 console.log('PASS both detailed highways render in high and low quality with bounded terrain cache');

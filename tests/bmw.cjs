@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('fs'),crypto=require('crypto');
-const catalog=require('../catalog.js'),cards=require('../tuning-cards.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js'),audio=require('../audio.js'),{Engine}=require('../engine.js');
+const catalog=require('../js/catalog.js'),cards=require('../js/tuning-cards.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js'),audio=require('../js/audio.js'),{Engine}=require('../js/engine.js');
 const ids=shop.bmw.carIds,fresh=()=>progress.defaults(),seq=(...v)=>()=>v.shift()??0;
 assert.equal(shop.bmw.casePrice,1500);assert.equal(shop.bmw.carChance,.015);assert.equal(shop.bmw.blueChance+shop.bmw.yellowChance+shop.bmw.currencyChance+shop.bmw.carChance,1);
 for(const [i,id] of ids.entries()){

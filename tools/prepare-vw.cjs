@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require(process.env.ND_SHARP || 'sharp');
-const { vwModels, vwPaints, vwPhoto } = require('../catalog.js');
+const { vwModels, vwPaints, vwPhoto } = require('../js/catalog.js');
 const source = 'for promt/Народный калибр';
 const spriteSources = [
   ['Volkswagen Golf GTI 16V (Mk2, Big Bumper Spec).jpg', 0, true, 220],

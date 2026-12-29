@@ -117,7 +117,7 @@ function finitePlayer(engine) {
 }
 
 function engineChecks() {
-  const core = require(path.join(base, 'engine.js'));
+  const core = require(path.join(base, 'js', 'engine.js'));
   const { Engine, tracks, cars, engines, upgrades, createTrack, computeBuild, getSwapPrice, getUpgradePrice } = core;
   check('all twenty-one routes preserve open endpoints, ordered gates and finite geometry', () => {
     assert.equal(tracks.length, 21);
@@ -579,7 +579,7 @@ function engineChecks() {
 }
 
 function rendererChecks() {
-  const core = require(path.join(base, 'engine.js'));
+  const core = require(path.join(base, 'js', 'engine.js'));
   const listeners = new Set();
   let drawCalls = 0;
   const validate = values => {
@@ -634,7 +634,7 @@ function rendererChecks() {
     } }
   };
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(base, 'renderer.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(base, 'js', 'renderer.js'), 'utf8'), sandbox);
   const { Renderer, drawMiniMap } = sandbox.NDRenderer;
   check('renderer draws every track, quality, minimap and reduced-motion path', () => {
     const canvas = new FakeCanvas();
@@ -679,13 +679,13 @@ function rendererChecks() {
 
 function documentChecks() {
   const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
-  const app = fs.readFileSync(path.join(base, 'app.js'), 'utf8');
+  const app = fs.readFileSync(path.join(base, 'js', 'app.js'), 'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const available = new Set(ids);
   check('page IDs, local assets and script dependency order match the application', () => {
     assert.equal(available.size, ids.length, 'HTML IDs must be unique');
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1].split('?')[0]);
-    assert.deepEqual(scripts, ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'shop.js', 'radio.js', 'autumn.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'bmw-archive.js', 'bmw.js', 'vw.js', 'audi.js', 'tlt.js', 'garage.js', 'app.js']);
+    assert.deepEqual(scripts, ['js/catalog.js', 'js/tuning-cards.js', 'js/tracks.js', 'js/traffic.js', 'js/engine.js', 'js/shop.js', 'js/radio.js', 'js/autumn.js', 'js/progress.js', 'js/loot.js', 'js/renderer.js', 'js/audio.js', 'js/bmw-archive.js', 'js/bmw.js', 'js/vw.js', 'js/audi.js', 'js/tlt.js', 'js/garage.js', 'js/app.js']);
     const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css(?:\?[^"]*)?)"/g)].map(match => match[1].split('?')[0]);
     for (const asset of [...scripts, ...styles]) {
       assert.ok(!asset.includes('://'), 'The game must remain independent of a network connection');
@@ -705,8 +705,8 @@ function documentChecks() {
     assert.match(html, /<html\s+lang="ru"/);
   });
 
-  const core = require(path.join(base, 'engine.js'));
-  const { defaults, sanitize } = require(path.join(base, 'progress.js'));
+  const core = require(path.join(base, 'js', 'engine.js'));
+  const { defaults, sanitize } = require(path.join(base, 'js', 'progress.js'));
   const plain = value => JSON.parse(JSON.stringify(value));
   check('version three defaults and schema mismatches restore the starter touge garage', () => {
     const clean = plain(defaults());
@@ -802,7 +802,7 @@ async function serverChecks() {
     assert.throws(() => requestPath('http://example.com/'), error => error.status === 400);
     assert.equal(requestPath('/?v=1'), path.join(base, 'index.html'));
     assert.equal(insideRoot(path.resolve(base, '..', 'agents.md')), false);
-    assert.equal(insideRoot(path.join(base, 'audio.js')), true);
+    assert.equal(insideRoot(path.join(base, 'js', 'audio.js')), true);
   });
   const server = createServer();
   await new Promise((resolve, reject) => {
@@ -826,13 +826,13 @@ async function serverChecks() {
       assert.match(home.headers['content-type'], /text\/html/);
       assert.match(home.body, /YORULINE/);
       assert.equal(home.headers['x-content-type-options'], 'nosniff');
-      const style = await request('/styles.css');
+      const style = await request('/css/styles.css');
       assert.equal(style.status, 200);
       assert.match(style.headers['content-type'], /text\/css/);
-      const head = await request('/audio.js', 'HEAD');
+      const head = await request('/js/audio.js', 'HEAD');
       assert.equal(head.status, 200);
       assert.equal(head.body, '');
-      assert.equal(Number(head.headers['content-length']), fs.statSync(path.join(base, 'audio.js')).size);
+      assert.equal(Number(head.headers['content-length']), fs.statSync(path.join(base, 'js', 'audio.js')).size);
       assert.equal((await request('/missing-file.txt')).status, 404);
       assert.equal((await request('/../agents.md')).status, 403);
       const write = await request('/index.html', 'POST');
@@ -846,7 +846,7 @@ async function serverChecks() {
 }
 
 async function audioChecks() {
-  const { AudioSystem } = require(path.join(base, 'audio.js'));
+  const { AudioSystem } = require(path.join(base, 'js', 'audio.js'));
   const original = global.AudioContext;
   const originalWebkit = global.webkitAudioContext;
   delete global.AudioContext;
@@ -875,8 +875,8 @@ async function audioChecks() {
     });
     const ctx = audio.context;
     check('every installed engine has its own bounded audio profile; Evos share 4G63T', () => {
-      const { profiles, getEngineProfile, exhaustCoefficients } = require(path.join(base, 'audio.js'));
-      const catalog = require(path.join(base, 'catalog.js'));
+      const { profiles, getEngineProfile, exhaustCoefficients } = require(path.join(base, 'js', 'audio.js'));
+      const catalog = require(path.join(base, 'js', 'catalog.js'));
       assert.deepEqual(Object.keys(profiles).sort(), catalog.engines.map(item => item.id).sort());
       for (const car of catalog.cars) assert.equal(getEngineProfile({ car }), profiles[car.stockEngineId]);
       const evos = catalog.cars.filter(car => car.id.startsWith('evo'));
@@ -1044,7 +1044,7 @@ async function audioChecks() {
 async function main() {
   check('JavaScript files parse without external dependencies', () => {
     for (const name of ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'radio.js', 'autumn.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'vw.js', 'audi.js', 'garage.js', 'app.js', 'server.cjs']) {
-      const file = path.join(base, name);
+      const file = name === 'server.cjs' ? path.join(base, name) : path.join(base, 'js', name);
       assert.ok(fs.existsSync(file), `Missing application file ${name}`);
       new vm.Script(fs.readFileSync(file, 'utf8'), { filename: name });
     }

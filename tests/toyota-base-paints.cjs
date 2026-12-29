@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const catalog = require('../catalog.js');
-const { Engine } = require('../engine.js');
-const progress = require('../progress.js');
+const catalog = require('../js/catalog.js');
+const { Engine } = require('../js/engine.js');
+const progress = require('../js/progress.js');
 
 const expected = {
   altezza: {'576':'#F2C418','8M6':'#1E407A','3P0':'#C81A22','040':'#F2F3EE','1C0':'#C2C6CA','202':'#18191C'},

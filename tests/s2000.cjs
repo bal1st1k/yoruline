@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const catalog=require('../catalog.js'),core=require('../engine.js'),cards=require('../tuning-cards.js'),progress=require('../progress.js'),shop=require('../shop.js'),loot=require('../loot.js');
+const catalog=require('../js/catalog.js'),core=require('../js/engine.js'),cards=require('../js/tuning-cards.js'),progress=require('../js/progress.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js');
 let passed=0;
 const check=(name,fn)=>{fn();passed++;console.log('PASS '+name);};
 const fresh=()=>progress.defaults(),clone=value=>JSON.parse(JSON.stringify(value));
@@ -99,7 +99,7 @@ check('a purchased S2000 substitutes every red part uniformly and keeps rewards 
 });
 check('money and new-car rewards render the correct amounts and 2 percent chance',()=>{
   const sandbox={NDCore:core,NDCards:cards,NDLoot:loot,NDShop:shop};vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','garage.js'),'utf8'),sandbox);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','garage.js'),'utf8'),sandbox);
   const render=sandbox.NDUX.Interface.prototype.rewardMarkup;
   const money=render({type:'currency',amount:1700});assert.match(money,/currency-reward-art/);assert.match(money,/1[\s\u00a0]700/);
   const car=render({type:'car',carId:'s2000',duplicate:false,amount:0});assert.match(car,/Honda S2000/);assert.match(car,/250 PS/);assert.match(car,/МАШИНА ДОБАВЛЕНА/);
@@ -109,7 +109,7 @@ check('money and new-car rewards render the correct amounts and 2 percent chance
 check('a duplicate reveal shows its red card and explains the S2000 replacement',()=>{
   const elements=new Map(),element=()=>({hidden:false,disabled:false,textContent:'',dataset:{},contains(){return false;},focus(){},children:[],classList:{toggle(){},remove(){}},innerHTML:''});
   const sandbox={NDCore:core,NDCards:cards,NDLoot:loot,NDShop:shop,document:{querySelector(selector){if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);}}};
-  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','garage.js'),'utf8'),sandbox);
+  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','garage.js'),'utf8'),sandbox);
   const ui=Object.create(sandbox.NDUX.Interface.prototype);ui.revealTimer=null;ui.onReveal=()=>{};ui.getSave=fresh;
   ui.reveal={cards:[{type:'card',cardId:'turbo-red',duplicate:true,carId:'s2000'}],index:-1,kind:'case',caseId:'s2000',phase:'opening',batchCount:1,caseIndex:0};
   ui.showNextReveal();assert.match(elements.get('#loot-reveal-grid').innerHTML,/rarity-red/);

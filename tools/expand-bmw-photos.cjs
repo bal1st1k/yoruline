@@ -1,7 +1,7 @@
 'use strict';
 // Additional original gallery files. Existing photos and user originals stay intact.
 const fs=require('fs'),sharp=require('C:/Users/admin.AN-12BK/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
-require('../bmw-archive.js');
+require('../js/bmw-archive.js');
 const nor='https://www.norclassics.com/wp-content/uploads/2023/04/',bat='https://bringatrailer.com/wp-content/uploads/2023/03/',bmw='https://www.bmw-m.com/content/dam/bmw/marketBMW_M/www_bmw-m_com/topics/magazine-article-pool/2018/bmw-m3-e46/';
 const pages={
  'm3-e30':'https://www.norclassics.com/en/product/bmw-e30-m3-sport-evolution-1990-3/',

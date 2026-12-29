@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {createCanvas,loadImage}=require(process.env.ND_CANVAS_PACKAGE||'@napi-rs/canvas');
-const {vazModels}=require('../catalog.js');
+const {vazModels}=require('../js/catalog.js');
 const root=path.resolve(__dirname,'..');
 const source=path.join(root,'for promt','Тольяттинский цех');
 const sourceOrder=[

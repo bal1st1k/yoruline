@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const catalog=require('../catalog.js'),core=require('../engine.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js'),cards=require('../tuning-cards.js');
+const catalog=require('../js/catalog.js'),core=require('../js/engine.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js'),cards=require('../js/tuning-cards.js');
 const fresh=()=>progress.defaults(),clone=value=>JSON.parse(JSON.stringify(value)),sequence=(...values)=>()=>values.shift()??0;
 for(const [id,weight] of [['jzz30',1560],['jzx90',1450],['jzx81',1470]]){
   const car=catalog.cars.find(c=>c.id===id);assert.deepEqual([car.stockEngineId,car.stockPowerHp,car.weightKg,car.tuningLocked,car.pityOnly],['1jz-gte',180,weight,false,true]);
@@ -43,7 +43,7 @@ console.log('PASS all special banners: 29 ordinary openings, 30th guarantee, bot
 console.log('PASS ordinary cases have no pity, migration preserves earned progress, malformed counters are bounded and unrelated guaranteed cars are rejected');
 {
  const elements=new Map(),element=()=>({innerHTML:'',textContent:'',hidden:false,classList:{toggle(){}},setAttribute(){}}),save=fresh();save.pity.s2000=29;
- const sandbox={NDCore:core,NDCards:cards,NDShop:shop,NDLoot:loot,document:{querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return [];}}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('garage.js','utf8'),sandbox);
+ const sandbox={NDCore:core,NDCards:cards,NDShop:shop,NDLoot:loot,document:{querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return [];}}};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('js/garage.js','utf8'),sandbox);
  const ui=Object.create(sandbox.NDUX.Interface.prototype);ui.getSave=()=>save;ui.renderPityShop();const html=elements.get('#pity-showcase').innerHTML;assert.match(html,/Следующий кейс — гарант/);assert.match(html,/jzx81/);assert.doesNotMatch(html,/undefined|NaN/);
  for(const carId of shop.pityCars){const html=ui.rewardMarkup({type:'car',carId,guaranteed:true,pityOutcome:'toyota'});assert.match(html,/edition-badge/);assert.match(html,/ГАРАНТ \/ TOYOTA/);assert.doesNotMatch(html,/NaN|undefined|0,375%/);}
  assert.match(ui.rewardMarkup({type:'car',carId:'s2000',guaranteed:true,pityOutcome:'banner'}),/ГАРАНТ \/ МАШИНА БАННЕРА/);

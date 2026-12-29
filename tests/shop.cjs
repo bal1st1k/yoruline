@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const progress=require('../progress.js'),shop=require('../shop.js'),loot=require('../loot.js'),cards=require('../tuning-cards.js'),core=require('../engine.js');
+const progress=require('../js/progress.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),cards=require('../js/tuning-cards.js'),core=require('../js/engine.js');
 let passed=0;
 function check(name,work){work();passed++;console.log('PASS '+name);}
 const fresh=()=>progress.defaults(),clone=value=>JSON.parse(JSON.stringify(value));
@@ -86,7 +86,7 @@ check('sealed cases wait for a click, ignore double taps, reveal in order and ca
   const elements=new Map();let scheduled=null,reveals=0;
   const element=()=>({hidden:false,disabled:false,textContent:'',dataset:{},contains(){return false;},focus(){},children:[],classList:{toggle(){},remove(){},add(){}},set innerHTML(html){this.html=html;this.children=Array.from({length:(html.match(/<span /g)||[]).length},()=>element());},get innerHTML(){return this.html||'';}});
   const sandbox={NDCore:core,NDCards:cards,NDLoot:loot,NDShop:shop,document:{querySelector(selector){if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);}},setTimeout(fn){scheduled=fn;return 1;},clearTimeout(){scheduled=null;}};
-  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','garage.js'),'utf8'),sandbox);
+  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','garage.js'),'utf8'),sandbox);
   const ui=Object.create(sandbox.NDUX.Interface.prototype),save=fresh();ui.getSave=()=>save;ui.onReveal=()=>reveals++;
   const output=['turbo-blue','tires-yellow','weight-red'].map(id=>cards.getCard(id));
   const before=JSON.stringify(save);

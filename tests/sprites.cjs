@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const base=path.resolve(__dirname,'..'),catalog=require('../catalog.js'),{Engine}=require('../engine.js');
+const base=path.resolve(__dirname,'..'),catalog=require('../js/catalog.js'),{Engine}=require('../js/engine.js');
 let pixelReads=0;
 class LocalImage {
   set src(value){
@@ -14,7 +14,7 @@ class LocalImage {
   get src(){return this._src;}
 }
 const sandbox={Image:LocalImage,document:{createElement(){pixelReads++;throw Error('file origin forbids source pixel processing');}},console};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(base,'renderer.js'),'utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(base, 'js', 'renderer.js'),'utf8'),sandbox);
 (async()=>{
   const sprites=await sandbox.NDRenderer.preloadSprites(catalog.cars);
   assert.equal(sprites.length,66);assert.ok(sprites.every(sprite=>sprite.status==='ready'));

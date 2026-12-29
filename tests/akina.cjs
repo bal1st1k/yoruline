@@ -1,11 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const core=require('../engine.js');
+const core=require('../js/engine.js');
 const gradient=()=>({addColorStop(){}});
 const context=()=>new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get(target,key){return key in target?target[key]:()=>{};}});
 const canvas=()=>({width:1280,height:800,getContext:context,getBoundingClientRect:()=>({width:1280,height:800})});
 const sandbox={window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};
-vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','renderer.js'),'utf8'),sandbox);
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync(path.join(__dirname,'..','js','renderer.js'),'utf8'),sandbox);
 const track=core.createTrack('akina'),Renderer=sandbox.NDRenderer.Renderer;
 const high=new Renderer(canvas()),low=new Renderer(canvas(),{quality:'low'});
 high._buildEnvironment(track);low._buildEnvironment(track);

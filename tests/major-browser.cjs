@@ -34,7 +34,7 @@ const {spawn}=require('node:child_process');
   }
   if(process.argv.includes('--assets-only')){
    const refs=new Set(),walk=x=>{if(typeof x==='string'&&/^(for promt|assets)\//.test(x))refs.add(x);else if(x&&typeof x==='object')Object.values(x).forEach(walk);};
-   walk(require('../catalog.js').cars);walk(require('../tuning-cards.js').cards);walk(require('../shop.js'));walk(require('../tracks.js'));walk(require('../traffic.js').vehicles);
+   walk(require('../js/catalog.js').cars);walk(require('../js/tuning-cards.js').cards);walk(require('../js/shop.js'));walk(require('../js/tracks.js'));walk(require('../js/traffic.js').vehicles);
    const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});
    const missing=await page.evaluate(async urls=>{const failures=[];for(let i=0;i<urls.length;i+=8)await Promise.all(urls.slice(i,i+8).map(async url=>{const r=await fetch('/'+encodeURI(url));if(!r.ok)failures.push({url,status:r.status});else await r.arrayBuffer();}));return failures;},[...refs]);
    if(missing.length||errors.length)throw Error(JSON.stringify({missing,errors}));console.log('PASS',refs.size,'asset URLs load over HTTP in the QA browser; no page errors');await page.close();return;

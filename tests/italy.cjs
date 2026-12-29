@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('fs'),catalog=require('../catalog.js'),cards=require('../tuning-cards.js'),shop=require('../shop.js'),loot=require('../loot.js'),progress=require('../progress.js'),audio=require('../audio.js'),{Engine}=require('../engine.js');
+const assert=require('node:assert/strict'),fs=require('fs'),catalog=require('../js/catalog.js'),cards=require('../js/tuning-cards.js'),shop=require('../js/shop.js'),loot=require('../js/loot.js'),progress=require('../js/progress.js'),audio=require('../js/audio.js'),{Engine}=require('../js/engine.js');
 const ids=shop.italy.carIds,seq=(...v)=>()=>v.shift()??0;
 assert.equal(shop.italy.casePrice,1500);assert.equal(shop.italy.carChance,.02);
 for(const [i,id] of ids.entries()){
