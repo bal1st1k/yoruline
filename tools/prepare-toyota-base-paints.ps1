@@ -5,13 +5,18 @@ $root = Split-Path -Parent $PSScriptRoot
 $ids = @('altezza', 'ae85', 'mrs', 'mr2', 'ae86', 'supra')
 $modes = @{ altezza = 'tan'; ae85 = 'light'; mrs = 'light'; mr2 = 'red'; ae86 = 'light'; supra = 'red' }
 $catalogPath = Join-Path $root 'js\catalog.js'
-$dataJson = & node -e "const c=require(process.argv[1]);const ids=process.argv.slice(2);process.stdout.write(JSON.stringify(Object.fromEntries(ids.map(id=>{const car=c.cars.find(x=>x.id===id);return [id,{source:car.sprite,angle:car.spriteAngle,colors:c.getCarPaints(id)}]}))))" $catalogPath @ids
+$dataJson = & node -e "const c=require(process.argv[1]);const ids=process.argv.slice(2);const json=JSON.stringify(Object.fromEntries(ids.map(id=>{const car=c.cars.find(x=>x.id===id);return [id,{source:car.sprite,angle:car.spriteAngle,colors:c.getCarPaints(id)}]})));process.stdout.write(json.replace(/[^\x00-\x7f]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0')))" $catalogPath @ids
 if ($LASTEXITCODE -ne 0) { throw 'Could not read the Toyota paint catalogue.' }
-$models = $dataJson | ConvertFrom-Json -AsHashtable
+$models = $dataJson | ConvertFrom-Json
 
 Add-Type -AssemblyName System.Drawing
 $drawingDir = Split-Path -Parent ([System.Drawing.Bitmap].Assembly.Location)
-Add-Type -ReferencedAssemblies @([System.Drawing.Bitmap].Assembly.Location, [System.Drawing.Color].Assembly.Location, (Join-Path $drawingDir 'System.Private.Windows.GdiPlus.dll'), (Join-Path $drawingDir 'System.Private.Windows.Core.dll')) -TypeDefinition @'
+$drawingRefs = @([System.Drawing.Bitmap].Assembly.Location)
+foreach ($extra in 'System.Private.Windows.GdiPlus.dll', 'System.Private.Windows.Core.dll') {
+    $candidate = Join-Path $drawingDir $extra
+    if (Test-Path $candidate) { $drawingRefs += $candidate }
+}
+Add-Type -ReferencedAssemblies $drawingRefs -TypeDefinition @'
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -152,11 +157,16 @@ public static class ToyotaBodyPaint {
 '@
 
 foreach ($id in $ids) {
-    $source = Join-Path $root $models[$id].source
-    $prepared = [ToyotaBodyPaint]::Prepare($source, [double]$models[$id].angle, $id -eq 'supra')
+    $model = $models.$id
+    $source = Join-Path $root $model.source
+    $prepared = [ToyotaBodyPaint]::Prepare($source, [double]$model.angle, $id -eq 'supra')
     try {
-        foreach ($code in $models[$id].colors.Keys) {
-            $hex = $models[$id].colors[$code][1]
+        $baseTarget = Join-Path $root "assets/cars/$id-base.png"
+        $prepared.Save($baseTarget, [System.Drawing.Imaging.ImageFormat]::Png)
+        Write-Output "$id base"
+        foreach ($paint in $model.colors.PSObject.Properties) {
+            $code = $paint.Name
+            $hex = $paint.Value[1]
             $target = Join-Path $root "assets/cars/$id-$code.png"
             [ToyotaBodyPaint]::Render($prepared, $target, $modes[$id], $hex)
             Write-Output "$id $code $hex"

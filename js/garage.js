@@ -27,9 +27,9 @@
     return `${String(Math.floor(ms/60000)).padStart(2,'0')}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}`;
   };
   const spec = (label, value, unit = '') => `<div><span>${label}</span><strong>${value}<small>${unit}</small></strong></div>`;
-  const spriteNoseUp = new Set(['ae86','s30','mr2','nb8c','delta-evo2','fiat-coupe','fd2','bnr34','bnr32','bnr32-vspec','z33','evo7','evo4','evo5','ae86-project-d']);
+  const spriteNoseUp = new Set(['s30','nb8c','delta-evo2','fiat-coupe','fd2','bnr34','bnr32','bnr32-vspec','z33','evo7','evo4','evo5','ae86-project-d']);
   const spriteNoseDown = new Set(['eg6','nsx','gc8']);
-  const spritePadded = new Set(['ae86-akina','fd3s','dc2','supra','s2000','evo6','evo3']);
+  const spritePadded = new Set(['ae86-akina','fd3s','dc2','s2000','evo6','evo3']);
   const carSpriteClass = car => {
     if (!car) return '';
     if (spriteNoseUp.has(car.id)) return ' sprite-nose-up';

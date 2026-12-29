@@ -253,9 +253,11 @@
   const getCarPaints = id => id==='ttrs-8j'?audiPaints:Object.hasOwn(vwModels,id)?vwPaints:vazModels[id]?.palette||toyotaPaints[id];
   const hasCarPaint = (id,paint) => typeof paint==='string' && Object.hasOwn(getCarPaints(id)??{},paint);
   const paintSprite = (id, paint) => `assets/cars/${id}-${paint}.png`;
+  const toyotaBaseSprites = new Set(['altezza', 'ae85', 'mrs', 'mr2', 'ae86', 'supra']);
   const vwPhoto = (id, paint, view = 0) => `assets/vw/${id}/${paint}-${view}.webp`;
   const getCarSprite = (car, paint, race = false) => {
     if (hasCarPaint(car.id,paint)) return paintSprite(car.id,paint);
+    if (!race && toyotaBaseSprites.has(car.id)) return `assets/cars/${car.id}-base.png`;
     return race || Object.hasOwn(toyotaPaints,car.id) ? car.raceSprite || car.sprite : car.sprite;
   };
   const carRows = [

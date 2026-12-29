@@ -16,9 +16,20 @@ const expected = {
   supra: {'3L2':'#C11B24','8L5':'#1E325C','6P3':'#1B382C','040':'#F2F3EE','199':'#BFC4C8','202':'#18191C'}
 };
 
+const baseHashes = new Set();
 for (const [id, colors] of Object.entries(expected)) {
   const car = catalog.cars.find(item => item.id === id);
   assert.ok(car && !car.shopExclusive, id);
+  const base = catalog.getCarSprite(car, null);
+  assert.equal(base, `assets/cars/${id}-base.png`, `${id} unpainted catalogue sprite`);
+  const baseData = fs.readFileSync(path.resolve(__dirname, '..', base));
+  assert.equal(baseData.subarray(1,4).toString(), 'PNG', base);
+  assert.equal(baseData[25], 6, `RGBA base sprite: ${base}`);
+  const baseWidth = baseData.readUInt32BE(16), baseHeight = baseData.readUInt32BE(20);
+  assert.ok(baseWidth >= 1024, `High-resolution base sprite: ${base}`);
+  assert.ok(baseWidth > baseHeight, `Horizontal base sprite: ${base}`);
+  baseHashes.add(createHash('sha256').update(baseData).digest('hex'));
+  assert.equal(catalog.getCarSprite(car, undefined, true), car.raceSprite, `${id} race fallback sprite`);
   const palette = catalog.getCarPaints(id);
   assert.deepEqual(Object.keys(palette), Object.keys(colors), id);
   const hashes = new Set();
@@ -26,6 +37,7 @@ for (const [id, colors] of Object.entries(expected)) {
     assert.equal(palette[code][1], hex, `${id} ${code}`);
     assert.equal(catalog.hasCarPaint(id, code), true);
     const sprite = catalog.getCarSprite(car, code, true);
+    assert.equal(catalog.getCarSprite(car, code), sprite, `${id} ${code} card sprite`);
     const data = fs.readFileSync(path.resolve(__dirname, '..', sprite));
     assert.equal(data.subarray(1,4).toString(), 'PNG', sprite);
     assert.equal(data[25], 6, `RGBA sprite: ${sprite}`);
@@ -39,4 +51,19 @@ for (const [id, colors] of Object.entries(expected)) {
   save.paints[id] = Object.keys(colors)[0];
   assert.equal(progress.sanitize(save).paints[id], save.paints[id], `${id} paint must survive save validation`);
 }
-console.log('PASS six base Toyota models have all 36 requested paints, saved choices and distinct RGBA race sprites');
+assert.equal(baseHashes.size, 6, 'All six Toyota base sprites must be distinct');
+const garageSource = fs.readFileSync(path.resolve(__dirname, '../js/garage.js'), 'utf8');
+const spriteSet = name => {
+  const match = new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]\\)`).exec(garageSource);
+  assert.ok(match, name);
+  return [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
+};
+for (const id of ['ae86', 'mr2']) {
+  assert.ok(!spriteSet('spriteNoseUp').includes(id), `${id} catalogue cards must not be rotated`);
+}
+assert.ok(!spriteSet('spritePadded').includes('supra'), 'supra catalogue cards must not be zoom-cropped');
+for (const id of ['jzz30', 'jzx90', 'jzx81']) {
+  const car = catalog.cars.find(item => item.id === id);
+  assert.equal(catalog.getCarSprite(car, null), car.raceSprite, `${id} keeps its base race sprite`);
+}
+console.log('PASS six base Toyota models have all 36 requested paints, saved choices, horizontal high-resolution base/card sprites and distinct RGBA race sprites');
