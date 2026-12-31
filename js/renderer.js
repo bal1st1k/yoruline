@@ -1851,6 +1851,23 @@
       ctx.restore();
     }
 
+    _nameTag(ctx, car) {
+      const name = String(car.name || '').trim().slice(0, 16);
+      if (!name || !Number.isFinite(car.x) || !Number.isFinite(car.y)) return;
+      const zoom = Math.max(.08, this.camera.zoom || 1);
+      ctx.save();
+      ctx.translate(car.x, car.y);
+      ctx.scale(1 / zoom, 1 / zoom);
+      ctx.font = '700 11px Consolas, "Courier New", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const width = Math.min(168, ctx.measureText(name).width + 16);
+      ctx.fillStyle = 'rgba(8,13,20,.78)';
+      roundRect(ctx, -width / 2, -53, width, 19, 5); ctx.fill();
+      ctx.strokeStyle = rgba(car.color || COLORS.pink, .68); ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#eef5ef'; ctx.fillText(name, 0, -43);
+      ctx.restore();
+    }
+
     _drawParticles(ctx) {
       for (const p of this.particles) {
         const alpha = clamp(p.life / p.maxLife, 0, 1);
@@ -1955,6 +1972,11 @@
         ctx.drawImage(sprite.canvas,-car.halfLength,-car.halfWidth,car.halfLength*2,car.halfWidth*2);ctx.restore();
       }
       for (const rival of engine.rivals || []) this._car(ctx, rival, false, reducedMotion, overview);
+      for (const remote of engine.remotes || []) {
+        if (!remote || !Number.isFinite(remote.x) || !Number.isFinite(remote.y)) continue;
+        this._car(ctx, remote, false, reducedMotion, overview);
+        if (!overview) this._nameTag(ctx, remote);
+      }
       if (engine.ghost?.visible) {
         ctx.save();
         ctx.globalAlpha = .38;

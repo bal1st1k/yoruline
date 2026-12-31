@@ -685,7 +685,7 @@ function documentChecks() {
   check('page IDs, local assets and script dependency order match the application', () => {
     assert.equal(available.size, ids.length, 'HTML IDs must be unique');
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1].split('?')[0]);
-    assert.deepEqual(scripts, ['js/catalog.js', 'js/tuning-cards.js', 'js/tracks.js', 'js/traffic.js', 'js/engine.js', 'js/shop.js', 'js/radio.js', 'js/autumn.js', 'js/progress.js', 'js/loot.js', 'js/renderer.js', 'js/audio.js', 'js/bmw-archive.js', 'js/bmw.js', 'js/vw.js', 'js/audi.js', 'js/tlt.js', 'js/garage.js', 'js/app.js']);
+    assert.deepEqual(scripts, ['js/catalog.js', 'js/tuning-cards.js', 'js/tracks.js', 'js/traffic.js', 'js/engine.js', 'js/shop.js', 'js/radio.js', 'js/winter.js', 'js/progress.js', 'js/loot.js', 'js/renderer.js', 'js/audio.js', 'js/bmw-archive.js', 'js/bmw.js', 'js/vw.js', 'js/audi.js', 'js/tlt.js', 'js/garage.js', 'js/multiplayer.js', 'js/app.js']);
     const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css(?:\?[^"]*)?)"/g)].map(match => match[1].split('?')[0]);
     for (const asset of [...scripts, ...styles]) {
       assert.ok(!asset.includes('://'), 'The game must remain independent of a network connection');
@@ -698,11 +698,69 @@ function documentChecks() {
     for (const key of ['position', 'time', 'lap', 'progress', 'speed', 'nitro', 'integrity', 'best', 'combo', 'drift']) {
       assert.ok(available.has(`hud-${key}`), `Missing HUD target ${key}`);
     }
-    for (const modal of ['settings', 'help', 'pause', 'results', 'import']) assert.ok(available.has(`modal-${modal}`));
+    for (const modal of ['settings', 'help', 'pause', 'results', 'import', 'mpmap']) assert.ok(available.has(`modal-${modal}`));
     for (const match of html.matchAll(/<use\b[^>]*\bhref="#([^"]+)"/g)) {
       assert.ok(available.has(match[1]), `Missing SVG symbol #${match[1]}`);
     }
     assert.match(html, /<html\s+lang="ru"/);
+  });
+
+  check('online hub markup, styles and version stay wired into the main menu', () => {
+    assert.match(html, /id="view-multiplayer"/);
+    assert.match(html, /data-nav="multiplayer"/);
+    assert.match(html, /id="online-exit-race"/);
+    assert.match(html, /id="free-map-button"/);
+    assert.match(html, /id="race-map-hint"/);
+    assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
+    assert.match(html, /js\/multiplayer\.js\?v=5\.0\.0/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.0/);
+    assert.match(app, /version:'5\.0\.0'/);
+    assert.match(app, /NDMultiplayer\.Client/);
+    assert.match(app, /RouteMapView/);
+    assert.ok(fs.existsSync(path.join(base, 'render.yaml')), 'Render blueprint is required for deployment');
+    const render = fs.readFileSync(path.join(base, 'render.yaml'), 'utf8');
+    assert.match(render, /type:\s*web/);
+    assert.match(render, /plan:\s*free/);
+    assert.match(render, /healthCheckPath:\s*\/healthz/);
+  });
+
+  check('multiplayer and free-roam engines use no bots, no rewards and router-snapped teleport', () => {
+    const core = require(path.join(base, 'js', 'engine.js'));
+    const multi = new core.Engine({ trackId: 'harbor', carId: 'ae85', mode: 'multiplayer', seed: 5 });
+    assert.equal(multi.rivals.length, 0);
+    assert.equal(multi.state, 'countdown');
+    assert.equal(multi.totalLaps, 3);
+    multi.setCountdown(0);
+    assert.equal(multi.state, 'running');
+    multi.remotes.push({ id: 'peer-1', name: 'PEER', x: 0, y: 0, angle: 0, finished: false, raceDistance: 100 });
+    multi.update(1 / 60, { throttle: 1 });
+    assert.equal(multi.getHUD().totalRacers, 2);
+    finitePlayer(multi);
+    multi._finish();
+    assert.equal(multi.state, 'finished');
+    assert.equal(multi.result.credits, 0);
+    const free = new core.Engine({ trackId: 'akina', carId: 'ae85', mode: 'free', seed: 7 });
+    assert.equal(free.rivals.length, 0);
+    assert.equal(free.state, 'running');
+    assert.equal(free.countdown, 0);
+    free.remotes.push({ id: 'peer-2', name: 'OTHER', x: 0, y: 0, angle: 0, finished: false, raceDistance: 50 });
+    free.update(0.5, { throttle: 1 });
+    assert.equal(free.state, 'running');
+    assert.equal(free.lapTimes.length, 0);
+    finitePlayer(free);
+    const target = free.track.points[400];
+    const moved = free.teleport(target.x + 5000, target.y - 5000);
+    assert.ok(moved && Number.isFinite(moved.x) && Number.isFinite(moved.y));
+    const nearest = Math.min(...free.track.points.map(point => Math.hypot(point.x - moved.x, point.y - moved.y)));
+    assert.ok(nearest < 3, 'Teleport must snap onto the route');
+    assert.equal(free.player.speed, 0);
+    assert.equal(free.teleport(NaN, 0), null);
+    const onlineClient = require(path.join(base, 'js', 'multiplayer.js'));
+    assert.equal(typeof onlineClient.Client, 'function');
+    assert.equal(typeof onlineClient.RouteMapView, 'function');
+    assert.equal(onlineClient.resolveEndpoint({ search: '', stored: '', override: '', origin: 'http://127.0.0.1:4181', hostname: '127.0.0.1', protocol: 'http:' }), 'ws://127.0.0.1:4181/ws');
+    assert.equal(onlineClient.resolveEndpoint({ search: '', stored: '', override: '', origin: 'https://example.github.io', hostname: 'example.github.io', protocol: 'https:' }), '');
+    assert.equal(onlineClient.resolveEndpoint({ search: '?mp=wss://example.onrender.com/ws', stored: '', override: '', origin: 'https://example.github.io', hostname: 'example.github.io', protocol: 'https:' }), 'wss://example.onrender.com/ws');
   });
 
   const core = require(path.join(base, 'js', 'engine.js'));
@@ -1043,8 +1101,8 @@ async function audioChecks() {
 
 async function main() {
   check('JavaScript files parse without external dependencies', () => {
-    for (const name of ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'radio.js', 'autumn.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'vw.js', 'audi.js', 'garage.js', 'app.js', 'server.cjs']) {
-      const file = name === 'server.cjs' ? path.join(base, name) : path.join(base, 'js', name);
+    for (const name of ['catalog.js', 'tuning-cards.js', 'tracks.js', 'traffic.js', 'engine.js', 'radio.js', 'winter.js', 'progress.js', 'loot.js', 'renderer.js', 'audio.js', 'vw.js', 'audi.js', 'garage.js', 'multiplayer.js', 'app.js', 'server.cjs', 'multiplayer-server.cjs']) {
+      const file = name.endsWith('.cjs') ? path.join(base, name) : path.join(base, 'js', name);
       assert.ok(fs.existsSync(file), `Missing application file ${name}`);
       new vm.Script(fs.readFileSync(file, 'utf8'), { filename: name });
     }

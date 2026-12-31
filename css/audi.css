@@ -116,4 +116,4 @@
 #modal-photo[data-theme="audi"] .photo-modal-header h2{color:#e1e6ee;font-family:inherit;letter-spacing:0}
 #modal-photo[data-theme="audi"] .photo-modal-close{background:#1d2530;color:#e1e6ee;border-color:#626b79;border-radius:24px}
 
-body:has(#modal-photo[data-theme="audi"]:not([hidden])) #autumn-leaves{display:none!important}
+body:has(#modal-photo[data-theme="audi"]:not([hidden])) #winter-snow{display:none!important}

@@ -2,11 +2,14 @@
 /*! YORULINE | Made by bal1st1k */
 'use strict';
 
-// Local static hosting only: this process never accepts writes or binds to the LAN.
+// Static hosting and the optional WebSocket multiplayer hub. Locally this
+// process never accepts writes and binds only to 127.0.0.1; the public Render
+// deployment opts into 0.0.0.0 with MULTIPLAYER_PUBLIC=1 (or RENDER=true).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { attachMultiplayer } = require('./multiplayer-server.cjs');
 
 const HOST = '127.0.0.1';
 const ROOT = fs.realpathSync(__dirname);
@@ -46,8 +49,8 @@ function requestPath(rawURL) {
   return candidate;
 }
 
-function createServer() {
-  return http.createServer(async (request,response) => {
+function createServer(options = {}) {
+  const server = http.createServer(async (request,response) => {
     const head = request.method === 'HEAD';
     const sendError = (status,message,extra = {}) => {
       const body = Buffer.from(message+'\n','utf8');
@@ -59,6 +62,16 @@ function createServer() {
     };
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       request.resume(); sendError(405,'Method not allowed',{ Allow:'GET, HEAD' }); return;
+    }
+    if (request.url.split('?', 1)[0] === '/healthz') {
+      const hub = server.multiplayer;
+      const body = Buffer.from(JSON.stringify({ ok: true, online: hub ? hub.clients.size : 0, free: hub ? hub.counts() : {} }) + '\n', 'utf8');
+      response.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length,
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'
+      });
+      response.end(head ? undefined : body);
+      return;
     }
     let filename;
     try {
@@ -83,6 +96,8 @@ function createServer() {
       sendError(status,status === 404 ? 'Not found' : status === 403 ? 'Forbidden' : status === 400 ? 'Bad request' : 'Server error');
     }
   });
+  attachMultiplayer(server, options.multiplayer || {});
+  return server;
 }
 
 function main() {
@@ -99,9 +114,10 @@ function main() {
     } else console.error(`YORULINE: ${error.message}`);
     process.exitCode = 1;
   });
-  server.listen(port,HOST,() => {
-    const url = `http://${HOST}:${port}/`;
-    console.log(`\n  YORULINE — Ночная смена\n  ${url}\n\n  Оставь это окно открытым. Ctrl+C — остановить сервер.\n`);
+  const publicHost = process.env.MULTIPLAYER_PUBLIC === '1' || process.env.RENDER === 'true' || process.env.HOST === '0.0.0.0' ? '0.0.0.0' : HOST;
+  server.listen(port,publicHost,() => {
+    const url = `http://${publicHost === '0.0.0.0' ? '127.0.0.1' : HOST}:${port}/`;
+    console.log(`\n  YORULINE — Ночная смена\n  ${url}\n  WebSocket multiplayer: ${publicHost === '0.0.0.0' ? 'public bind' : 'local'} /ws\n\n  Оставь это окно открытым. Ctrl+C — остановить сервер.\n`);
     if (process.argv.includes('--open')) {
       // Open only after listen succeeds; the URL contains a fixed host and validated port.
       const browser = spawn('cmd.exe',['/d','/c','start','',url],{
@@ -113,6 +129,7 @@ function main() {
   });
   const shutdown = () => {
     console.log('\nYORULINE: сервер остановлен.');
+    server.multiplayer?.destroy();
     server.close(() => { process.exitCode = 0; });
     if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
     const timeout = setTimeout(() => { server.closeAllConnections?.(); },1500);

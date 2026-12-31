@@ -4,8 +4,10 @@
   'use strict';
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-  const { Engine, tracks, cars, upgrades, engines, createTrack, clamp, computeBuild, getSwapPrice, getUpgradePrice } = NDCore;
+  const { Engine, tracks, cars, upgrades, engines, createTrack, clamp, angleDiff, computeBuild, getSwapPrice, getUpgradePrice } = NDCore;
   const STORAGE_KEY = 'neon-drift.garage.v1';
+  const MP_NAME_KEY = 'neon-drift.mp.name';
+  const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
   const raceModes = { race:'Обычная гонка', 'time-attack':'Time Attack', duel:'Cat & Mouse', random:'Случайный старт' };
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };
   const ghostKey = (trackId, weather) => `neon-drift.ghost.v1.${trackId}.${weather}`;
@@ -81,13 +83,20 @@
   let currentModal = null, focusBeforeModal = null, pendingImport = null;
   let lastLap = 1, lastCountdown = '', awarded = false, countdownEndAt = 0, lapTimer = 0;
   let frameTimestamp = 0, accumulator = 0, hudClock = 0, demoClock = 0;
+  const mp = {
+    client: null, status: 'offline', detail: '', endpoint: '', name: '', tab: 'race',
+    counts: {}, total: 0, online: 0, queue: null, race: null, autoTried: false,
+    free: { roomTrack: null, players: [], inGame: false, trackId: null, marker: null },
+    views: { free: null, modal: null }, lastStateSent: 0
+  };
+  const isOnlineMode = () => !!race && (race.mode === 'multiplayer' || race.mode === 'free');
   const keys = new Set(), touch = new Set();
   const adminKeys = new Set();
   let adminResumeRace = false, adminPreviousModal = null;
   const trackCache = Object.fromEntries(tracks.map(track => [track.id, createTrack(track.id)]));
   const garageUI = new NDUX.Interface({ getSave: () => save, trackCache, onReveal: () => audio.play('buy') });
-  const autumn=new NDAutumn.Leaves($('#autumn-leaves'),$('#menu-shell'),$('#modal-backdrop'));
-  function syncAutumn(){autumn.setContext({racing,modal:currentModal,reducedMotion:save.settings.reducedMotion,hidden:document.hidden});}
+  const winter=new NDWinter.Snow($('#winter-snow'),$('#menu-shell'),$('#modal-backdrop'));
+  function syncWinter(){winter.setContext({racing,modal:currentModal,reducedMotion:save.settings.reducedMotion,hidden:document.hidden});}
   function unlockAudio() { Promise.resolve(audio.unlock()).catch(() => {});if(['error','offline'].includes(radio.phase))radio.retry();else radio.unlock(); }
   function stopRev() {
     if (!revPreview) return;
@@ -164,7 +173,7 @@
     $('#pause-volume').value = String(Math.round(save.settings.volume * 100));
     $('#pause-volume-label').textContent = `${Math.round(save.settings.volume * 100)}%`;
     $('#setting-quality').value = save.settings.quality;
-    syncAutumn();
+    syncWinter();
   }
 
   function renderTracks() { garageUI.renderTracks(); }
@@ -183,7 +192,7 @@
     $('#ready-car-name').textContent = cars.find(car=>car.id===save.selectedCar).name;
     for (const el of $$('[data-wallet]')) el.textContent = number(save.credits);
   }
-  function refreshMenus() { renderTracks(); renderGarage(); renderRecords(); garageUI.renderShop(); updateReady(); }
+  function refreshMenus() { renderTracks(); renderGarage(); renderRecords(); garageUI.renderShop(); updateReady(); mpSyncProfile(); mpRenderCar(); }
   function refreshDemo() {
     demo = new Engine({ trackId: save.selectedTrack, carId: save.selectedCar, paint: save.paints[save.selectedCar], upgrades: save.upgrades[save.selectedCar], engineId: save.selectedEngines[save.selectedCar], cards: save.equippedCards[save.selectedCar], seed: 19, weather:$('#race-weather').value });
     // Move the live preview onto the course before revealing the camera.
@@ -195,16 +204,19 @@
     previewRenderer.render(demo, 0, { attract: true, reducedMotion: save.settings.reducedMotion });
   }
   function navigate(page) {
-    if (!['home','garage','records','shop'].includes(page)) return;
+    if (!['home','garage','records','shop','multiplayer'].includes(page)) return;
     currentPage = page;
     for (const view of $$('.page')) { view.hidden = view.id !== `view-${page}`; view.classList.toggle('active',!view.hidden); }
     for (const button of $$('.rail-button[data-nav]')) { const active = button.dataset.nav === page; button.classList.toggle('active',active); if (active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); }
     if (page === 'garage') renderGarage();
     if (page === 'records') renderRecords();
     if (page === 'shop') garageUI.renderShop();
+    if (page === 'multiplayer') mpOnOpenPage();
+    if (!racing) mpSyncPresence();
     window.scrollTo({top:0,behavior:'instant'});
     if (page === 'home') requestAnimationFrame(()=>previewRenderer.resize());
-    syncAutumn();
+    if (page === 'multiplayer') requestAnimationFrame(() => { mpRenderFree(); mpRenderStatus(); });
+    syncWinter();
   }
 
   function openModal(name) {
@@ -218,9 +230,10 @@
     const modal = $(`#modal-${name}`);
     const first = $('button:not(:disabled),input,select',modal);
     if (first) first.focus({preventScroll:true});
-    syncAutumn();
+    syncWinter();
   }
   function closeModal(restoreFocus = true) {
+    const closingOnlineMap = currentModal === 'mpmap';
     clearInterval(matchupTimer);
     matchup = null;
     delete $('#modal-photo').dataset.theme;
@@ -246,7 +259,8 @@
     pendingImport = null;
     if (restoreFocus && focusBeforeModal && document.contains(focusBeforeModal) && !focusBeforeModal.closest('[hidden]')) focusBeforeModal.focus({preventScroll:true});
     focusBeforeModal = null;
-    syncAutumn();
+    if (closingOnlineMap && racing && isOnlineMode()) { paused = false; accumulator = 0; clearControls(); }
+    syncWinter();
   }
   function renderAdmin(message = '') {
     $('#admin-status').textContent = `${message ? message + ' · ' : ''}₡ ${number(save.credits)} · Машины ${save.owned.length}/${cars.length} · Кейсы ${number(save.inventory.cases.street)}`;
@@ -440,6 +454,11 @@
       save.selectedTrack = trackId;
       persist();
     }
+    const sessionLabel = trial ? 'ПРОБНЫЙ ЗАЕЗД / VOLKSWAGEN' : raceModes[nextRace.mode]
+      ? `${raceModes[nextRace.mode]} / ${weatherNames[nextRace.weather]}` : 'ЗАЕЗД / YORULINE';
+    beginRaceScreen(nextRace, { trackId, sessionLabel, exitLabel: trial ? 'ВЕРНУТЬСЯ В САЛОН' : 'ВЕРНУТЬСЯ В МЕНЮ' });
+  }
+  function beginRaceScreen(nextRace, { trackId = nextRace.track.id, sessionLabel = 'ЗАЕЗД / YORULINE', exitLabel = 'ВЕРНУТЬСЯ В МЕНЮ', online = false } = {}) {
     race = nextRace;
     improvedGhost = false;
     racing = true; paused = false; awarded = false; accumulator = 0; hudClock = 1; lastLap = 1; lastCountdown = ''; countdownEndAt = 0;
@@ -447,22 +466,28 @@
     $('#menu-shell').hidden = true;
     $('#race-screen').hidden = false;
     document.body.style.overflow = 'hidden';
-    $('#race-track-label').textContent = labels[trackId].district;
-    $('#race-session-label').textContent = trial ? 'ПРОБНЫЙ ЗАЕЗД / VOLKSWAGEN' : raceModes[race.mode]
-      ? `${raceModes[race.mode]} / ${weatherNames[race.weather]}` : 'ЗАЕЗД / YORULINE';
-    $('.race-position').hidden = !race.rivals.length || !!race.duelRole;
-    $('#exit-race span').textContent = trial ? 'ВЕРНУТЬСЯ В САЛОН' : 'ВЕРНУТЬСЯ В МЕНЮ';
-    $('#countdown').hidden = false;
+    $('#race-track-label').textContent = labels[trackId]?.district || labels[nextRace.track.id]?.district || nextRace.track.name.toUpperCase();
+    $('#race-session-label').textContent = sessionLabel;
+    const showPosition = online ? nextRace.mode === 'multiplayer' : nextRace.rivals.length > 0 && !nextRace.duelRole;
+    $('.race-position').hidden = !showPosition;
+    $('#exit-race span').textContent = exitLabel;
+    $('#pause-race').hidden = online;
+    $('#online-exit-race').hidden = !online;
+    $('#free-map-button').hidden = !online;
+    $('#race-map-hint').hidden = !online;
+    $('#countdown').hidden = nextRace.mode === 'free';
     $('#lap-notice').classList.remove('show');
     raceRenderer.resize();
     raceRenderer.render(race, 0, { reducedMotion: save.settings.reducedMotion });
     updateHUD();
     audio.play('start');
-    $('#pause-race').focus({preventScroll:true});
-    syncAutumn();
+    if (!online) $('#pause-race').focus({preventScroll:true});
+    syncWinter();
   }
   function pauseRace() {
     if (!racing || paused || race.state === 'finished') return;
+    if (race.mode === 'free') { openOnlineMap(); return; }
+    if (race.mode === 'multiplayer') { toast('Онлайн-заезд нельзя поставить на паузу. Для выхода используй крестик.'); return; }
     paused = true; clearControls(); audio.update(null, 0);
     openModal('pause');
   }
@@ -472,7 +497,10 @@
     $('#pause-race').focus({preventScroll:true});
   }
   function exitRace() {
-    const trial = race?.mode==='vw-trial';
+    const previous = race;
+    const trial = previous?.mode==='vw-trial';
+    const online = !!previous && (previous.mode === 'multiplayer' || previous.mode === 'free');
+    if (online) mpLeaveOnlineRace(previous);
     closeModal(false); racing = false; paused = false; race = null; clearControls();
     $('#race-screen').hidden = true;
     $('#menu-shell').hidden = false;
@@ -485,6 +513,11 @@
       button.focus({preventScroll:true});
       return;
     }
+    if (online) {
+      refreshMenus(); navigate('multiplayer'); mpSetTab(previous.mode === 'free' ? 'free' : 'race');
+      if (previous.mode === 'free') $('#mp-free-start').focus({preventScroll:true}); else $('#mp-queue').focus({preventScroll:true});
+      return;
+    }
     refreshMenus(); navigate('home'); refreshDemo();
     $('#start-race').focus({preventScroll:true});
   }
@@ -493,27 +526,28 @@
     if (!race) return;
     const data = race.getHUD();
     const trial = race.mode==='vw-trial';
+    const free = race.mode==='free', onlineRace = race.mode==='multiplayer';
     const weatherRun = race.weather!=='dry' || race.mode==='random';
     hud.position.textContent = String(data.position).padStart(2,'0');
     $('#hud-position-total').textContent = '/ ' + String(data.totalRacers).padStart(2,'0');
     hud.time.textContent = data.time > 0 ? time(race.playerFinish ?? data.time) : '00:00.000';
     const sprint = race.track.closed === false;
-    $('#hud-format').textContent = trial ? 'ОСТАЛОСЬ' : sprint ? 'МАРШРУТ' : 'КРУГ';
-    hud.lap.textContent = trial ? Math.max(0,Math.ceil(vwTrialDuration-data.time)) : sprint ? Math.min(100,Math.round(data.progress*100)) : Math.min(data.lap,data.totalLaps);
-    $('#hud-lap-total').textContent = trial ? ' с' : sprint ? '%' : '/ ' + data.totalLaps;
-    $('#hud-best-label').textContent = trial ? 'РЕЖИМ' : race.duelRole ? 'ДУЭЛЬ' : race.mode==='time-attack' ? 'ВРЕМЯ ПРИЗРАКА'
+    $('#hud-format').textContent = trial ? 'ОСТАЛОСЬ' : (sprint || free) ? 'МАРШРУТ' : 'КРУГ';
+    hud.lap.textContent = trial ? Math.max(0,Math.ceil(vwTrialDuration-data.time)) : (sprint || free) ? Math.min(100,Math.round(data.progress*100)) : Math.min(data.lap,data.totalLaps);
+    $('#hud-lap-total').textContent = trial ? ' с' : (sprint || free) ? '%' : '/ ' + data.totalLaps;
+    $('#hud-best-label').textContent = trial ? 'РЕЖИМ' : free ? 'НА МАРШРУТЕ' : onlineRace ? 'ЛУЧШИЙ КРУГ' : race.duelRole ? 'ДУЭЛЬ' : race.mode==='time-attack' ? 'ВРЕМЯ ПРИЗРАКА'
       : weatherRun ? 'СЦЕПЛЕНИЕ' : sprint ? 'ЛИЧНЫЙ РЕКОРД' : 'ЛУЧШИЙ КРУГ';
     hud.progress.style.width = `${clamp(trial?data.time/vwTrialDuration:data.progress,0,1)*100}%`;
     hud.speed.textContent = String(Math.max(0,Math.round(data.speed))).padStart(3,'0');
     hud.nitro.style.width = `${clamp(data.nitro,0,1)*100}%`;
     hud.integrity.style.width = `${clamp(data.integrity,0,1)*100}%`;
-    hud.best.textContent = trial ? 'ПРОБА' : race.duelRole ? race.playerFinish!==null ? 'ЖДЁМ СОПЕРНИКА' : race.duelRole==='lead' ? 'ВЕДУЩИЙ' : 'ПРЕСЛЕДОВАТЕЛЬ'
+    hud.best.textContent = trial ? 'ПРОБА' : free ? mpFormatCount(1 + (race.remotes?.length || 0)) : onlineRace ? time(data.bestLap) : race.duelRole ? race.playerFinish!==null ? 'ЖДЁМ СОПЕРНИКА' : race.duelRole==='lead' ? 'ВЕДУЩИЙ' : 'ПРЕСЛЕДОВАТЕЛЬ'
       : weatherRun ? Math.round(race.surfaceGrip * 100) + '%'
       : time(race.mode==='time-attack' ? race.bestGhost?.time : sprint ? save.records[race.track.id]?.bestTime : data.bestLap);
     hud.combo.textContent = `×${Number(data.combo || 1).toFixed(1)}`;
     hud.drift.textContent = number(data.driftScore);
     $('#drift-feedback').classList.toggle('active',race.player.drifting);
-    NDRenderer.drawMiniMap($('#minimap-canvas'),race.track,race.player,race.rivals);
+    NDRenderer.drawMiniMap($('#minimap-canvas'),race.track,race.player,[...race.rivals,...(race.remotes || [])]);
     if (data.lap > lastLap && data.state !== 'finished') {
       lastLap = data.lap;
       $('#lap-notice').textContent = data.lap === 3 ? 'ПОСЛЕДНИЙ КРУГ / ДАЙ ВСЁ' : `КРУГ ${data.lap} / ${time(race.lapTimes[data.lap - 2])}`;
@@ -522,7 +556,9 @@
       audio.play('lap');
     }
     const countdown = $('#countdown');
-    if (data.state === 'countdown') {
+    if (free) {
+      countdown.hidden = true;
+    } else if (data.state === 'countdown') {
       const value = String(Math.max(1,Math.ceil(data.countdown)));
       countdown.hidden = false;
       if (lastCountdown !== value) {
@@ -544,6 +580,36 @@
     if (race?.mode==='vw-trial') {
       exitRace();
       toast('Пробный заезд завершён.');
+      return;
+    }
+    if (race?.mode === 'free') return;
+    if (race?.mode === 'multiplayer') {
+      if (!race.result) return;
+      const ctx = mp.race;
+      if (ctx?.results?.standings) { mpShowStandings(ctx.results.standings); return; }
+      if (awarded) return;
+      awarded = true; clearControls();
+      if (!ctx) { mpShowStandings(mpLocalStandings(), { note: 'Нет данных онлайн-комнаты — показан локальный результат заезда.' }); return; }
+      if (ctx.sentFinish) return;
+      ctx.sentFinish = true;
+      const payload = {
+        time: Math.max(0, Number(race.result.time) || 0),
+        bestLap: Math.max(0, Number(race.result.bestLap) || Number(race.result.time) || 0),
+        driftScore: Math.max(0, Math.floor(Number(race.result.driftScore) || 0)),
+        raceDistance: Math.max(0, Number(race._raceDistance) || (race.track.length * race.totalLaps))
+      };
+      const live = !!mp.client?.connected && !ctx.disconnected;
+      if (!live || !mp.client.finish(payload)) {
+        mpShowStandings(mpLocalStandings(), { note: live ? 'Не удалось отправить финиш на сервер — показан локальный результат.' : 'Связь с сервером потеряна — показан локальный результат заезда.' });
+        return;
+      }
+      toast('Финиш! Ждём остальных игроков…');
+      ctx.fallbackTimer = setTimeout(() => {
+        ctx.fallbackTimer = 0;
+        if (racing && race?.mode === 'multiplayer' && mp.race === ctx && !ctx.results) {
+          mpShowStandings(mpLocalStandings(), { note: 'Сервер не прислал итоги вовремя — показан локальный расчёт.' });
+        }
+      }, 16000);
       return;
     }
     if (awarded || !race || !race.result) return;
@@ -586,6 +652,7 @@
     $('#result-credits').textContent = regular ? `+ ₡ ${number(credits)}` : '—';
     $('.result-case').hidden = !regular;
     $('#race-again-label').textContent = race.mode==='random' ? 'НОВЫЙ ЖРЕБИЙ' : 'ЕЩЁ ЗАЕЗД';
+    $('#result-laps').classList.remove('mp-standings');
     $('#result-laps').innerHTML = result.lapTimes.map((lap,index)=>`<span>${race.track.closed === false ? 'СТАРТ → ФИНИШ' : 'КРУГ 0' + (index+1)}<b>${time(lap)}</b></span>`).join('');
     $('#countdown').hidden = true;
     audio.play('finish'); openModal('results');
@@ -630,6 +697,10 @@
           const input = getInput();
           while (accumulator >= 1/120) { race.update(1/120,input); accumulator -= 1/120; }
         }
+        if (isOnlineMode()) {
+          mpSmoothRemotes(dt);
+          if (!paused && mp.client?.connected && race.state !== 'finished') mpSendState(false);
+        }
         if (race.mode==='time-attack' && race.bestGhost && race.bestGhost!==race.options.ghost) {
           race.options.ghost = race.bestGhost;
           improvedGhost = true;
@@ -664,6 +735,7 @@
     }
     unlockAudio();
     if (!button.matches('[data-control]')) audio.play('click');
+    if (button.dataset.mpTab) { mpSetTab(button.dataset.mpTab); return; }
     if (button.dataset.shopJump && currentPage === 'shop') {
       const target = document.getElementById(button.dataset.shopJump);
       if (target && $('#view-shop').contains(target)) {
@@ -923,13 +995,17 @@
   $('#resume-race').addEventListener('click',resumeRace);
   function restartRace() {
     if (!race || startingRace) return;
+    if (isOnlineMode()) return;
     if (race?.mode==='vw-trial') startRace(race.track.id,{carId:race.car.id,paint:race.options.paint});
     else if (raceModes[race.mode]) startRace(race.track.id,null,new Engine({ ...race.options, ghost:race.bestGhost }));
     else startRace(race.track.id);
   }
   $('#restart-race').addEventListener('click',restartRace);
   $('#exit-race').addEventListener('click',exitRace);
+  $('#online-exit-race').addEventListener('click',exitRace);
+  $('#free-map-button').addEventListener('click',openOnlineMap);
   $('#race-again').addEventListener('click',()=>{
+    if (isOnlineMode()) { exitRace(); return; }
     if (race?.mode!=='random') { restartRace(); return; }
     exitRace();
     prepareMode('random');
@@ -939,7 +1015,7 @@
   $('#modal-backdrop').addEventListener('click',event=>{
     if (event.target === $('#modal-backdrop')) {
       if (currentModal === 'admin') closeAdmin();
-      else if (['settings','help','import','map','loot','photo','car-card','vw-compare','matchup'].includes(currentModal)) closeModal();
+      else if (['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap'].includes(currentModal)) closeModal();
     }
   });
   for (const [id,key,eventName] of [['setting-sound','sound','change'],['setting-music','music','change'],['setting-radio','radio','change'],['setting-radio-station','radioStation','change'],['setting-radio-volume','radioVolume','input'],['setting-motion','reducedMotion','change'],['setting-volume','volume','input'],['pause-volume','volume','input'],['setting-quality','quality','change']]) {
@@ -974,7 +1050,8 @@
       return;
     }
     if (currentModal) {
-      if (event.code === 'Escape') { event.preventDefault(); if(currentModal==='admin')closeAdmin(); else if(currentModal==='pause')resumeRace(); else if(['settings','help','import','map','loot','photo','car-card','vw-compare','matchup'].includes(currentModal))closeModal(); }
+      if (currentModal === 'mpmap' && event.code === 'KeyM') { event.preventDefault(); closeModal(); return; }
+      if (event.code === 'Escape') { event.preventDefault(); if(currentModal==='admin')closeAdmin(); else if(currentModal==='pause')resumeRace(); else if(['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap'].includes(currentModal))closeModal(); }
       if (event.code === 'Tab') {
         const focusables=$$('button:not(:disabled),input,select,[tabindex="0"]',$(`#modal-${currentModal}`)).filter(el=>!el.hidden);
         const first=focusables[0],last=focusables[focusables.length-1];
@@ -984,6 +1061,7 @@
       return;
     }
     if (racing) {
+      if (event.code==='KeyM' && isOnlineMode()) { event.preventDefault(); if(!event.repeat)openOnlineMap(); return; }
       if (event.code==='Escape' || event.code==='KeyP') { event.preventDefault(); if(!event.repeat)pauseRace(); return; }
       if(gameKeys.has(event.code)){event.preventDefault();keys.add(event.code);}
     }
@@ -1020,8 +1098,8 @@
     button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
     button.addEventListener('contextmenu',event=>event.preventDefault());
   }
-  window.addEventListener('blur',()=>{stopRev();adminKeys.clear();clearControls();if(racing && !paused)pauseRace();});
-  document.addEventListener('visibilitychange',()=>{frameTimestamp=0;clearControls();if(document.hidden){stopRev();if(racing && !paused)pauseRace();}syncAutumn();});
+  window.addEventListener('blur',()=>{stopRev();adminKeys.clear();clearControls();if(racing && !paused && !isOnlineMode())pauseRace();});
+  document.addEventListener('visibilitychange',()=>{frameTimestamp=0;clearControls();if(document.hidden){stopRev();if(racing && !paused && !isOnlineMode())pauseRace();}syncWinter();});
 
   $('#export-save').addEventListener('click',()=>{
     const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -1040,8 +1118,838 @@
     if(!pendingImport)return;
     save=pendingImport;closeModal(false);applySettings();persist();refreshMenus();refreshDemo();toast('Гараж восстановлен. Можно снова на старт.');
   });
+  /* ============================ Online multiplayer ============================ */
+  function mpReadStorage(key) { try { return localStorage.getItem(key) || ''; } catch (_) { return ''; } }
+  function mpWriteStorage(key, value) { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch (_) {} }
+  function mpFormatCount(value) {
+    const n = Math.max(0, Math.floor(Number(value) || 0));
+    const mod10 = n % 10, mod100 = n % 100;
+    const word = mod10 === 1 && mod100 !== 11 ? 'игрок' : mod10 >= 1 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'игрока' : 'игроков';
+    return `${n} ${word}`;
+  }
+  function mpCurrentName() { return ($('#mp-name')?.value || mp.name || '').trim().slice(0, 20) || 'Игрок'; }
+  function mpProfile() {
+    const carId = save.selectedCar;
+    const build = computeBuild(carId, save.upgrades[carId] || {}, save.selectedEngines[carId], save.equippedCards[carId] || {});
+    return {
+      name: mpCurrentName(), carId, paint: save.paints[carId] || null,
+      hp: Math.round(Number(build.powerHp) || 0), hpt: Math.max(1, Math.round(Number(build.hpPerTonne) || 0))
+    };
+  }
+  function mpSyncProfile() {
+    if (!mp.client) return;
+    const profile = mpProfile();
+    const key = JSON.stringify(profile);
+    const changed = key !== mp.profileKey;
+    if (!changed) return;
+    mp.profileKey = key;
+    mp.client.setProfile(profile);
+    if (changed && mp.client.connected && !racing && mp.free.roomTrack) {
+      mp.client.joinFree({ track: mp.free.roomTrack, ...profile });
+    }
+  }
+  function mpSetError(message) {
+    const el = $('#mp-error');
+    const text = String(message || '').trim();
+    el.textContent = text;
+    el.hidden = !text;
+  }
+  function mpChip(name, color, meta, self = false) {
+    const item = document.createElement('li');
+    if (self) item.className = 'self';
+    const dot = document.createElement('i');
+    dot.style.background = color || '#83f5cf';
+    const label = document.createElement('span');
+    label.textContent = String(name || 'Игрок');
+    item.append(dot, label);
+    if (meta) { const small = document.createElement('small'); small.textContent = String(meta); item.append(small); }
+    return item;
+  }
+  function mpRenderStatus() {
+    const labelsMap = {
+      offline: ['Не подключено', 'Подключись к серверу, чтобы играть с реальными людьми.'],
+      connecting: ['Подключение…', 'Открываем WebSocket-соединение с сервером.'],
+      connected: ['В сети', 'Соединение установлено. Можно искать соперников или выехать на маршрут.'],
+      reconnecting: ['Переподключение…', 'Связь с сервером потеряна. Пробуем восстановить.'],
+      error: ['Нет связи', 'Сервер недоступен. Проверь адрес WebSocket или попробуй позже.']
+    };
+    const [label, desc] = labelsMap[mp.status] || labelsMap.offline;
+    $('#mp-conn-dot').dataset.state = mp.status;
+    $('#mp-conn-status').textContent = label;
+    const extra = mp.status === 'reconnecting' && mp.detail ? mp.detail : mp.status === 'error' ? (mp.detail || mp.client?.lastError || '') : '';
+    $('#mp-conn-detail').textContent = extra || desc;
+    $('#mp-connect').textContent = mp.status === 'connected' ? 'ОТКЛЮЧИТЬСЯ' : (mp.status === 'connecting' || mp.status === 'reconnecting') ? 'ОТМЕНИТЬ' : 'ПОДКЛЮЧИТЬСЯ';
+    $('#mp-online-total').textContent = String(mp.online || 0);
+  }
+  function mpRenderCar() {
+    const image = $('#mp-car-image');
+    if (!image) return;
+    const carId = save.selectedCar;
+    const car = cars.find(item => item.id === carId) || cars[0];
+    const build = computeBuild(carId, save.upgrades[carId] || {}, save.selectedEngines[carId], save.equippedCards[carId] || {});
+    const sprite = NDCatalog.getCarSprite ? NDCatalog.getCarSprite(car, save.paints[carId], false) : (car.sprite || '');
+    if (sprite) image.src = sprite;
+    image.alt = car.name;
+    $('#mp-car-name').textContent = car.name;
+    $('#mp-car-spec').textContent = `${Math.round(Number(build.powerHp) || 0)} PS · ${Math.round(Number(build.weightKg) || 0)} кг · ${Math.round(Number(build.hpPerTonne) || 0)} PS/т`;
+  }
+  function mpPopulateTracks() {
+    const preferred = tracks.some(track => track.id === save.selectedTrack) ? save.selectedTrack : tracks[0].id;
+    for (const selector of ['#mp-track', '#mp-free-track']) {
+      const select = $(selector);
+      select.textContent = '';
+      for (const track of tracks) {
+        const option = document.createElement('option');
+        option.value = track.id;
+        option.textContent = track.name;
+        select.append(option);
+      }
+      select.value = preferred;
+    }
+  }
+  function mpRenderQueue() {
+    const statusEl = $('#mp-queue-status'), listEl = $('#mp-queue-players'), button = $('#mp-queue');
+    if (!mp.queue) {
+      statusEl.textContent = mp.status === 'connected'
+        ? 'Выбери маршрут и погоду. Подбор идёт только среди реальных игроков: от 2 до 4 человек.'
+        : 'Подключись к серверу, чтобы начать поиск. Игроки подбираются по маршруту, погоде и мощности на тонну.';
+      listEl.textContent = '';
+      button.textContent = 'ИСКАТЬ ИГРОКОВ';
+      button.classList.remove('searching');
+      return;
+    }
+    const q = mp.queue;
+    const trackName = tracks.find(track => track.id === q.track)?.name || q.track;
+    const maxPlayers = Number(mp.config?.maxPlayers) || 4;
+    statusEl.textContent = '';
+    const lead = document.createElement('span');
+    lead.append('Поиск: ');
+    const title = document.createElement('strong'); title.textContent = trackName;
+    const groupEl = document.createElement('strong'); groupEl.textContent = `${Math.max(1, q.group || 1)} / ${maxPlayers}`;
+    lead.append(title, ` · ${weatherNames[q.weather] || q.weather} · группа `, groupEl, ` · ждут: ${Math.max(1, q.waiting || 1)}. Старт, когда в группе 2–4 игрока или истечёт короткое ожидание.`);
+    statusEl.append(lead);
+    listEl.textContent = '';
+    const players = Array.isArray(q.players) && q.players.length ? q.players.slice(0, maxPlayers) : [{ id: mp.client?.clientId || 'self', name: mpCurrentName(), self: true }];
+    for (const player of players) {
+      const self = player.self === true || (player.id && player.id === mp.client?.clientId);
+      listEl.append(mpChip(player.name || 'Игрок', NDMultiplayer.remoteColor(player.id || 'self'), self ? 'ТЫ' : 'В ПОИСКЕ', self));
+    }
+    for (let i = players.length; i < Math.min(maxPlayers, q.group || 1); i++) {
+      listEl.append(mpChip('Ждём игрока…', '#56636a', 'СЛОТ СВОБОДЕН', false));
+    }
+    button.textContent = 'ОТМЕНИТЬ ПОИСК';
+    button.classList.add('searching');
+  }
+  function mpRenderFree() {
+    const select = $('#mp-free-track');
+    const trackId = select?.value;
+    if (!trackId || !$('#mp-free-map-canvas')) return;
+    const track = trackCache[trackId];
+    const count = Math.max(0, Math.floor(Number(mp.counts[trackId]) || 0));
+    const players = mp.free.roomTrack === trackId ? mp.free.players : [];
+    $('#mp-free-count').textContent = String(count);
+    $('#mp-free-total').textContent = String(mp.total || 0);
+    $('#mp-free-map-count').textContent = `${mpFormatCount(count)} на маршруте`;
+    const note = $('#mp-free-note');
+    if (mp.free.inGame && mp.free.trackId === trackId) note.textContent = 'Ты на маршруте.';
+    else if (count > 0 && players.length) note.textContent = `На маршруте: ${mpFormatCount(players.length)}`;
+    else if (count > 0) note.textContent = `На маршруте ${mpFormatCount(count)} — выезжай, чтобы увидеть их.`;
+    else if (mp.status === 'connected') note.textContent = 'Пока никого. Займи маршрут первым.';
+    else note.textContent = 'Нет связи с сервером — можно выехать одному.';
+    const list = $('#mp-free-players');
+    list.textContent = '';
+    for (const player of players) {
+      const self = player.id === mp.client?.clientId;
+      const spec = self ? 'ТЫ' : `${Math.round(Number(player.hp) || 0)} PS · ${Math.round(Number(player.hpt) || 0)} PS/т`;
+      list.append(mpChip(player.name || 'Игрок', NDMultiplayer.remoteColor(player.id), spec, self));
+    }
+    const view = mp.views.free;
+    if (view && track) {
+      view.setTrack(track);
+      view.setInteractive(false);
+      const selfId = mp.client?.clientId || null;
+      const dots = players.map(player => {
+        const state = player.state || {};
+        return {
+          id: player.id, name: player.name, x: Number(state.x), y: Number(state.y),
+          angle: Number(state.angle) || 0, color: NDMultiplayer.remoteColor(player.id), self: player.id === selfId
+        };
+      }).filter(player => Number.isFinite(player.x) && Number.isFinite(player.y));
+      view.setPlayers(dots, selfId);
+      view.draw();
+    }
+  }
+  function mpSetTab(tab) {
+    mp.tab = tab === 'free' ? 'free' : 'race';
+    for (const button of $$('[data-mp-tab]')) {
+      const active = button.dataset.mpTab === mp.tab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    }
+    $('#mp-panel-race').hidden = mp.tab !== 'race';
+    $('#mp-panel-free').hidden = mp.tab !== 'free';
+    if (!racing) mpSyncPresence();
+    if (mp.tab === 'free') requestAnimationFrame(() => mpRenderFree());
+    else mpRenderQueue();
+  }
+  function mpOnOpenPage() {
+    mpRenderCar(); mpRenderStatus(); mpRenderQueue(); mpRenderFree(); mpSyncProfile();
+    if (!mp.autoTried) {
+      mp.autoTried = true;
+      const raw = $('#mp-endpoint').value.trim();
+      if (mp.status === 'offline' && raw) mpConnect(raw, { quiet: true });
+    }
+  }
+  function mpInit() {
+    mpPopulateTracks();
+    const savedName = mpReadStorage(MP_NAME_KEY).slice(0, 20);
+    if (savedName) { mp.name = savedName; $('#mp-name').value = savedName; }
+    const initialEndpoint = NDMultiplayer.resolveEndpoint({ stored: mpReadStorage(MP_ENDPOINT_KEY) });
+    mp.endpoint = initialEndpoint;
+    if (initialEndpoint) $('#mp-endpoint').value = initialEndpoint;
+    mpInitClient();
+    mp.views.free = new NDMultiplayer.RouteMapView($('#mp-free-map-canvas'), { interactive: false });
+    mp.views.modal = new NDMultiplayer.RouteMapView($('#mp-map-canvas'), { interactive: false, onSelect: world => mpMapSelect(world) });
+    mp.profileKey = '';
+    mpBindEvents();
+    mpRenderStatus(); mpRenderCar(); mpRenderQueue(); mpRenderFree();
+  }
+  function mpBindEvents() {
+    const endpointInput = $('#mp-endpoint'), nameInput = $('#mp-name');
+    $('#mp-connect').addEventListener('click', () => {
+      if (['connected','connecting','reconnecting'].includes(mp.status)) { mpDisconnect(); return; }
+      mpConnect();
+    });
+    endpointInput.addEventListener('change', () => {
+      const raw = endpointInput.value.trim();
+      if (!raw) return;
+      const normalized = NDMultiplayer.normalizeEndpoint(raw, location.href);
+      if (normalized) { endpointInput.value = normalized; mp.endpoint = normalized; mpWriteStorage(MP_ENDPOINT_KEY, normalized); }
+    });
+    nameInput.addEventListener('input', () => {
+      mp.name = nameInput.value.trim().slice(0, 20);
+      mpWriteStorage(MP_NAME_KEY, mp.name);
+    });
+    nameInput.addEventListener('change', () => mpSyncProfile());
+    $('#mp-track').addEventListener('change', () => { if (!mp.queue) mpSetError(''); mpRenderQueue(); });
+    $('#mp-weather').addEventListener('change', () => { if (!mp.queue) mpSetError(''); });
+    $('#mp-free-track').addEventListener('change', () => { mpRenderFree(); if (!racing) mpSyncPresence(); });
+    $('#mp-queue').addEventListener('click', mpToggleQueue);
+    $('#mp-free-start').addEventListener('click', mpStartFree);
+  }
+  function mpInitClient() {
+    if (mp.client) return mp.client;
+    mp.client = new NDMultiplayer.Client({ onStatus: mpHandleStatus, onEvent: mpHandleEvent });
+    return mp.client;
+  }
+  async function mpConnect(raw = $('#mp-endpoint').value.trim(), { quiet = false } = {}) {
+    const endpoint = NDMultiplayer.normalizeEndpoint(raw, location.href);
+    if (!endpoint) {
+      mpSetError(raw ? 'Адрес сервера указан неверно. Нужен ws:// или wss:// адрес.' : 'Укажи адрес WebSocket-сервера, например wss://…/ws');
+      mpRenderStatus();
+      if (!quiet) toast('Укажи адрес онлайн-сервера.', true);
+      return false;
+    }
+    if (!mp.client) mpInitClient();
+    $('#mp-endpoint').value = endpoint;
+    mp.endpoint = endpoint;
+    mpWriteStorage(MP_ENDPOINT_KEY, endpoint);
+    mpSetError('');
+    const ok = await mp.client.connect(endpoint);
+    if (!ok && !mp.client.connected) {
+      const reason = mp.client.lastError || 'Сервер недоступен.';
+      mpSetError(reason);
+      mpRenderStatus();
+      if (!quiet) toast('Не удалось подключиться к онлайн-серверу.', true);
+      return false;
+    }
+    return true;
+  }
+  async function mpEnsureConnected() {
+    if (mp.client?.connected) return true;
+    const raw = $('#mp-endpoint').value.trim() || NDMultipayerFallback();
+    if (!raw) {
+      mpSetError('Укажи адрес WebSocket-сервера, например wss://…/ws');
+      mpRenderStatus();
+      toast('Укажи адрес онлайн-сервера.', true);
+      return false;
+    }
+    return mpConnect(raw);
+  }
+  function NDMultipayerFallback() {
+    const stored = mpReadStorage(MP_ENDPOINT_KEY);
+    return stored ? NDMultiplayer.resolveEndpoint({ stored }) : '';
+  }
+  function mpDisconnect() {
+    if (mp.queue) mpClearQueue();
+    mp.free.roomTrack = null; mp.free.players = [];
+    if (mp.race && mp.race.pending) mp.race = null;
+    mp.client?.disconnect();
+    mpRenderStatus(); mpRenderQueue(); mpRenderFree();
+  }
+  function mpHandleStatus({ state, detail }) {
+    const previous = mp.status;
+    mp.status = state; mp.detail = detail || '';
+    if (state === 'connected') {
+      if (previous !== 'connected') {
+        mpSetError('');
+        mp.free.roomTrack = null; mp.free.players = [];
+        mpSyncProfile();
+        if (racing && race?.mode === 'free') {
+          mpSyncPresence(); mpSyncFreeRemotes(); mpSendState(true, true);
+        } else if (!racing) {
+          mpSyncPresence();
+        }
+      }
+    } else if (previous === 'connected') {
+      if (mp.queue) mpClearQueue();
+      mp.free.roomTrack = null; mp.free.players = [];
+      if (mp.race && mp.race.pending) mp.race = null;
+      if (racing && race?.mode === 'multiplayer' && mp.race) {
+        mp.race.disconnected = true;
+        if (race.remotes) race.remotes.length = 0;
+        if (mp.race.sentFinish && !mp.race.results) {
+          if (mp.race.fallbackTimer) { clearTimeout(mp.race.fallbackTimer); mp.race.fallbackTimer = 0; }
+          mpShowStandings(mpLocalStandings(), { note: 'Связь с сервером потеряна — показан локальный результат заезда.' });
+        }
+      } else if (racing && race?.mode === 'free') {
+        race.remotes = [];
+      }
+    }
+    if (state === 'error') {
+      const message = mp.detail || mp.client?.lastError || 'Не удалось подключиться к серверу.';
+      if (!mp.detail) mp.detail = message;
+      mpSetError(message);
+      if (mp.queue) mpClearQueue();
+    }
+    mpRenderStatus(); mpRenderQueue(); mpRenderFree();
+  }
+  function mpHandleEvent(msg) {
+    switch (msg.type) {
+      case 'welcome': {
+        if (msg.config && typeof msg.config === 'object') mp.config = { ...NDMultiplayer.DEFAULT_CONFIG, ...msg.config };
+        mpRenderQueue();
+        break;
+      }
+      case 'hello': {
+        if (!mp.name && typeof msg.name === 'string' && msg.name) {
+          mp.name = msg.name; $('#mp-name').value = msg.name; mpWriteStorage(MP_NAME_KEY, mp.name);
+        }
+        break;
+      }
+      case 'counts': {
+        mp.counts = object(msg.counts);
+        mp.total = Math.max(0, Math.floor(Number(msg.total) || 0));
+        mp.online = Math.max(0, Math.floor(Number(msg.online) || 0));
+        mpRenderStatus(); mpRenderFree();
+        if (currentModal === 'mpmap') mpUpdateOnlineMap();
+        break;
+      }
+      case 'error': {
+        const text = String(msg.message || 'Ошибка онлайн-сервера.');
+        mpSetError(text); toast(text, true);
+        break;
+      }
+      case 'queueStatus': {
+        if (mp.queue && (!msg.track || msg.track === mp.queue.track)) {
+          mp.queue.group = Math.max(1, Math.floor(Number(msg.group) || 1));
+          mp.queue.waiting = Math.max(1, Math.floor(Number(msg.waiting) || 1));
+          if (Array.isArray(msg.players)) mp.queue.players = msg.players.slice(0, 4);
+          mpRenderQueue();
+        }
+        break;
+      }
+      case 'queueLeft': {
+        const reason = msg.reason;
+        mpClearQueue();
+        if (reason === 'timeout') toast('Поиск соперников остановлен: слишком долго ждём.', true);
+        break;
+      }
+      case 'raceStart': mpBeginOnlineRace(msg); break;
+      case 'peer': mpHandlePeer(msg); break;
+      case 'peerLeave': mpHandlePeerLeave(msg); break;
+      case 'peerFinish': mpHandlePeerFinish(msg); break;
+      case 'raceResults': mpHandleRaceResults(msg); break;
+      case 'freeRoom': mpHandleFreeRoom(msg); break;
+      default: break;
+    }
+  }
+  function mpClearQueue() {
+    mp.queue = null;
+    const trackSelect = $('#mp-track'), weatherSelect = $('#mp-weather');
+    if (trackSelect) trackSelect.disabled = false;
+    if (weatherSelect) weatherSelect.disabled = false;
+    mpRenderQueue();
+  }
+  async function mpToggleQueue() {
+    if (mp.queue) {
+      if (mp.client?.connected) mp.client.cancelQueue();
+      else mpClearQueue();
+      return;
+    }
+    const ok = await mpEnsureConnected();
+    if (!ok) return;
+    const profile = mpProfile();
+    const trackId = $('#mp-track').value;
+    if (!tracks.some(track => track.id === trackId)) { mpSetError('Выбери маршрут.'); return; }
+    const weather = ['dry','rain','fog'].includes($('#mp-weather').value) ? $('#mp-weather').value : 'dry';
+    mpSetError('');
+    mp.queue = { track: trackId, weather, hpt: profile.hpt, group: 1, waiting: 1, since: Date.now(), players: [{ id: mp.client?.clientId || 'self', name: profile.name, self: true }] };
+    $('#mp-track').disabled = true; $('#mp-weather').disabled = true;
+    const sent = mp.client?.queue({ ...profile, track: trackId, weather, hpt: profile.hpt });
+    if (!sent) {
+      mpClearQueue();
+      mpSetError('Не удалось отправить запрос на подбор. Проверь соединение.');
+      toast('Нет соединения с сервером.', true);
+      return;
+    }
+    mpRenderQueue();
+  }
+  function mpFreePresenceTrack() {
+    if (racing) return race?.mode === 'free' ? race.track.id : null;
+    if (mp.free.inGame) return mp.free.trackId;
+    if (currentPage === 'multiplayer' && mp.tab === 'free') return $('#mp-free-track').value || null;
+    return null;
+  }
+  function mpSyncPresence() {
+    if (!mp.client?.connected) return;
+    const track = mpFreePresenceTrack();
+    if (track === mp.free.roomTrack) return;
+    if (!track) {
+      if (mp.free.roomTrack || mp.free.players.length) {
+        mp.free.roomTrack = null; mp.free.players = [];
+        mp.client.leaveFree();
+        mpRenderFree();
+      }
+      return;
+    }
+    mp.free.roomTrack = track;
+    mp.free.players = [];
+    mp.client.joinFree({ track, ...mpProfile() });
+    mpRenderFree();
+  }
+  function mpCreateRemote(player) {
+    const id = String(player?.id || '');
+    const car = cars.find(item => item.id === player?.carId) || cars.find(item => item.id === 'ae85') || cars[0];
+    const sprite = NDCatalog.getCarSprite ? NDCatalog.getCarSprite(car, player?.paint || null, true) : (car.raceSprite || car.sprite);
+    return {
+      id, name: String(player?.name || 'Игрок').slice(0, 20), carId: car.id,
+      x: undefined, y: undefined, angle: 0, px: 0, py: 0, vx: 0, vy: 0, speed: 0, steer: 0, throttle: 0,
+      boosting: false, drifting: false, braking: false, offroad: false, lap: 1, progress: 0, raceDistance: 0,
+      finished: false, finishTime: null, color: NDMultiplayer.remoteColor(id),
+      sprite, spriteAngle: car.raceSprite ? 0 : car.spriteAngle || 0,
+      targetX: undefined, targetY: undefined, targetAngle: 0
+    };
+  }
+  function mpApplyPeerState(remote, state, forceSnap = false) {
+    if (!remote || !state) return;
+    const x = Number(state.x), y = Number(state.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const angle = Number.isFinite(Number(state.angle)) ? Number(state.angle) : (remote.angle || 0);
+    remote.targetX = x; remote.targetY = y; remote.targetAngle = angle;
+    if (forceSnap || state.snap || !Number.isFinite(remote.x) || !Number.isFinite(remote.y)) {
+      remote.x = x; remote.y = y; remote.angle = angle;
+    }
+    remote.vx = Number(state.vx) || 0; remote.vy = Number(state.vy) || 0;
+    remote.speed = Number(state.speed) || 0; remote.steer = Number(state.steer) || 0;
+    remote.throttle = Number(state.throttle) || 0;
+    remote.boosting = !!state.boosting; remote.drifting = !!state.drifting; remote.braking = !!state.braking;
+    remote.lap = Math.max(1, Math.floor(Number(state.lap) || 1));
+    remote.progress = clamp(Number(state.progress) || 0, 0, 1);
+    remote.raceDistance = Math.max(0, Number(state.raceDistance) || 0);
+    if (state.finished) remote.finished = true;
+  }
+  function mpSmoothRemotes(dt) {
+    if (!race?.remotes?.length) return;
+    const k = 1 - Math.exp(-Math.min(Math.max(dt, 0), 0.05) * 14);
+    for (const remote of race.remotes) {
+      if (!Number.isFinite(remote.targetX) || !Number.isFinite(remote.targetY)) continue;
+      if (!Number.isFinite(remote.x) || !Number.isFinite(remote.y)) {
+        remote.x = remote.targetX; remote.y = remote.targetY; remote.angle = Number(remote.targetAngle) || 0; continue;
+      }
+      remote.x += (remote.targetX - remote.x) * k;
+      remote.y += (remote.targetY - remote.y) * k;
+      remote.angle += angleDiff(Number(remote.targetAngle) || 0, remote.angle || 0) * k;
+    }
+  }
+  function mpSyncFreeRemotes() {
+    if (!race || race.mode !== 'free') return;
+    const trackId = race.track.id;
+    const players = mp.free.roomTrack === trackId ? mp.free.players : [];
+    const keep = new Set();
+    for (const player of players) {
+      if (!player || !player.id || player.id === mp.client?.clientId) continue;
+      keep.add(player.id);
+      let remote = race.remotes.find(item => item.id === player.id);
+      if (!remote) {
+        remote = mpCreateRemote(player);
+        race.remotes.push(remote);
+      }
+      remote.name = String(player.name || remote.name || 'Игрок').slice(0, 20);
+      if (player.state) mpApplyPeerState(remote, player.state, !Number.isFinite(remote.x));
+    }
+    const before = race.remotes.length;
+    race.remotes = race.remotes.filter(item => keep.has(item.id));
+    if (before !== race.remotes.length && racing) updateHUD();
+  }
+  function mpHandleFreeRoom(msg) {
+    const track = typeof msg.track === 'string' ? msg.track : null;
+    if (!track) return;
+    if (mp.free.roomTrack && track !== mp.free.roomTrack) return;
+    mp.free.roomTrack = track;
+    mp.free.players = Array.isArray(msg.players) ? msg.players.filter(p => p && typeof p.id === 'string').map(p => ({
+      id: p.id, name: String(p.name || 'Игрок'), carId: typeof p.carId === 'string' ? p.carId : 'ae85',
+      paint: typeof p.paint === 'string' ? p.paint : null, hp: Number(p.hp) || 0, hpt: Number(p.hpt) || 0,
+      state: p.state && typeof p.state === 'object' ? p.state : null
+    })) : [];
+    if (racing && race?.mode === 'free') mpSyncFreeRemotes();
+    mpRenderFree();
+    if (currentModal === 'mpmap') mpUpdateOnlineMap();
+  }
+  function mpHandlePeer(msg) {
+    const id = typeof msg.id === 'string' ? msg.id : '';
+    if (!id || id === mp.client?.clientId) return;
+    if (racing && race?.mode === 'multiplayer' && mp.race?.active) {
+      let remote = race.remotes.find(item => item.id === id);
+      if (!remote) {
+        const profile = (mp.race.room?.players || []).find(p => p && p.id === id);
+        if (!profile) return;
+        remote = mpCreateRemote(profile);
+        race.remotes.push(remote);
+      }
+      mpApplyPeerState(remote, msg);
+      return;
+    }
+    if (racing && race?.mode === 'free') {
+      let remote = race.remotes.find(item => item.id === id);
+      if (!remote) {
+        const profile = mp.free.players.find(p => p.id === id) || { id, name: 'Игрок', carId: 'ae85' };
+        remote = mpCreateRemote(profile);
+        race.remotes.push(remote);
+      }
+      mpApplyPeerState(remote, msg);
+      return;
+    }
+    if (!racing) {
+      const player = mp.free.players.find(p => p.id === id);
+      if (player) {
+        player.state = { ...(player.state || {}), ...msg };
+        if (currentPage === 'multiplayer' && mp.tab === 'free' && !$('#view-multiplayer').hidden) mpRenderFree();
+      }
+    }
+  }
+  function mpHandlePeerLeave(msg) {
+    const id = typeof msg.id === 'string' ? msg.id : '';
+    if (!id) return;
+    if (race?.mode === 'multiplayer' && race.remotes) {
+      const remote = race.remotes.find(item => item.id === id);
+      if (remote) {
+        race.remotes = race.remotes.filter(item => item.id !== id);
+        if (!remote.finished && racing) toast(`${remote.name} покинул заезд.`);
+      }
+    } else if (race?.mode === 'free') {
+      mp.free.players = mp.free.players.filter(player => player.id !== id);
+      mpSyncFreeRemotes();
+    }
+  }
+  function mpHandlePeerFinish(msg) {
+    if (race?.mode !== 'multiplayer' || !race.remotes) return;
+    const remote = race.remotes.find(item => item.id === msg.id);
+    if (!remote || remote.finished) return;
+    remote.finished = true;
+    const finishedAt = Number(msg.time);
+    if (Number.isFinite(finishedAt) && finishedAt > 0) {
+      remote.finishTime = finishedAt;
+      remote.raceDistance = race.track.length * Math.max(1, race.totalLaps);
+      if (racing) toast(`${remote.name} финишировал: ${time(finishedAt)}`);
+    }
+  }
+  function mpHandleRaceResults(msg) {
+    const standings = Array.isArray(msg.standings) ? msg.standings.filter(entry => entry && typeof entry === 'object') : [];
+    if (mp.race && (!msg.roomId || !mp.race.room?.id || msg.roomId === mp.race.room.id)) {
+      mp.race.results = { roomId: msg.roomId, standings };
+      if (mp.race.fallbackTimer) { clearTimeout(mp.race.fallbackTimer); mp.race.fallbackTimer = 0; }
+    }
+    if (racing && race?.mode === 'multiplayer') mpShowStandings(standings);
+  }
+  function mpLocalStandings() {
+    if (!race) return [];
+    const youId = mp.race?.you || mp.client?.clientId || 'you';
+    const totalDistance = race.track.length * Math.max(1, race.totalLaps);
+    const result = race.result;
+    const entries = [{
+      id: youId, name: mpCurrentName(), carId: race.car.id,
+      finished: race.state === 'finished' && !!result,
+      time: result ? Number(result.time) || 0 : null,
+      bestLap: result ? Number(result.bestLap) || Number(result.time) || null : null,
+      driftScore: result ? Math.max(0, Math.floor(Number(result.driftScore) || 0)) : Math.floor(Number(race.driftScore) || 0),
+      raceDistance: result ? totalDistance : Math.max(0, Number(race._raceDistance) || 0)
+    }];
+    for (const remote of race.remotes || []) {
+      entries.push({
+        id: remote.id, name: remote.name, carId: remote.carId,
+        finished: !!remote.finished,
+        time: remote.finished && Number.isFinite(Number(remote.finishTime)) ? Number(remote.finishTime) : null,
+        bestLap: null, driftScore: 0,
+        raceDistance: Math.max(0, Number(remote.raceDistance) || 0)
+      });
+    }
+    entries.sort((a, b) => {
+      if (a.finished !== b.finished) return a.finished ? -1 : 1;
+      if (a.finished && b.finished) return (a.time ?? Infinity) - (b.time ?? Infinity);
+      return (b.raceDistance || 0) - (a.raceDistance || 0);
+    });
+    return entries.map((entry, index) => ({ ...entry, position: index + 1 }));
+  }
+  function mpShowStandings(standings, { note = '' } = {}) {
+    if (!race || race.mode !== 'multiplayer' || !racing) return;
+    const list = Array.isArray(standings) ? standings.filter(entry => entry && typeof entry === 'object') : [];
+    const youId = mp.race?.you || mp.client?.clientId;
+    const mine = list.find(entry => entry.id === youId) || null;
+    const position = Math.max(1, Math.floor(Number(mine?.position) || 1));
+    paused = true; awarded = true; clearControls();
+    const noteEl = $('#result-mode-note');
+    noteEl.hidden = false;
+    noteEl.textContent = note || 'Онлайн-заезд: кредиты, рекорды и кейсы не начисляются.';
+    $('#result-eyebrow').textContent = position === 1 ? 'ПЕРВЫЙ НА ФИНИШЕ' : 'ОНЛАЙН-ЗАЕЗД ЗАВЕРШЁН';
+    $('#result-medal').textContent = String(position).padStart(2, '0');
+    const mineTime = Number(mine?.time);
+    $('#result-time').textContent = Number.isFinite(mineTime) && mineTime > 0 ? time(mineTime) : '—';
+    $('#new-record').hidden = true;
+    $('#result-position-label').textContent = 'ПОЗИЦИЯ';
+    $('#result-position').textContent = `${position} / ${list.length || 1}`;
+    $('#result-lap-label').textContent = 'ЛУЧШИЙ КРУГ';
+    const bestLap = Number(mine?.bestLap);
+    $('#result-lap').textContent = Number.isFinite(bestLap) && bestLap > 0 ? time(bestLap) : '—';
+    $('#result-drift').textContent = number(mine?.driftScore || 0);
+    $('#result-credits').textContent = '0 ₡';
+    $('.result-case').hidden = true;
+    $('#race-again-label').textContent = 'В ОНЛАЙН';
+    const laps = $('#result-laps');
+    laps.classList.add('mp-standings');
+    laps.textContent = '';
+    if (!list.length) {
+      const empty = document.createElement('span');
+      empty.innerHTML = '<span>Итоги недоступны</span><b>—</b>';
+      laps.append(empty);
+    }
+    for (const entry of list) {
+      const row = document.createElement('span');
+      if (entry.id === youId) row.className = 'self';
+      const left = document.createElement('span');
+      const pos = document.createElement('i');
+      pos.textContent = String(Math.max(1, Math.floor(Number(entry.position) || 1))).padStart(2, '0');
+      const name = document.createElement('em');
+      name.textContent = `${String(entry.name || 'Игрок').slice(0, 20)}${entry.id === youId ? ' (ТЫ)' : ''}`;
+      left.append(pos, name);
+      const right = document.createElement('b');
+      const entryTime = Number(entry.time);
+      right.textContent = entry.finished && Number.isFinite(entryTime) && entryTime > 0 ? time(entryTime) : 'DNF';
+      row.append(left, right);
+      laps.append(row);
+    }
+    $('#countdown').hidden = true;
+    $('#lap-notice').classList.remove('show');
+    openModal('results');
+    audio.play('finish');
+  }
+  function mpLeaveOnlineRace(previous) {
+    if (previous?.mode === 'multiplayer') {
+      if (mp.race?.fallbackTimer) { clearTimeout(mp.race.fallbackTimer); mp.race.fallbackTimer = 0; }
+      mp.race = null;
+      if (mp.client?.connected) mp.client.leaveRace();
+    } else if (previous?.mode === 'free') {
+      mp.free.inGame = false; mp.free.trackId = null; mp.free.marker = null; mp.free.players = []; mp.free.roomTrack = null;
+      if (mp.views.modal) { mp.views.modal.setMarker(null); mp.views.modal.setPlayers([]); }
+      if (mp.client?.connected) mp.client.leaveFree();
+    }
+  }
+  async function mpBeginOnlineRace(msg) {
+    const room = object(msg.room);
+    const roomId = typeof room.id === 'string' ? room.id : '';
+    const trackId = typeof room.track === 'string' ? room.track : '';
+    if (!roomId || !tracks.some(track => track.id === trackId) || !trackCache[trackId]) {
+      mpSetError('Сервер прислал некорректные данные заезда.');
+      mp.client?.leaveRace();
+      return;
+    }
+    if (startingRace || racing) {
+      mpSetError('Не удалось начать онлайн-заезд: идёт другой заезд.');
+      mp.client?.leaveRace();
+      return;
+    }
+    mpClearQueue();
+    mp.free.roomTrack = null; mp.free.players = []; mpRenderFree();
+    const youId = typeof msg.you === 'string' ? msg.you : (mp.client?.clientId || '');
+    const receivedAt = performance.now();
+    const serverNow = Number(room.now), serverStart = Number(room.startAt);
+    const delayMs = Number.isFinite(serverNow) && Number.isFinite(serverStart) ? clamp(serverStart - serverNow, 0, 15000) : 0;
+    const startAtLocal = receivedAt + delayMs;
+    const weather = ['rain','fog'].includes(room.weather) ? room.weather : 'dry';
+    const seed = Number.isFinite(Number(room.seed)) ? Math.floor(Number(room.seed)) : Math.floor(Math.random() * 1e7) + 1;
+    const profiles = Array.isArray(room.players) ? room.players.filter(p => p && typeof p.id === 'string') : [];
+    const remotes = profiles.filter(p => p.id !== youId).map(profile => mpCreateRemote(profile));
+    const start = trackCache[trackId].start || { x: 0, y: 0, angle: 0 };
+    remotes.forEach((remote, index) => {
+      const lane = ((index % 2) ? 1 : -1) * (24 + Math.floor(index / 2) * 22);
+      const nx = -Math.sin(start.angle || 0), ny = Math.cos(start.angle || 0);
+      remote.x = remote.targetX = start.x + nx * lane;
+      remote.y = remote.targetY = start.y + ny * lane;
+      remote.angle = remote.targetAngle = start.angle || 0;
+    });
+    startingRace = true;
+    const pending = { pending: true, active: false, room, you: youId, startAtLocal, remotes, disconnected: false, sentFinish: false, results: null, fallbackTimer: 0 };
+    mp.race = pending;
+    mpSetError('');
+    unlockAudio(); stopRev();
+    try {
+      const nextRace = new Engine({ ...selectedBuild(), trackId, weather, seed, mode: 'multiplayer' });
+      nextRace.remotes = remotes;
+      nextRace.player.name = mpCurrentName();
+      const vehicles = [nextRace.player, ...remotes];
+      const sprites = await NDRenderer.preloadSprites(vehicles);
+      if (mp.race !== pending) return;
+      if (sprites.length !== vehicles.length || sprites.some(sprite => sprite.status !== 'ready')) {
+        mp.race = null; mp.client?.leaveRace();
+        toast('Не загрузились 2D-машины для онлайн-заезда. Проверь папку assets/cars и обнови страницу.', true);
+        return;
+      }
+      if (currentModal) closeModal(false);
+      pending.pending = false; pending.active = true;
+      const remaining = Math.max(0, (pending.startAtLocal - performance.now()) / 1000);
+      nextRace.setCountdown(remaining);
+      const sessionLabel = `ОНЛАЙН-ГОНКА / ${weatherNames[weather] || 'Сухо'}`;
+      beginRaceScreen(nextRace, { trackId, sessionLabel, exitLabel: 'ВЫЙТИ ИЗ ОНЛАЙНА', online: true });
+      mpSendState(true, true);
+    } catch (_) {
+      if (mp.race === pending) mp.race = null;
+      mp.client?.leaveRace();
+      toast('Не удалось начать онлайн-заезд.', true);
+    } finally {
+      startingRace = false;
+    }
+  }
+  async function mpStartFree() {
+    if (startingRace || racing) return;
+    const trackId = $('#mp-free-track').value;
+    const trackRef = tracks.find(track => track.id === trackId);
+    if (!trackRef || !trackCache[trackId]) return;
+    unlockAudio(); stopRev();
+    startingRace = true;
+    try {
+      const nextRace = new Engine({ ...selectedBuild(), trackId, weather: 'dry', seed: Math.floor(Math.random() * 1e7) + 1, mode: 'free' });
+      nextRace.player.name = mpCurrentName();
+      const sprites = await NDRenderer.preloadSprites([nextRace.player]);
+      if (sprites.some(sprite => sprite.status !== 'ready')) {
+        toast('Не загрузились 2D-машины. Проверь папку assets/cars и обнови страницу.', true);
+        return;
+      }
+      if (currentPage !== 'multiplayer' || mp.tab !== 'free') return;
+      closeModal(false);
+      mp.free.inGame = true; mp.free.trackId = trackId; mp.free.marker = null;
+      nextRace.remotes = [];
+      const sessionLabel = `СВОБОДНЫЙ ВЫЕЗД / ${trackRef.name.toUpperCase()}`;
+      beginRaceScreen(nextRace, { trackId, sessionLabel, exitLabel: 'ВЕРНУТЬСЯ В ОНЛАЙН', online: true });
+      mpSyncPresence();
+      mpSyncFreeRemotes();
+      mpSendState(true, true);
+      if (mp.status !== 'connected' && !['connecting','reconnecting'].includes(mp.status)) {
+        const raw = $('#mp-endpoint').value.trim();
+        if (raw) mpConnect(raw, { quiet: true }).catch(() => {});
+      }
+    } catch (_) {
+      toast('Не удалось выехать на маршрут.', true);
+    } finally {
+      startingRace = false;
+    }
+  }
+  function mpSendState(force = false, snap = false) {
+    if (!race || !mp.client?.connected) return false;
+    const now = performance.now();
+    if (!force && now - mp.lastStateSent < (1000 / 15 - 4)) return false;
+    mp.lastStateSent = now;
+    const player = race.player;
+    const totalDistance = Math.max(1, race.track.length * Math.max(1, race.totalLaps));
+    const progress = race.mode === 'free'
+      ? clamp((race._nearest?.distance || 0) / Math.max(1, race.track.length), 0, 1)
+      : clamp((Number(race._raceDistance) || 0) / totalDistance, 0, 1);
+    return mp.client.sendState({
+      x: player.x, y: player.y, angle: player.angle, vx: player.vx, vy: player.vy, speed: player.speed,
+      steer: player.steer, throttle: player.throttle,
+      boosting: !!player.boosting, drifting: !!player.drifting, braking: !!player.braking,
+      lap: race.lap, progress, raceDistance: Math.max(0, Number(race._raceDistance) || 0),
+      finished: race.state === 'finished', snap: !!snap
+    });
+  }
+  function mpBuildMapPlayers() {
+    if (!race) return [];
+    const selfId = mp.client?.clientId || 'self';
+    const players = [{
+      id: selfId, name: mpCurrentName(), x: race.player.x, y: race.player.y, angle: race.player.angle,
+      color: '#d4ff42', self: true
+    }];
+    for (const remote of race.remotes || []) {
+      if (!Number.isFinite(remote.x) || !Number.isFinite(remote.y)) continue;
+      players.push({ id: remote.id, name: remote.name, x: remote.x, y: remote.y, angle: remote.angle, color: remote.color, self: false });
+    }
+    return players;
+  }
+  function mpUpdateOnlineMap() {
+    if (!race) return;
+    const view = mp.views.modal;
+    if (!view) return;
+    const isFree = race.mode === 'free';
+    const players = mpBuildMapPlayers();
+    view.setTrack(race.track);
+    view.setInteractive(isFree);
+    view.setPlayers(players, mp.client?.clientId || (players[0]?.id || 'self'));
+    view.setMarker(isFree ? mp.free.marker : null);
+    view.draw();
+    $('#mp-map-eyebrow').textContent = isFree ? 'СВОБОДНЫЙ ВЫЕЗД / КАРТА' : 'ОНЛАЙН-ЗАЕЗД / КАРТА';
+    $('#mp-map-title').textContent = tracks.find(track => track.id === race.track.id)?.name || 'Маршрут';
+    $('#mp-map-count').textContent = `${mpFormatCount(players.length)} на маршруте`;
+    $('#mp-map-hint').textContent = isFree
+      ? 'Клик или касание — поставить метку и телепортироваться'
+      : 'Карта только для просмотра. Телепорт доступен в свободном выезде.';
+    const list = $('#mp-map-players');
+    list.textContent = '';
+    for (const player of players) {
+      list.append(mpChip(player.name, player.color, player.self ? 'ТЫ' : isFree ? 'НА МАРШРУТЕ' : 'В ЗАЕЗДЕ', !!player.self));
+    }
+  }
+  function openOnlineMap() {
+    if (!racing || !race || !isOnlineMode() || race.state === 'finished' || currentModal === 'mpmap') return;
+    paused = true; clearControls(); audio.update(null, 0);
+    openModal('mpmap');
+    mpUpdateOnlineMap();
+    requestAnimationFrame(() => { if (currentModal === 'mpmap') mpUpdateOnlineMap(); });
+  }
+  function mpMapSelect(world) {
+    if (!racing || race?.mode !== 'free' || !world) return;
+    const moved = race.teleport(world.x, world.y);
+    if (!moved) return;
+    mp.free.marker = { x: moved.x, y: moved.y };
+    mpSendState(true, true);
+    audio.play('click');
+    closeModal(false);
+    toast('Метка поставлена. Машина перенесена на маршрут.');
+  }
+
   // A small read-only diagnostics API makes the shipped build inspectable.
-  window.Yoruline=window.NeonDrift=Object.freeze({version:'4.4.6',getState:()=>({page:currentPage,racing,paused,modal:currentModal,track:save.selectedTrack,car:save.selectedCar,credits:save.credits,storageAvailable,hud:race?.getHUD()||null})});
+  window.Yoruline=window.NeonDrift=Object.freeze({
+    version:'5.0.0',
+    getState:()=>({
+      page:currentPage,racing,paused,modal:currentModal,track:save.selectedTrack,car:save.selectedCar,credits:save.credits,storageAvailable,hud:race?.getHUD()||null,
+      multiplayer:{
+        status:mp.status, endpoint:mp.endpoint, connected:!!mp.client?.connected, id:mp.client?.clientId||null,
+        queue:mp.queue?{...mp.queue}:null, counts:{...mp.counts}, total:mp.total, online:mp.online,
+        free:{inGame:mp.free.inGame,roomTrack:mp.free.roomTrack,trackId:mp.free.trackId,marker:mp.free.marker?{...mp.free.marker}:null,players:mp.free.players.length},
+        race:mp.race?{roomId:mp.race.room?.id||null,you:mp.race.you||null,active:!!mp.race.active,sentFinish:!!mp.race.sentFinish,results:mp.race.results?mp.race.results.standings:null}:null,
+        remotes:racing&&race?.remotes?race.remotes.map(r=>({id:r.id,name:r.name,x:r.x,y:r.y,finished:!!r.finished})):[]
+      }
+    })
+  });
+  mpInit();
   applySettings();refreshMenus();refreshDemo();requestAnimationFrame(frame);
   if(migratedFromV1){persist();setTimeout(()=>toast('Гараж обновлён: машины перенесены, кредиты ×10.' + (backupSucceeded ? ' Копия старого прогресса сохранена.' : ' Экспортируй гараж для резервной копии.')),900);}
   if(migratedFromV2){persist();setTimeout(()=>toast('Гараж обновлён. Купленные детали и моторы сохранены; кейсы выдаются за финиш.'),900);}

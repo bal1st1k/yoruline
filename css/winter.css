@@ -1,0 +1,266 @@
+/*! YORULINE | Made by bal1st1k */
+/* Winter / New Year theme for the menu, modals, toasts and race HUD. The race world renderer is untouched. */
+:is(#menu-shell,#modal-backdrop,.toast,#race-screen){
+  --winter-gold:#ffd166;--winter-ice:#a8e8ff;--winter-red:#ff4d6d;--winter-pine:#2ec27e;--winter-deep:#07101f;
+}
+:is(#menu-shell,#modal-backdrop,.toast){
+  --bg:#060c18;--surface:#0c1729;--panel:#10203a;--line:#283f60;
+  --text:#f2f7ff;--muted:#91a8c7;--lime:#ffd166;--teal:#8fe3ff;--pink:#ff4d6d;
+  color:var(--text);
+}
+body{background:#060c18}
+#menu-shell{position:relative;isolation:isolate;background:radial-gradient(ellipse at 86% -8%,#ff4d6d26,transparent 38%),radial-gradient(ellipse at 100% 8%,#ffd16622,transparent 34%),radial-gradient(ellipse at 0% 68%,#2f7dff24,transparent 46%),linear-gradient(180deg,#09152b,#050a14 56%,#081223)}
+#menu-shell>.main-content{position:relative;z-index:1}
+
+/* Winter landscape and snowfall */
+.winter-scene{position:fixed;left:88px;right:0;bottom:0;height:190px;z-index:0;overflow:hidden;pointer-events:none;user-select:none;opacity:.72;contain:layout paint}
+.winter-scene>svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block;fill:none;stroke:none}
+.winter-scene .winter-scene-stars{animation:winter-twinkle 3.8s ease-in-out infinite alternate}
+.winter-scene .winter-tree{transform-origin:50% 100%}
+.winter-snow{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;contain:strict;opacity:.92;mask-image:linear-gradient(90deg,#000c,#0006 30%,#0006 70%,#000c)}
+.winter-snow[data-mode=modal]{z-index:2;opacity:.85;mask-image:radial-gradient(ellipse at center,#0005 5%,#0007 45%,#000 92%)}
+.winter-snow[hidden],.winter-scene[hidden],.winter-ticker[hidden]{display:none!important}
+.winter-flake{position:absolute;top:-45px;width:var(--snow-size);height:var(--snow-size);color:var(--snow-color);opacity:var(--snow-opacity);will-change:transform;animation:winter-fall var(--snow-duration) var(--snow-delay) linear infinite}
+.winter-flake>svg{display:block;width:100%;height:100%;overflow:visible}
+.winter-flake[data-shape=dot]{border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.winter-flake[data-shape=star]{filter:drop-shadow(0 0 5px currentColor)}
+@keyframes winter-fall{
+  0%{transform:translate3d(0,-5vh,0) rotate(var(--snow-spin))}
+  25%{transform:translate3d(var(--snow-drift),28vh,0) rotate(calc(var(--snow-spin) + 80deg))}
+  50%{transform:translate3d(calc(var(--snow-drift)*-.45),55vh,0) rotate(calc(var(--snow-spin) + 160deg))}
+  75%{transform:translate3d(calc(var(--snow-drift)*.75),84vh,0) rotate(calc(var(--snow-spin) + 240deg))}
+  100%{transform:translate3d(calc(var(--snow-drift)*.15),116vh,0) rotate(calc(var(--snow-spin) + 360deg))}
+}
+@keyframes winter-twinkle{0%{opacity:.55;filter:brightness(.9)}100%{opacity:1;filter:brightness(1.35)}}
+@keyframes winter-marquee{to{transform:translateX(-50%)}}
+
+/* Holiday ticker */
+.winter-ticker{position:relative;z-index:2;height:36px;margin-top:10px;overflow:hidden;border:1px solid #ffd16666;border-radius:4px;background:linear-gradient(90deg,#5c1024,#8a1830 30%,#4a1430 68%,#10264a);box-shadow:0 8px 24px #0007,inset 0 1px #fff3}
+.winter-ticker-track{display:flex;width:max-content;height:100%;align-items:center;animation:winter-marquee 38s linear infinite}
+.winter-ticker-track>span{display:inline-flex;align-items:center;gap:26px;padding:0 26px;font:700 9px var(--mono);letter-spacing:2.2px;white-space:nowrap;color:#fff0c9}
+.winter-ticker-track b{color:#ffd166;text-shadow:0 0 10px #ffd16699}
+.winter-ticker-track i{font-style:normal;color:#ff8fa3;text-shadow:0 0 8px #ff4d6d88}
+
+/* Rail, top bar and festive lights */
+#menu-shell .rail{background:linear-gradient(180deg,#0a162bf5,#071022f5);border-color:#29405f;box-shadow:4px 0 24px #0004}
+#menu-shell .rail-button{color:#8fa6c7}
+#menu-shell .rail-button:hover{background:#132a4a;color:#ffe6a3}
+#menu-shell .rail-button.active{background:linear-gradient(135deg,#4a1a2e,#24365e);color:#ffd166}
+#menu-shell .rail-line,#menu-shell .topbar-divider{background:#31496b}
+#menu-shell .vertical-label{color:#7f9bc0}
+#menu-shell .wordmark{text-shadow:0 0 18px #8fe3ff33}
+#menu-shell .wordmark span{color:#9fe0ff}
+#menu-shell .topbar{position:relative;border-color:#2a4160}
+#menu-shell .topbar:before{content:'';position:absolute;left:0;right:0;bottom:-8px;height:14px;z-index:3;pointer-events:none;background-image:radial-gradient(circle at 12px 4px,#ff4d6d 0 3.1px,transparent 3.8px),radial-gradient(circle at 36px 4px,#ffd166 0 3.1px,transparent 3.8px),radial-gradient(circle at 60px 4px,#8fe3ff 0 3.1px,transparent 3.8px),radial-gradient(circle at 84px 4px,#2ec27e 0 3.1px,transparent 3.8px);background-size:96px 14px;background-repeat:repeat-x;filter:drop-shadow(0 0 6px #ffd16688);animation:winter-twinkle 2.2s ease-in-out infinite alternate}
+#menu-shell .topbar:after{content:'';position:absolute;left:0;right:0;bottom:-5px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#ffd16688 12%,#ffd16688 88%,transparent)}
+.season-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;margin-right:auto;margin-left:22px;border:1px solid #ffd166aa;border-radius:999px;color:#ffe9b0;background:linear-gradient(135deg,#7a1328,#3c1630 55%,#13284a);font:8px var(--mono);letter-spacing:1.5px;white-space:nowrap;box-shadow:0 0 16px #ff4d6d44,inset 0 0 12px #ffd1661f;text-shadow:0 0 8px #ffd16688}
+.season-badge svg{width:15px;height:15px;fill:none;stroke:#ffe08a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffd16699)}
+
+/* Base typography and chrome accents */
+#menu-shell .eyebrow,#menu-shell .status,#menu-shell .hero-description,#menu-shell .page-heading>p{color:#a9c0de}
+#menu-shell .tiny-square,#menu-shell .status i{background:#ffd166;box-shadow:0 0 12px #ffd16666}
+#menu-shell .section-heading .eyebrow:before,#menu-shell .page-heading .eyebrow:before{content:'✦ ';color:#ffd166;text-shadow:0 0 8px #ffd166aa}
+#menu-shell .hero-copy:after{content:'';position:absolute;right:12px;bottom:10px;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#8fe3ff88,#ffd166,#ff4d6d88);pointer-events:none}
+#menu-shell .hero-visual{border-color:#3c6696;background:#0a1930;box-shadow:0 22px 48px #0007,inset 0 0 0 1px #8fe3ff1a}
+#menu-shell .live-tag{color:#d7edff;background:#081a33d9;border-color:#7bb8e866}
+#menu-shell .visual-coords,#menu-shell .telemetry,#menu-shell .preview-speed small{color:#9fc4e6}
+#menu-shell .hero-facts span,#menu-shell .footer,#menu-shell .section-note{color:#89a4c6}
+#menu-shell .footer{border-color:#283f60}
+#menu-shell .footer>span:first-child:after{content:' · ✦ С НОВЫМ ГОДОМ!';color:#ffd166}
+#menu-shell .hero-actions .button-lime,#menu-shell .button-lime{position:relative;overflow:hidden}
+
+/* Buttons and controls */
+:is(#menu-shell,#modal-backdrop) .button-lime{background:linear-gradient(135deg,#ffe9a6,#ffd166 45%,#ffb703);color:#1c1204;border:1px solid #fff3c4;box-shadow:0 4px 20px #ffb70355,inset 0 1px #fff9}
+:is(#menu-shell,#modal-backdrop) .button-lime:hover{background:linear-gradient(135deg,#fff3c8,#ffd970 50%,#ffc233);box-shadow:0 6px 28px #ffd16688}
+:is(#menu-shell,#modal-backdrop) .button-outline{border-color:#3a5a82;background:#0c1a30;color:#e8f3ff}
+:is(#menu-shell,#modal-backdrop) .button-outline:hover{border-color:#ffd166;background:#162c4c;box-shadow:0 0 18px #ffb70322}
+:is(#menu-shell,#modal-backdrop) .text-button{color:#a9d8ff}
+:is(#menu-shell,#modal-backdrop) .text-button:hover{color:#ffd166}
+:is(#menu-shell,#modal-backdrop) :is(input:not([type=checkbox]):not([type=range]),select){background:#0b1830;border-color:#35557d;color:#e6f1ff}
+:is(#menu-shell,#modal-backdrop) input::placeholder{color:#7f9dbc}
+:is(#menu-shell,#modal-backdrop) input[type=range]{accent-color:#ffd166}
+:is(#menu-shell,#modal-backdrop) .toggle{background:#142a48;border-color:#466b96}
+:is(#menu-shell,#modal-backdrop) .toggle:after{background:#8fa9c9}
+:is(#menu-shell,#modal-backdrop) .toggle:checked{background:#6b1a2e;border-color:#ff4d6d}
+:is(#menu-shell,#modal-backdrop) .toggle:checked:after{background:#ffd166}
+:is(#menu-shell,#modal-backdrop) kbd{background:#10233f;border-color:#3f5f88;color:#cfe4fb}
+
+/* Setup panel, search and tabs */
+#menu-shell :is(.race-mode-grid button,.race-mode-settings select,.matchup-card){border-color:#355a85;background:linear-gradient(150deg,#0f2342,#0a162b);color:#eef6ff}
+#menu-shell .race-setup .race-mode-grid button[aria-pressed=true]{border-color:#ffd166;background:linear-gradient(135deg,#3a1b2e,#172c4e);box-shadow:inset 3px 0 #ffd166,0 0 18px #ffb70322}
+#menu-shell .race-setup .race-mode-grid button[aria-pressed=true] b{color:#ffd166}
+#menu-shell :is(.race-mode-grid span,.matchup-card small,.race-mode-settings label,.race-setup .race-mode-settings p){color:#9fc0e4}
+#menu-shell :is(.segmented,.filter-button,.search-box input,.catalog-toolbar select){background:#0b1830;border-color:#35557d;color:#dbeaff}
+#menu-shell .segmented button{color:#9db8d9}
+#menu-shell .segmented button.active{background:linear-gradient(135deg,#ffe9a6,#ffd166);color:#1c1204}
+#menu-shell .filter-button.active{color:#1c1204;background:linear-gradient(135deg,#ffe9a6,#ffd166);border-color:#ffd166}
+#menu-shell .search-box input::placeholder{color:#7f9dbc}
+#menu-shell .search-box:before,#menu-shell .search-box:after{border-color:#7fa5c8;background-color:#7fa5c8}
+#menu-shell .search-box:before{background:transparent}
+
+/* Cards and route tiles */
+#menu-shell :is(.track-card,.car-card,.upgrade-card,.engine-card,.record-row,.career-stat){border-color:#28415f;background:linear-gradient(155deg,#0d1c34,#091426);box-shadow:inset 0 1px #bfe9ff14}
+#menu-shell :is(.track-card,.car-card,.engine-card):hover{border-color:#ffd166aa;box-shadow:0 14px 32px #0008,0 0 22px #ffb70318,inset 0 1px #bfe9ff1f}
+#menu-shell :is(.track-card.selected,.car-card.selected,.engine-card.installed){border-color:#ffd166;box-shadow:0 0 0 1px #ffd16644,0 0 22px #ffb70322}
+#menu-shell .track-art{background:radial-gradient(ellipse at 50% 100%,#1d4e8a66,transparent 72%),linear-gradient(125deg,#13294a,#0a1526)}
+#menu-shell .track-card:nth-child(2n) .track-art{background:radial-gradient(ellipse at 70% 90%,#8a1c3c55,transparent 70%),linear-gradient(125deg,#201a35,#0a1526)}
+#menu-shell .track-card:nth-child(3n) .track-art{background:radial-gradient(ellipse at 40% 90%,#1f6a7a55,transparent 70%),linear-gradient(125deg,#102c3d,#091426)}
+#menu-shell .track-art:after{background-image:radial-gradient(#dff4ff2e 1px,transparent 1.4px),linear-gradient(#94c8ff0a 1px,transparent 1px),linear-gradient(90deg,#94c8ff0a 1px,transparent 1px);background-size:17px 17px,23px 23px,23px 23px;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#menu-shell .track-number{color:#ffd166}
+#menu-shell .track-badge{color:#d9ecff;background:#0a1a33cc;border-color:#6fa5d866}
+#menu-shell .track-info p,#menu-shell .track-record{color:#9fc0e4}
+#menu-shell .track-card.reworked{background:linear-gradient(155deg,#1b2140,#0b172c)}
+
+/* Strips, surfaces and lists */
+#menu-shell .ready-strip{background:linear-gradient(120deg,#0e2038,#0a162b);border-color:#2f4a6e}
+#menu-shell .ready-icon{background:#13284a;border-color:#3d6191;color:#ffd166}
+#menu-shell :is(.route-summary,.records-panel){background:#0c1a30;border-color:#2f4a6e}
+#menu-shell :is(.route-summary p,.route-summary strong small,.catalog-caption,.economy-note,.garage-bottom>span){color:#91aecf}
+#menu-shell :is(.catalog-toolbar,.garage-tabs,.shop-tabs){border-color:#31496b}
+#menu-shell :is(.garage-tabs,.shop-tabs){background:#0b1629f2}
+#menu-shell :is(.garage-tabs button,.shop-tabs button){color:#9db8d9}
+#menu-shell :is(.garage-tabs button.active,.shop-tabs button[aria-selected=true],.shop-tabs button[aria-pressed=true]){background:linear-gradient(135deg,#ffe9a6,#ffd166);color:#1c1204}
+#menu-shell :is(.build-summary,.owned-garage,.owned-car,.case-panel,.shop-case-product,.shop-stock-heading,.craft-card,.engine-card,.empty-state){background-color:#0e1c34;border-color:#36557d}
+#menu-shell :is(.build-data,.car-content,.upgrade-card,.owned-case-panel,.inventory-car-card>span){background-color:#0e1c34}
+#menu-shell .build-engine{color:#bcd6f3}
+#menu-shell .build-engine>span{background:#172b4a;border-color:#4c719f;color:#cfe2fb}
+#menu-shell .build-specs>div>span,#menu-shell .build-data>.eyebrow{color:#89a8ce}
+#menu-shell .owned-garage{background:linear-gradient(110deg,#10233f,#0c1729 75%);border-color:#36557d}
+#menu-shell .build-photo{background:#e9f2fb}
+#menu-shell .owned-car{background:linear-gradient(150deg,#10233f,#0b162b);border-color:#36557d}
+#menu-shell .owned-car.selected{background:linear-gradient(150deg,#3b1b2d,#142a4a);border-color:#ffd166}
+#menu-shell .owned-garage-heading h2 span{color:#1c1204;background:#ffd166}
+#menu-shell :is(.stock-build-badge,.inventory-total,.shop-refresh){border-color:#3b5d88}
+#menu-shell .inventory-total>b{color:#ffd166}
+#menu-shell .engine-card.installed{background:linear-gradient(150deg,#3a1b2e66,#0d1c34)}
+#menu-shell .engine-card h3{color:#eaf3ff}
+#menu-shell .engine-card>p,#menu-shell .engine-card .engine-build-delta span{color:#9ab5d6}
+#menu-shell .engine-base-specs,#menu-shell .engine-reference{border-color:#2b466b}
+#menu-shell .engine-reference>span{color:#7899bd}
+#menu-shell .engine-reference>b{color:#cfe2f8}
+#menu-shell .engine-reference>a{color:#8fb7de}
+#menu-shell .pagination>span{color:#a9c0de}
+#menu-shell :is(.inventory-car-card,.tuning-card,.card-slot){background:#0d1a30;color:#e6f0ff}
+#menu-shell .inventory-car-card{border-color:#5f84b3;color:#eaf3ff}
+#menu-shell .inventory-car-card small{color:#ffd166}
+#menu-shell .inventory-car-card.rarity-purple{border-color:#b48cff}
+#menu-shell .inventory-car-card.rarity-gold{border-color:#ffd166}
+#menu-shell :is(.tuning-card-data,.slot-top){border-color:#2e4a70}
+#menu-shell :is(.tuning-card-data,.slot-top){background:#10203a}
+#menu-shell .slot-top{color:#a9c4e2}
+#menu-shell .slot-art,.menu-shell .case-art{background:radial-gradient(ellipse at 50% 70%,#2a4f8044,transparent 70%),#0a1526}
+#menu-shell :is(.slot-data>h3,.slot-data>p,.tuning-card-data>h3){color:#e2eeff}
+#menu-shell .slot-data>p,.menu-shell .tuning-card-data>p{color:#a9c9ea}
+#menu-shell .slot-status{color:#7fa5c8}
+#menu-shell .case-description>p,.menu-shell .case-description>.eyebrow{color:#9fc0e4}
+
+/* Showcases */
+#menu-shell :is(.takumi-showcase,.legends-showcase,.s2000-showcase,.pity-showcase){background-color:#0c182c;border-color:#ffd16666}
+#menu-shell :is(.takumi-stage,.takumi-products,.legends-case,.legends-stage-product,.s2000-case-product,.s2000-car-product){border-color:#36557d;background-color:#0f1e36}
+#menu-shell .takumi-heading p,#menu-shell .takumi-stage-heading p{color:#a9c0de}
+#menu-shell .pity-car{background:#11213c;border-color:#ffd16655}
+#menu-shell .pity-meter{background:#142745;border-color:#5d84b3}
+#menu-shell .pity-track{background:#28456d}
+#menu-shell .pity-track i{background:linear-gradient(90deg,#8fe3ff,#ffd166)}
+#menu-shell .pity-rules>div{background:linear-gradient(135deg,#1a2f4f,#0c1729);border-color:#3a5d88}
+#menu-shell .dealer-case{background:linear-gradient(135deg,#132846,#0b172b);border-color:#ffd16666}
+#menu-shell .dealer-masthead,#menu-shell .dealer-colophon{border-color:#ffd16666}
+#menu-shell .dealer-case-price{color:#ffd166}
+#menu-shell .brothers-showcase{background:#e8f2fd;border-color:#8fb8e8;color:#102036}
+#menu-shell .brothers-showcase .dealer-photo{background:transparent;border-color:#8fb8e8}
+#menu-shell .dealer-cover h2 em{color:#c81e3a}
+@media(max-width:680px){#menu-shell .brothers-showcase .dealer-cover h2{font-size:clamp(26px,8vw,48px);letter-spacing:-.04em}}
+
+/* Modals and toasts */
+#modal-backdrop{isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#2a5ea82e,transparent 65%),radial-gradient(ellipse at 82% 100%,#ff4d6d22,transparent 45%),#02060fd9}
+#modal-backdrop>.modal{z-index:1;background:linear-gradient(150deg,#122846,#0a162b 55%,#1c1329);border-color:#ffd16699;box-shadow:0 35px 100px #000c,0 0 80px #ffb70318,inset 0 2px 0 #ff4d6d}
+#modal-backdrop>.modal:before{content:'';position:absolute;left:14px;right:14px;top:0;height:7px;pointer-events:none;background-image:radial-gradient(circle at 8px 3px,#ff4d6d 0 2.4px,transparent 3px),radial-gradient(circle at 24px 3px,#ffd166 0 2.4px,transparent 3px),radial-gradient(circle at 40px 3px,#8fe3ff 0 2.4px,transparent 3px),radial-gradient(circle at 56px 3px,#2ec27e 0 2.4px,transparent 3px);background-size:64px 7px;background-repeat:repeat-x;opacity:.9}
+#modal-backdrop .modal>.eyebrow,#modal-backdrop .setting-row small{color:#a9c0de}
+#modal-backdrop .setting-row,#modal-backdrop .control-table>div{border-color:#2e486c}
+#modal-backdrop :is(.control-table b,.help-tip>p,.modal>p,.modal-help>.mobile-help){color:#b7d0ec}
+#modal-backdrop .control-table>div>span{color:#7fa5c8}
+#modal-backdrop .radio-settings{background:#1d3a6218;border-color:#3d628f}
+#modal-backdrop .radio-settings>select{background:#0b1830;color:#eaf3ff;border-color:#5d84b3}
+#modal-backdrop :is(#radio-station-description,#radio-source,.radio-station-label){color:#a9c0de}
+#modal-backdrop #radio-status[data-state=playing]{color:#ffd166}
+#modal-backdrop .map-legend{color:#a9c0de}
+#modal-backdrop .pause-modal{border-top-color:#ffd166}
+#modal-backdrop .pause-modal>p{color:#bcd6f3}
+#modal-backdrop .results-modal{border-top-color:#ffd166}
+#modal-backdrop :is(.result-main-time,.result-stats,.result-case){border-color:#2e486c}
+#modal-backdrop :is(.result-main-time>span,.result-stats>div>span,.result-laps,.result-case>span){color:#8fb2d8}
+#modal-backdrop .result-laps b{color:#d5e6fa}
+#modal-backdrop .loot-modal{border-color:#ffd16699}
+#modal-backdrop .loot-modal>#loot-caption{color:#a9c4e2}
+.toast{background:linear-gradient(135deg,#132846f5,#0b1730f5);border-color:#ffd16699;color:#fff2d2;box-shadow:0 10px 45px #0007,0 0 22px #ffb70322}
+.toast.error{background:linear-gradient(135deg,#3a1626f5,#1a1226f5);border-color:#ff4d6d}
+.toast.error svg{color:#ff8fa3}
+#modal-backdrop>#modal-car-card[data-car-rarity=purple]{border-color:#b48cff;box-shadow:0 25px 100px #0008,0 0 32px #b48cff2e}
+#modal-backdrop>#modal-car-card[data-car-rarity=gold]{border-color:#ffd166;box-shadow:0 25px 100px #0008,0 0 32px #ffd16633}
+.special-prize.rarity-gold{border-color:#ffd166;box-shadow:0 0 28px #ffb70333}
+.special-prize.rarity-gold .card-rarity{color:#ffd166}
+.special-prize.rarity-gold h3,.special-prize.rarity-gold .tuning-card-data>p{color:#fff2d2}
+
+/* Race HUD: winter palette without touching the track renderer */
+#race-screen{background:#050b16}
+#race-screen .race-vignette{box-shadow:inset 0 0 220px #020817aa;background:linear-gradient(180deg,#07162c99,transparent 25%,transparent 60%,#03102499),radial-gradient(ellipse at 50% 100%,#1a4e8a22,transparent 60%)}
+#race-screen .glass{background:#081a33d9;border-color:#8fe3ff66;box-shadow:0 0 18px #2f7dff33,inset 0 0 0 1px #ffffff0d}
+#race-screen .race-top:before{content:'';position:absolute;left:0;right:0;top:-20px;height:10px;z-index:2;pointer-events:none;opacity:.9;background-image:radial-gradient(circle at 10px 4px,#ff4d6d 0 2.6px,transparent 3.2px),radial-gradient(circle at 30px 4px,#ffd166 0 2.6px,transparent 3.2px),radial-gradient(circle at 50px 4px,#8fe3ff 0 2.6px,transparent 3.2px),radial-gradient(circle at 70px 4px,#2ec27e 0 2.6px,transparent 3.2px);background-size:80px 10px;background-repeat:repeat-x;filter:drop-shadow(0 0 6px #ffd16688);animation:winter-twinkle 2.2s ease-in-out infinite alternate}
+#race-screen .race-location>span{color:#e8f4ff;text-shadow:0 0 12px #8fe3ff55}
+#race-screen .race-location>small{color:#8fb7dc}
+#race-screen .race-position>b{color:#ffd166;text-shadow:0 0 22px #ffb70388}
+#race-screen .race-position>span{color:#9fc4e6}
+#race-screen .race-position small{color:#7fa5c8}
+#race-screen .race-timing>.eyebrow{color:#9ec7eb}
+#race-screen .race-timing>strong{color:#fff;text-shadow:0 2px 14px #000}
+#race-screen .race-timing>div{color:#9fc4e6}
+#race-screen .race-timing>div>b{color:#ffd166;text-shadow:0 0 10px #ffb70366}
+#race-screen :is(.race-timing>div>span,.race-timing>div>#hud-format){color:#7fa5c8}
+#race-screen .race-timing>div>#hud-lap-total{color:#9fc4e6}
+#race-screen .race-progress{background:#16345988}
+#race-screen .race-progress i{background:linear-gradient(90deg,#8fe3ff,#ffd166 55%,#ff4d6d);box-shadow:0 0 14px #ffd16688}
+#race-screen .race-minimap>div{border-top-color:#3a638d66;color:#8fb7dc}
+#race-screen .race-minimap b{color:#e8f4ff}
+#race-screen .speed-value>strong{color:#fff;text-shadow:0 0 18px #8fe3ff33}
+#race-screen .speed-value>span{color:#9fc4e6}
+#race-screen .nitro-track{background:#172f5288}
+#race-screen .nitro-track i{background:linear-gradient(90deg,#8fe3ff,#ffd166);box-shadow:0 0 12px #ffd16677}
+#race-screen .integrity-track{background:#17325a99}
+#race-screen .integrity-track i{background:#8fe3ff;box-shadow:0 0 8px #8fe3ff88}
+#race-screen .speed-label{color:#b7d8f5}
+#race-screen .speed-label svg{color:#ffd166}
+#race-screen .speed-label kbd{background:#0a1a3355;color:#9fc4e6;border-color:#4a78a666}
+#race-screen .race-key-hint{color:#8fb7dc}
+#race-screen .race-key-hint kbd{background:#081a3388;border-color:#5b8bb966;color:#cfe6ff}
+#race-screen .race-key-hint>span{color:#3d6489}
+#race-screen .drift-feedback>span{color:#ffd166;text-shadow:0 0 16px #ffb70366}
+#race-screen .drift-feedback>strong{color:#e8f4ff}
+#race-screen .drift-feedback>b{color:#ffd166;text-shadow:0 0 20px #ffb70388}
+#race-screen .drift-feedback>small{color:#7fa5c8}
+#race-screen .countdown>span{color:#d8ecff;text-shadow:0 2px 12px #000}
+#race-screen .countdown>b{color:#ffd166;text-shadow:0 5px 60px #1a2c4a,0 0 30px #ff4d6d66}
+#race-screen .lap-notice{border-left-color:#ff4d6d;background:linear-gradient(90deg,#3a1222e0,#0b1c33e0);color:#ffe9b3;box-shadow:0 0 24px #ff4d6d33}
+#race-screen .touch-controls button{border-color:#6fa5d888;background:#0a1d36d9;color:#d7ebff;box-shadow:0 4px 14px #0006,inset 0 0 0 1px #ffffff0a}
+#race-screen .touch-controls .touch-gas{color:#1c1204;background:linear-gradient(135deg,#ffe08a,#ffd166);border-color:#fff1b8}
+#race-screen .touch-controls .touch-boost{background:linear-gradient(135deg,#8a1f36,#ff4d6d);color:#fff6e0;border-color:#ff8fa3}
+#race-screen .touch-controls button.held{transform:scale(.92);background:#1c4a7a;color:white}
+
+@media(max-width:1100px){.winter-scene{left:70px}}
+@media(max-width:980px){.season-badge{margin-left:12px;margin-right:14px;font-size:7px;letter-spacing:1px}.winter-scene{opacity:.48}}
+@media(max-width:680px){
+  .season-badge{display:none}
+  .winter-flake:nth-child(n+25){display:none}
+  #menu-shell .hero-copy:after{display:none}
+  #menu-shell .rail{background:linear-gradient(180deg,#0a162bf5,#071022f5)}
+  #modal-backdrop>.modal{border-color:#c9a24a99}
+  .winter-scene{display:none}
+  .winter-ticker{height:30px;margin-top:6px}
+  .winter-ticker-track>span{font-size:8px;letter-spacing:1.4px;gap:18px;padding:0 18px}
+  #menu-shell .footer>span:first-child:after{content:' · ✦ С НГ!'}
+}
+@media(prefers-reduced-motion:reduce){
+  .winter-snow{display:none!important}
+  .winter-ticker-track,#menu-shell .topbar:before,#race-screen .race-top:before,.winter-scene .winter-scene-stars{animation:none!important}
+}
+body.reduce-motion .winter-snow{display:none!important}
+body.reduce-motion :is(.winter-ticker-track,#menu-shell .topbar:before,#race-screen .race-top:before,.winter-scene .winter-scene-stars){animation:none!important}

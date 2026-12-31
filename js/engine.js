@@ -258,7 +258,8 @@
       this.ghost=null;
       this._ghostFrames=[];
       this.random=seededRandom(this.options.seed);
-      this.state='countdown';this.countdown=3;this.time=0;this.lap=1;this.totalLaps=this.track.closed?3:1;
+      this.remotes=[];
+      this.state=this.mode==='free'?'running':'countdown';this.countdown=this.mode==='free'?0:3;this.time=0;this.lap=1;this.totalLaps=this.mode==='free'?1:this.track.closed?3:1;
       this.bestLap=null;this.lapTimes=[];this.checkpoint=0;this.position=1;this.driftScore=0;this.combo=1;this.credits=0;this.result=null;this.particles=[];this.splits=[];
       this._nextCheckpoint=1;this._lapStart=0;this._driftTime=0;this._driftGrace=0;this._particleClock=0;this._collisionCooldown=0;this._raceDistance=0;
       const start=this.track.start;
@@ -268,7 +269,7 @@
       const rivalPool=cars.filter(car=>car.id!==this.car.id).slice();
       for(let i=rivalPool.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[rivalPool[i],rivalPool[j]]=[rivalPool[j],rivalPool[i]];}
       const matched=['duel','random'].includes(this.mode);
-      const opponentCount=['time-attack','vw-trial'].includes(this.mode)?0:this.mode==='duel'?1:opponentColors.length;
+      const opponentCount=['time-attack','vw-trial','multiplayer','free'].includes(this.mode)?0:this.mode==='duel'?1:opponentColors.length;
       const lineup=matched?matchRivals(this.build,rivalPool):rivalPool;
       this.rivals=opponentColors.slice(0,opponentCount).map((color,index)=>{
         // Closed circuits wrap behind the line; sprints have no road there.
@@ -297,7 +298,7 @@
       this._brakeStrength=85*m.braking*Math.pow(massRatio,0.12)*this.surfaceGrip;
       this._nitroPower=m.nitroPower;this._nitroDuration=m.nitroDuration;this._differential=m.differential;
       this.traffic=[];
-      if(this.track.traffic&&trafficSystem&&this.mode!=='time-attack'){
+      if(this.track.traffic&&trafficSystem&&!['time-attack','multiplayer'].includes(this.mode)){
         // Equal cruise speed preserves the gaps: faster lanes must not close
         // the randomly chosen escape lane later in the race.
         this._trafficSpeed=150+this.random()*40;
@@ -343,13 +344,14 @@
       this.time+=dt;this._collisionCooldown=Math.max(0,this._collisionCooldown-dt);
       if(this.playerFinish!==null){
         this._updateRivals(dt);
-        if(this.rivals[0].finished)this._finish();
+        if(this.rivals[0]?.finished)this._finish();
         return;
       }
       if(this.time>=this.launchDelay)this._updatePlayer(dt,input);
       this._updateRivals(dt);this._updateTraffic(dt);
       if(this.mode==='time-attack')this._updateGhost();
-      this._updateCheckpoints();this._updatePosition();this._updateParticles(dt);
+      if(this.mode!=='free')this._updateCheckpoints();
+      this._updatePosition();this._updateParticles(dt);
     }
 
     _yawRate(speed,drifting=false) {
@@ -533,6 +535,7 @@
       p.speed=p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle);
       this._nearest=nearestPoint(this.track,p.x,p.y,corrected.index);
       p.progress=this._nearest.distance/this.track.length;p.lap=this.lap;
+      if(this.mode==='free')this._raceDistance=this._nearest.distance;
       if(p.drifting&&!onShoulder&&Math.abs(lateralSpeed)>10) {
         this._driftTime+=dt;this._driftGrace=1.4;this.combo=clamp(1+Math.floor(this._driftTime/1.6),1,5);
         this.driftScore+=dt*(Math.abs(lateralSpeed)*0.6+Math.abs(p.speed)*0.12)*this.combo;
@@ -645,17 +648,45 @@
       this._raceDistance=(this.lap-1)*this.track.length+localDistance;
     }
 
-    _updatePosition() {this.position=1+this.rivals.filter(rival=>rival.finished||rival.raceDistance>this._raceDistance).length;}
+    _updatePosition() {
+      let ahead=this.rivals.filter(rival=>rival.finished||rival.raceDistance>this._raceDistance).length;
+      if(this.mode==='multiplayer'&&Array.isArray(this.remotes))ahead+=this.remotes.filter(remote=>!remote.self&&(remote.finished||Number(remote.raceDistance)>this._raceDistance)).length;
+      this.position=1+ahead;
+    }
+
+    // Free roam teleport: snap onto the nearest point of the current route.
+    teleport(x,y) {
+      const targetX=Number(x),targetY=Number(y);
+      if(!Number.isFinite(targetX)||!Number.isFinite(targetY))return null;
+      const nearest=nearestPoint(this.track,targetX,targetY),p=this.player;
+      p.x=p.px=nearest.x;p.y=p.py=nearest.y;p.angle=nearest.angle;
+      p.vx=p.vy=p.speed=0;p.steer=0;p.yawRate=0;p.throttle=0;p.drifting=false;p.boosting=false;p.braking=false;p.offroad=false;p.collision=false;
+      this._nearest=nearestPoint(this.track,p.x,p.y);
+      p.progress=this._nearest.distance/this.track.length;
+      this._raceDistance=this._nearest.distance;
+      this._collisionCooldown=0.2;
+      return {x:p.x,y:p.y,angle:p.angle};
+    }
+
+    // Align the pre-race countdown with the shared server start time.
+    setCountdown(seconds) {
+      if(this.mode!=='multiplayer'||this.state!=='countdown')return;
+      const remaining=clamp(Number(seconds)||0,0,10);
+      this.countdown=remaining;
+      if(remaining<=0){this.countdown=0;this.state='running';}
+    }
 
     _finish() {
-      this._raceDistance=this.track.length*this.totalLaps;this._updatePosition();this.player.boosting=false;this.player.throttle=0;
+      this._raceDistance=this.track.length*this.totalLaps;
+      if(this.mode!=='free')this._updatePosition();
+      this.player.boosting=false;this.player.throttle=0;
       if(this.duelRole){
         if(this.playerFinish===null)this.playerFinish=this.time;
         this.player.vx=this.player.vy=this.player.speed=0;
         if(!this.rivals[0].finished)return;
       }
       this.state='finished';
-      this.credits=this.track.family==='wangan'?1500:[1000,250,175,120][this.position-1]+Math.min(150,Math.floor(this.driftScore/100));
+      this.credits=this.mode==='multiplayer'?0:this.track.family==='wangan'?1500:[1000,250,175,120][this.position-1]+Math.min(150,Math.floor(this.driftScore/100));
       this.result={time:this.time,bestLap:this.bestLap,position:this.position,driftScore:Math.floor(this.driftScore),credits:this.credits,medal:['gold','silver','bronze','finish'][this.position-1],lapTimes:[...this.lapTimes],raceType:this.track.raceType,carId:this.car.id,engineId:this.engineId};
       if(this.duelRole){
         const margin=this.rivals[0].finishTime-this.playerFinish+(this.duelRole==='chase'?duelDelay:-duelDelay);
@@ -700,7 +731,8 @@
     }
 
     getHUD() {
-      return {state:this.state,countdown:this.countdown,time:this.time,lap:this.lap,totalLaps:this.totalLaps,speed:Math.round(Math.abs(this.player.speed)*0.44),nitro:this.player.nitro,integrity:this.player.integrity,position:this.position,totalRacers:this.rivals.length+1,driftScore:Math.floor(this.driftScore),combo:this.combo,bestLap:this.bestLap,progress:this.state==='finished'?1:clamp(this._raceDistance/(this.track.length*this.totalLaps),0,1),result:this.result,checkpoint:this.checkpoint,raceType:this.track.raceType,stageLabel:this.track.closed?`${this.lap} / ${this.totalLaps}`:'СПРИНТ',split:this.splits.length?this.splits[this.splits.length-1]:null};
+      const remoteRacers=this.mode==='multiplayer'&&Array.isArray(this.remotes)?this.remotes.length:0;
+      return {state:this.state,countdown:this.countdown,time:this.time,lap:this.lap,totalLaps:this.totalLaps,speed:Math.round(Math.abs(this.player.speed)*0.44),nitro:this.player.nitro,integrity:this.player.integrity,position:this.position,totalRacers:this.rivals.length+1+remoteRacers,driftScore:Math.floor(this.driftScore),combo:this.combo,bestLap:this.bestLap,progress:this.state==='finished'?1:clamp(this._raceDistance/(this.track.length*this.totalLaps),0,1),result:this.result,checkpoint:this.checkpoint,raceType:this.track.raceType,stageLabel:this.track.closed?`${this.lap} / ${this.totalLaps}`:'СПРИНТ',split:this.splits.length?this.splits[this.splits.length-1]:null};
     }
   }
 

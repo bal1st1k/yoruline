@@ -1,0 +1,17 @@
+# Render blueprint for YORULINE online (static game + zero-dependency WebSocket hub).
+# Free plan: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: yoruline-online
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "node --version"
+    startCommand: "node server.cjs"
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: MULTIPLAYER_PUBLIC
+        value: "1"
