@@ -1,20 +1,33 @@
 /*! YORULINE | Made by bal1st1k */
-/* Lightweight winter decoration; CSS animates a fixed snow pool, never the race renderer. */
+/* Winter decoration: layered snow, sagging bulb garlands and clean garage sprites. Never touches the race renderer. */
 (function(root){
   'use strict';
-  const flake='M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 6l2.6-2.6M12 6 9.4 3.4M12 18l2.6 2.6M12 18l-2.6 2.6M6.2 8.2 3.4 9M17.8 15.8l2.8-.8M6.2 15.8 3.4 15M17.8 8.2l2.8.8';
-  const star='M12 2l2.4 5.2L20 8l-4 4 1 6-5-3.2L7 18l1-6-4-4 5.6-.8z';
+  const NS='http://www.w3.org/2000/svg';
+  const BULB_COLORS=['#ff4d6d','#ffd166','#8fe3ff','#2ec27e'];
+
   class Snow{
     constructor(element,menuHost,modalHost){
       this.element=element;this.menuHost=menuHost;this.modalHost=modalHost;
       this.motion=root.matchMedia?.('(prefers-reduced-motion: reduce)');
       let seed=31122026;const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296;};
-      const colors=['#ffffff','#e6f6ff','#bfe9ff','#bfe9ff','#ffe9a8','#ffd166'];
-      element.innerHTML=Array.from({length:44},(_,i)=>{
-        const duration=15+random()*18,delay=-random()*duration,x=i===0?92:i===1?5:random()*100,size=i<3?30:9+random()*17;
-        const color=colors[i%colors.length],shape=i%7===0?'star':i%5===0?'dot':'flake';
-        const body=shape==='dot'?'':`<svg viewBox="0 0 24 24" fill="${shape==='star'?'currentColor':'none'}" stroke="currentColor" stroke-width="${shape==='star'?0:1.5}" stroke-linecap="round" aria-hidden="true"><path d="${shape==='star'?star:flake}"/></svg>`;
-        return `<span class="winter-flake" data-shape="${shape}" style="left:${x.toFixed(2)}%;--snow-color:${color};--snow-size:${size.toFixed(1)}px;--snow-duration:${duration.toFixed(2)}s;--snow-delay:${delay.toFixed(2)}s;--snow-drift:${(-85+random()*170).toFixed(1)}px;--snow-spin:${(-160+random()*320).toFixed(1)}deg;--snow-opacity:${(.38+random()*.5).toFixed(2)}">${body}</span>`;
+      const layers=[
+        {id:'far',count:16,minSize:1,maxSize:1.6,minDuration:26,maxDuration:38,minDrift:-26,maxDrift:26,minAlpha:.34,maxAlpha:.55},
+        {id:'mid',count:18,minSize:1.8,maxSize:2.6,minDuration:17,maxDuration:26,minDrift:-48,maxDrift:48,minAlpha:.48,maxAlpha:.74},
+        {id:'near',count:14,minSize:3,maxSize:4,minDuration:10,maxDuration:17,minDrift:-82,maxDrift:82,minAlpha:.62,maxAlpha:.92}
+      ];
+      const colors=['#ffffff','#eaf7ff','#d3efff','#fff3ca'];
+      element.innerHTML=layers.map(layer=>{
+        const flakes=Array.from({length:layer.count},()=>{
+          const size=(layer.minSize+random()*(layer.maxSize-layer.minSize)).toFixed(2);
+          const duration=layer.minDuration+random()*(layer.maxDuration-layer.minDuration);
+          const delay=-random()*duration;
+          const x=random()*100;
+          const drift=layer.minDrift+random()*(layer.maxDrift-layer.minDrift);
+          const alpha=layer.minAlpha+random()*(layer.maxAlpha-layer.minAlpha);
+          const color=colors[Math.floor(random()*colors.length)];
+          return `<i class="winter-flake" style="left:${x.toFixed(2)}%;--snow-size:${size}px;--snow-duration:${duration.toFixed(2)}s;--snow-delay:${delay.toFixed(2)}s;--snow-drift:${drift.toFixed(1)}px;--snow-opacity:${alpha.toFixed(2)};--snow-color:${color}"></i>`;
+        }).join('');
+        return `<div class="winter-snow-layer" data-layer="${layer.id}">${flakes}</div>`;
       }).join('');
     }
     setContext({racing=false,modal=null,reducedMotion=false,hidden=false}={}){
@@ -25,5 +38,165 @@
       this.element.dataset.active=String(!this.element.hidden);
     }
   }
-  root.NDWinter={Snow};
+
+  class Garlands{
+    constructor(){this.started=false;this.items=[];this.observer=null;this.onResize=()=>this.items.forEach(item=>this.draw(item));}
+    init(){
+      if(this.started||typeof document==='undefined')return;
+      this.started=true;
+      const targets=[...document.querySelectorAll('#menu-shell .topbar, #race-screen .race-top, #modal-backdrop > .modal:not(.photo-modal):not(.vw-compare-modal)')];
+      for(const el of targets)this.attach(el);
+      if(typeof ResizeObserver!=='undefined'){
+        this.observer=new ResizeObserver(entries=>{
+          for(const entry of entries){const item=this.items.find(row=>row.el===entry.target);if(item)this.draw(item);}
+        });
+        for(const item of this.items)this.observer.observe(item.el);
+      }else root.addEventListener?.('resize',this.onResize);
+    }
+    attach(el){
+      if(el.dataset.winterGarland)return;
+      el.dataset.winterGarland='1';
+      const svg=document.createElementNS(NS,'svg');
+      svg.setAttribute('class','winter-garland');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+      svg.setAttribute('preserveAspectRatio','none');
+      el.appendChild(svg);
+      const item={el,svg,width:0,seed:String(el.id||el.className||'garland')};
+      this.items.push(item);
+      this.draw(item);
+    }
+    draw(item){
+      const w=Math.round(item.el.clientWidth);
+      if(w<40||w===item.width)return;
+      item.width=w;
+      const h=22,y0=2,sag=11,cy=y0+sag*2;
+      const svg=item.svg;
+      svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+      svg.textContent='';
+      const spans=Math.max(1,Math.round(w/78)),span=w/spans;
+      let d=`M0 ${y0}`;
+      for(let i=0;i<spans;i++){const x0=i*span,x1=(i+1)*span;d+=` Q ${((x0+x1)/2).toFixed(1)} ${cy} ${x1.toFixed(1)} ${y0}`;}
+      const wire=document.createElementNS(NS,'path');wire.setAttribute('d',d);wire.setAttribute('class','wire');svg.appendChild(wire);
+      const glint=document.createElementNS(NS,'path');glint.setAttribute('d',d);glint.setAttribute('class','wire-glint');svg.appendChild(glint);
+      let seed=2166136261;
+      for(let i=0;i<item.seed.length;i++){seed^=item.seed.charCodeAt(i);seed=Math.imul(seed,16777619);}
+      const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296;};
+      let index=0;
+      for(let i=0;i<spans;i++){
+        const x0=i*span,x1=(i+1)*span,cx=(x0+x1)/2;
+        for(const t of [.16,.5,.84]){
+          const u=1-t;
+          const x=u*u*x0+2*u*t*cx+t*t*x1;
+          const y=u*u*y0+2*u*t*cy+t*t*y0;
+          const bulb=document.createElementNS(NS,'g');
+          bulb.setAttribute('class','bulb');
+          bulb.setAttribute('transform',`translate(${x.toFixed(1)} ${(y+2.6).toFixed(1)})`);
+          bulb.style.color=BULB_COLORS[index%BULB_COLORS.length];
+          bulb.style.animationDelay=(-random()*2.8).toFixed(2)+'s';
+          const drop=document.createElementNS(NS,'line');drop.setAttribute('x1','0');drop.setAttribute('y1','-2.6');drop.setAttribute('x2','0');drop.setAttribute('y2','0');drop.setAttribute('class','bulb-drop');bulb.appendChild(drop);
+          const halo=document.createElementNS(NS,'circle');halo.setAttribute('r','5.6');halo.setAttribute('class','bulb-halo');bulb.appendChild(halo);
+          const core=document.createElementNS(NS,'circle');core.setAttribute('r','2.3');core.setAttribute('class','bulb-core');bulb.appendChild(core);
+          svg.appendChild(bulb);
+          index++;
+        }
+      }
+    }
+  }
+
+  class GarageSprites{
+    constructor(){this.started=false;this.cache=new Map();this.selector='.build-photo,.owned-car-photo,.car-illustration.sprite-art';}
+    init(){
+      if(this.started||typeof document==='undefined')return;
+      const host=document.getElementById('menu-shell');
+      if(!host)return;
+      this.started=true;this.host=host;
+      host.addEventListener('load',event=>{const img=event.target;if(img&&img.tagName==='IMG')this.onLoad(img);},true);
+      host.addEventListener('error',event=>{const img=event.target;if(img&&img.tagName==='IMG')img.dataset.winterSprite='error';},true);
+      if(typeof MutationObserver!=='undefined'){
+        this.observer=new MutationObserver(mutations=>{
+          for(const mutation of mutations)for(const node of mutation.addedNodes){
+            if(node.nodeType!==1)continue;
+            if(node.tagName==='IMG')this.schedule(node);
+            else if(node.querySelectorAll)node.querySelectorAll('img').forEach(img=>this.schedule(img));
+          }
+        });
+        this.observer.observe(host,{childList:true,subtree:true});
+      }
+      host.querySelectorAll('img').forEach(img=>this.schedule(img));
+    }
+    inScope(img){return !!(img&&img.closest&&img.closest(this.selector));}
+    schedule(img){
+      if(!this.inScope(img))return;
+      const state=img.dataset.winterSprite;
+      if(state==='done'||state==='error')return;
+      if(img.complete){if(img.naturalWidth)this.clean(img);}
+      else img.dataset.winterSprite='pending';
+    }
+    onLoad(img){
+      if(!this.inScope(img))return;
+      const state=img.dataset.winterSprite;
+      if(state==='done'||state==='error')return;
+      if(img.naturalWidth)this.clean(img);
+    }
+    clean(img){
+      const src=img.getAttribute('src')||'';
+      if(!src||!img.naturalWidth){img.dataset.winterSprite='error';return;}
+      if(this.cache.has(src)){
+        const cached=this.cache.get(src);
+        img.dataset.winterSprite='done';
+        if(cached)img.src=cached;
+        return;
+      }
+      try{
+        const max=420,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+        const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(img,0,0,w,h);
+        const image=ctx.getImageData(0,0,w,h),data=image.data,total=w*h;
+        let transparent=0,white=0,samples=0;
+        const inspect=p=>{
+          const i=p*4;samples++;
+          if(data[i+3]<12){transparent++;return;}
+          const r=data[i],g=data[i+1],b=data[i+2];
+          if(Math.min(r,g,b)>=232&&Math.max(r,g,b)-Math.min(r,g,b)<=28)white++;
+        };
+        const stepX=Math.max(1,Math.floor(w/40)),stepY=Math.max(1,Math.floor(h/40));
+        for(let x=0;x<w;x+=stepX){inspect(x);inspect((h-1)*w+x);}
+        for(let y=0;y<h;y+=stepY){inspect(y*w);inspect(y*w+w-1);}
+        if(transparent>samples*.15||white<samples*.3){this.cache.set(src,null);img.dataset.winterSprite='done';return;}
+        const visited=new Uint8Array(total),queue=new Int32Array(total);
+        let head=0,tail=0;
+        const enqueue=p=>{
+          if(visited[p])return;
+          const i=p*4;
+          if(data[i+3]===0){visited[p]=1;queue[tail++]=p;return;}
+          const r=data[i],g=data[i+1],b=data[i+2];
+          if(Math.min(r,g,b)>=232&&Math.max(r,g,b)-Math.min(r,g,b)<=28){visited[p]=1;queue[tail++]=p;}
+        };
+        for(let x=0;x<w;x++){enqueue(x);enqueue((h-1)*w+x);}
+        for(let y=0;y<h;y++){enqueue(y*w);enqueue(y*w+w-1);}
+        while(head<tail){
+          const p=queue[head++],x=p%w;
+          data[p*4+3]=0;
+          if(x>0)enqueue(p-1);
+          if(x+1<w)enqueue(p+1);
+          if(p>=w)enqueue(p-w);
+          if(p+w<total)enqueue(p+w);
+        }
+        ctx.putImageData(image,0,0);
+        const output=canvas.toDataURL('image/png');
+        this.cache.set(src,output);
+        img.dataset.winterSprite='done';
+        img.src=output;
+      }catch(_){
+        this.cache.set(src,null);
+        img.dataset.winterSprite='done';
+      }
+    }
+  }
+
+  root.NDWinter={Snow,Garlands,GarageSprites};
+  const boot=()=>{new Garlands().init();new GarageSprites().init();};
+  if(typeof document==='undefined')return;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })(globalThis);

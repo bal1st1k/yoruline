@@ -12,7 +12,7 @@ const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const MAX_FRAME_BYTES = 32 * 1024;
 
 function loadTrackIds() {
-  const ids = new Set(['harbor', 'ridge', 'downtown']);
+  const ids = new Set();
   try {
     const sandbox = {};
     const source = fs.readFileSync(path.join(__dirname, 'js', 'tracks.js'), 'utf8');
@@ -20,7 +20,7 @@ function loadTrackIds() {
     if (Array.isArray(sandbox.NDTracks)) {
       for (const track of sandbox.NDTracks) if (track && typeof track.id === 'string') ids.add(track.id);
     }
-  } catch (_) { /* Fallback keeps the three legacy circuits available. */ }
+  } catch (_) { /* Without tracks.js there are no valid routes. */ }
   return ids;
 }
 

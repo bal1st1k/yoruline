@@ -345,7 +345,7 @@
       if (last && Number.isFinite(last.x) && route.length && (rawPoints.length - 1) % step !== 0) {
         route.push({ x: sx(last.x), y: sy(last.y) });
       }
-      const closed = track.closed !== false;
+      const closed = false;
       if (route.length > 1) {
         ctx.save();
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';

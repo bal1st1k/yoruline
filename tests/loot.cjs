@@ -272,7 +272,7 @@ check('v2 migration preserves credits, purchased cars, tuning and motor inventor
 
 check('v1 migration applies its existing currency scale once and keeps purchased levels', () => {
   const old = { schema: 'neon-drift', version: 1, credits: 1200,
-    owned: ['vector', 'specter', 'comet'], selectedCar: 'specter', selectedTrack: 'harbor',
+    owned: ['vector', 'specter', 'comet'], selectedCar: 'specter', selectedTrack: 'akina',
     upgrades: { vector: { engine: 2, grip: 1, nitro: 3 }, specter: { engine: 3, grip: 2, nitro: 1 } },
     career: { races: 7, wins: 3, totalCredits: 8400 }, settings: { sound: false } };
   const clean = progress.sanitize(old);
@@ -306,8 +306,8 @@ check('all card effects use the maximum slot level and leave catalog formulas un
 });
 
 check('equipped cards reach the real Engine build and survive reset without stacking', () => {
-  const stock = new core.Engine({ carId: 'ae85', trackId: 'harbor' });
-  const tuned = new core.Engine({ carId: 'ae85', trackId: 'harbor', upgrades: { turbo: 2 },
+  const stock = new core.Engine({ carId: 'ae85', trackId: 'akina' });
+  const tuned = new core.Engine({ carId: 'ae85', trackId: 'akina', upgrades: { turbo: 2 },
     cards: { turbo: 'turbo-red', weight: 'weight-yellow' } });
   assert.ok(tuned.build.powerHp > stock.build.powerHp);
   assert.ok(tuned.build.weightKg < stock.build.weightKg);

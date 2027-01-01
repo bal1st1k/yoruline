@@ -6,11 +6,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1013">
-  <meta name="description" content="Yoruline — гоночная аркада. Горные серпантины, кольцевые трассы, Wangan, культовые машины и твоя идеальная сборка.">
+  <meta name="description" content="Yoruline — гоночная аркада. Горные серпантины, Wangan, культовые машины и твоя идеальная сборка.">
   <title>YORULINE — гоночная аркада</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d7ff3f'/%3E%3Cpath d='M14 17h9l9 14 9-14h9L36 39v8h-8v-8z' fill='%230c1013'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=4.4.17">
-  <link rel="stylesheet" href="css/winter.css?v=1.0.0">
+  <link rel="stylesheet" href="css/styles.css?v=4.4.18">
+  <link rel="stylesheet" href="css/winter.css?v=1.1.0">
   <link rel="stylesheet" href="css/legends-newspaper.css?v=3.10.3">
   <link rel="stylesheet" href="css/akina-archive.css?v=3.11.0">
   <link rel="stylesheet" href="css/roadster.css?v=3.12.0">
@@ -28,22 +28,22 @@
   <script src="js/tuning-cards.js?v=4.0.3" defer></script>
   <script src="js/tracks.js?v=4.0.4" defer></script>
   <script src="js/traffic.js" defer></script>
-  <script src="js/engine.js?v=5.0.0" defer></script>
+  <script src="js/engine.js?v=5.0.1" defer></script>
   <script src="js/shop.js?v=4.4.26" defer></script>
   <script src="js/radio.js?v=3.10.1" defer></script>
-  <script src="js/winter.js?v=1.0.0" defer></script>
+  <script src="js/winter.js?v=1.1.0" defer></script>
   <script src="js/progress.js?v=4.4.24" defer></script>
   <script src="js/loot.js?v=3.14.0" defer></script>
-  <script src="js/renderer.js?v=5.0.0" defer></script>
+  <script src="js/renderer.js?v=5.0.2" defer></script>
   <script src="js/audio.js?v=4.4.24" defer></script>
   <script src="js/bmw-archive.js?v=4.4.1" defer></script>
   <script src="js/bmw.js?v=4.4.2" defer></script>
   <script src="js/vw.js?v=5" defer></script>
   <script src="js/audi.js?v=4" defer></script>
   <script src="js/tlt.js?v=3" defer></script>
-  <script src="js/garage.js?v=4.4.31" defer></script>
-  <script src="js/multiplayer.js?v=5.0.0" defer></script>
-  <script src="js/app.js?v=5.0.0" defer></script>
+  <script src="js/garage.js?v=4.4.33" defer></script>
+  <script src="js/multiplayer.js?v=5.0.1" defer></script>
+  <script src="js/app.js?v=5.0.2" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -119,7 +119,6 @@
     </aside>
 
     <main class="main-content">
-      <div class="winter-ticker" aria-hidden="true" inert><div class="winter-ticker-track"><span><b>С НОВЫМ ГОДОМ!</b> <i>✦</i> ПРАЗДНИЧНЫЙ СЕЗОН <i>✦</i> ЗИМНЯЯ НОЧЬ ЗА РУЛЁМ <i>✦</i> ДЕРЖИ ЛИНИЮ <i>✦</i> НОВОГОДНЕЕ НАСТРОЕНИЕ <i>✦</i> СНЕЖНЫЕ ИСТОРИИ <i>✦</i></span><span><b>С НОВЫМ ГОДОМ!</b> <i>✦</i> ПРАЗДНИЧНЫЙ СЕЗОН <i>✦</i> ЗИМНЯЯ НОЧЬ ЗА РУЛЁМ <i>✦</i> ДЕРЖИ ЛИНИЮ <i>✦</i> НОВОГОДНЕЕ НАСТРОЕНИЕ <i>✦</i> СНЕЖНЫЕ ИСТОРИИ <i>✦</i></span></div></div>
       <header class="topbar">
         <a class="wordmark" href="#home" aria-label="На главную">YORU<span>LINE</span></a>
         <span class="season-badge"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-snowflake"/></svg>НОВОГОДНИЙ СЕЗОН</span>
@@ -129,7 +128,7 @@
       <section id="view-home" class="page active" aria-labelledby="home-title">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="tiny-square"></span> ПЕРЕВАЛЫ. КОЛЬЦА. МАГИСТРАЛИ.</div>
+            <div class="eyebrow"><span class="tiny-square"></span> ПЕРЕВАЛЫ. МАГИСТРАЛИ.</div>
             <h1 id="home-title">ДЕРЖИ<br><span>ЛИНИЮ.</span><svg class="hero-arrow"><use href="#i-arrow"/></svg></h1>
             <p class="hero-description">От перевала до магистрали.<br>Твоя машина. Твоя линия.</p>
             <section class="race-setup" id="race-setup" aria-labelledby="race-setup-title">
@@ -153,7 +152,7 @@
           <div class="hero-visual" id="hero-visual">
             <canvas id="preview-canvas" aria-label="Живой вид выбранной трассы"></canvas>
             <div class="visual-grain"></div>
-            <div class="visual-top"><span class="live-tag"><i></i> LIVE / ROUTE PREVIEW</span><span class="visual-coords">TOUGE / CIRCUIT / WANGAN</span></div>
+            <div class="visual-top"><span class="live-tag"><i></i> LIVE / ROUTE PREVIEW</span><span class="visual-coords">TOUGE / WANGAN</span></div>
             <div class="visual-title"><span id="preview-district">01 / ПОРТОВЫЙ РАЙОН</span><strong id="preview-track-name">MIDNIGHT DOCKS</strong></div>
             <div class="visual-bottom"><span class="telemetry"><i></i> СИГНАЛ УСТОЙЧИВ</span><span class="preview-speed"><b id="preview-speed">128</b><small>КМ/Ч</small></span></div>
             <span class="visual-corner tl"></span><span class="visual-corner br"></span>
@@ -161,7 +160,7 @@
         </div>
 
         <div class="section-heading"><div><span class="eyebrow">ВЫБЕРИ СВОЙ МАРШРУТ</span><h2>Твоя линия начинается здесь<span>.</span></h2></div><span class="section-note" id="track-format-note">ТОГЕ <span>/</span> СТАРТ → ФИНИШ</span></div>
-        <div class="catalog-toolbar track-toolbar"><div class="segmented" role="group" aria-label="Категория трасс"><button data-track-family="touge" class="active" aria-pressed="true">ТОГЕ <span data-touge-count>16</span></button><button data-track-family="city" aria-pressed="false">КОЛЬЦА <span>03</span></button><button data-track-family="wangan" aria-pressed="false">WANGAN <span>02</span></button></div><label class="search-box"><span class="sr-only">Найти трассу</span><input id="track-search" type="search" placeholder="Найти маршрут…" autocomplete="off"></label></div><div id="track-grid" class="track-grid route-grid"></div><div class="route-summary" id="route-summary"></div>
+        <div class="catalog-toolbar track-toolbar"><div class="segmented" role="group" aria-label="Категория трасс"><button data-track-family="touge" class="active" aria-pressed="true">ТОГЕ <span data-touge-count>16</span></button><button data-track-family="wangan" aria-pressed="false">WANGAN <span>02</span></button></div><label class="search-box"><span class="sr-only">Найти трассу</span><input id="track-search" type="search" placeholder="Найти маршрут…" autocomplete="off"></label></div><div id="track-grid" class="track-grid route-grid"></div><div class="route-summary" id="route-summary"></div>
         <div class="ready-strip"><div class="ready-car"><span class="ready-icon"><svg><use href="#i-car"/></svg></span><div><span class="eyebrow">НА ЛИНИИ СТАРТА</span><strong id="ready-car-name">VECTOR V01</strong></div></div><div class="ready-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>руль и газ</span><i></i><kbd>SPACE</kbd><span>дрифт</span><i></i><kbd>SHIFT</kbd><span>нитро</span></div><button class="text-button" data-action="help">ВСЁ УПРАВЛЕНИЕ <svg><use href="#i-arrow"/></svg></button></div>
         <footer class="footer"><span>YORULINE © 2026</span><span>У КАЖДОГО МАРШРУТА — СВОЯ ЛИНИЯ.</span><span><i></i> ПРОГРЕСС СОХРАНЯЕТСЯ</span></footer>
       </section>
@@ -364,11 +363,11 @@
       </div><button class="button button-outline full-width" id="fullscreen"><svg><use href="#i-full"/></svg> ПОЛНЫЙ ЭКРАН</button><button class="button button-outline full-width mobile-help-link" data-action="help">КАК ИГРАТЬ</button>
     </section>
 
-    <section class="modal modal-help" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden><button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button><span class="eyebrow">СНАЧАЛА ЧУВСТВУЙ. ПОТОМ ЖМИ.</span><h2 id="help-title">Первый заезд<span>.</span></h2><div class="control-table"><div><span><kbd>W</kbd> / <kbd>↑</kbd></span><b>Газ</b></div><div><span><kbd>S</kbd> / <kbd>↓</kbd></span><b>Тормоз / задний ход</b></div><div><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><b>Руль</b></div><div><span><kbd>SPACE</kbd></span><b>Дрифт — держи в повороте</b></div><div><span><kbd>SHIFT</kbd></span><b>Нитро — пополняется само</b></div><div><span><kbd>ESC</kbd> / <kbd>P</kbd></span><b>Пауза</b></div></div><div class="help-tip"><span>01</span><p>Сбрось газ перед крутым поворотом. Зажми дрифт, поверни и добавь газ на выходе. Красивый угол приносит очки и кредиты.</p></div><div class="help-tip"><span>02</span><p>На тоге и Wangan пройди маршрут от старта до финиша, на кольце — три круга. Контрольные точки идут по порядку. Столкновения замедляют, но заезд продолжается. Вся трасса видна на миникарте.</p></div><p class="mobile-help">На телефоне используй кнопки внизу экрана. Удобнее держать его горизонтально.</p><button class="button button-lime full-width" data-action="close-modal">ПОЕХАЛИ <svg><use href="#i-arrow"/></svg></button></section>
+    <section class="modal modal-help" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden><button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button><span class="eyebrow">СНАЧАЛА ЧУВСТВУЙ. ПОТОМ ЖМИ.</span><h2 id="help-title">Первый заезд<span>.</span></h2><div class="control-table"><div><span><kbd>W</kbd> / <kbd>↑</kbd></span><b>Газ</b></div><div><span><kbd>S</kbd> / <kbd>↓</kbd></span><b>Тормоз / задний ход</b></div><div><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><b>Руль</b></div><div><span><kbd>SPACE</kbd></span><b>Дрифт — держи в повороте</b></div><div><span><kbd>SHIFT</kbd></span><b>Нитро — пополняется само</b></div><div><span><kbd>ESC</kbd> / <kbd>P</kbd></span><b>Пауза</b></div></div><div class="help-tip"><span>01</span><p>Сбрось газ перед крутым поворотом. Зажми дрифт, поверни и добавь газ на выходе. Красивый угол приносит очки и кредиты.</p></div><div class="help-tip"><span>02</span><p>На тоге и Wangan пройди маршрут от старта до финиша. Контрольные точки идут по порядку. Столкновения замедляют, но заезд продолжается. Вся трасса видна на миникарте.</p></div><p class="mobile-help">На телефоне используй кнопки внизу экрана. Удобнее держать его горизонтально.</p><button class="button button-lime full-width" data-action="close-modal">ПОЕХАЛИ <svg><use href="#i-arrow"/></svg></button></section>
 
     <section class="modal pause-modal" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><span class="eyebrow">ПЕРЕДЫШКА НА МАРШРУТЕ</span><h2 id="pause-title">Пауза<span>.</span></h2><p>Твоя линия никуда не исчезла.</p><label class="setting-row volume-setting"><span><b>Громкость</b><small id="pause-volume-label">42%</small></span><input type="range" id="pause-volume" min="0" max="100" step="1" aria-label="Громкость в паузе"></label><div class="pause-actions"><button class="button button-lime full-width" id="resume-race">ПРОДОЛЖИТЬ <span>ESC ↵</span></button><button class="button button-outline full-width" id="restart-race">НАЧАТЬ ЗАНОВО</button><button class="text-button full-width" id="exit-race"><span>ВЕРНУТЬСЯ В МЕНЮ</span> <svg><use href="#i-arrow"/></svg></button></div></section>
 
-    <section class="modal results-modal" id="modal-results" role="dialog" aria-modal="true" aria-labelledby="results-title" hidden><span class="eyebrow" id="result-eyebrow">РЕЗУЛЬТАТ ЗАЕЗДА</span><div class="result-title-row"><h2 id="results-title">Финиш<span>.</span></h2><span id="result-medal" class="result-medal">01</span></div><div class="result-main-time"><span>ВРЕМЯ ЗАЕЗДА</span><strong id="result-time">00:00.000</strong><span class="new-record" id="new-record" hidden>НОВЫЙ РЕКОРД ↗</span></div><div class="result-stats"><div><span id="result-position-label">ПОЗИЦИЯ</span><strong id="result-position">1 / 4</strong></div><div><span id="result-lap-label">ЛУЧШИЙ КРУГ</span><strong id="result-lap">00:00.000</strong></div><div><span>ДРИФТ</span><strong id="result-drift">0</strong></div><div><span>ЗАРАБОТАНО</span><strong class="lime" id="result-credits">+ ₡ 1 150</strong></div></div><p id="result-mode-note" hidden></p><div id="result-laps" class="result-laps"></div><div class="result-case"><span>КЕЙС «TOUGE TUNED» <b>+1</b></span><button class="text-button" data-action="inventory">В ИНВЕНТАРЬ ↗</button></div><div class="result-actions"><button class="button button-lime" id="race-again"><span id="race-again-label">ЕЩЁ ЗАЕЗД</span> <svg><use href="#i-arrow"/></svg></button><button class="button button-outline" id="results-home">В МЕНЮ</button></div></section>
+    <section class="modal results-modal" id="modal-results" role="dialog" aria-modal="true" aria-labelledby="results-title" hidden><span class="eyebrow" id="result-eyebrow">РЕЗУЛЬТАТ ЗАЕЗДА</span><div class="result-title-row"><h2 id="results-title">Финиш<span>.</span></h2><span id="result-medal" class="result-medal">01</span></div><div class="result-main-time"><span>ВРЕМЯ ЗАЕЗДА</span><strong id="result-time">00:00.000</strong><span class="new-record" id="new-record" hidden>НОВЫЙ РЕКОРД ↗</span></div><div class="result-stats"><div><span id="result-position-label">ПОЗИЦИЯ</span><strong id="result-position">1 / 4</strong></div><div><span id="result-lap-label">МОЩНОСТЬ / МАССА</span><strong id="result-lap">00:00.000</strong></div><div><span>ДРИФТ</span><strong id="result-drift">0</strong></div><div><span>ЗАРАБОТАНО</span><strong class="lime" id="result-credits">+ ₡ 1 150</strong></div></div><p id="result-mode-note" hidden></p><div id="result-laps" class="result-laps"></div><div class="result-case"><span>КЕЙС «TOUGE TUNED» <b>+1</b></span><button class="text-button" data-action="inventory">В ИНВЕНТАРЬ ↗</button></div><div class="result-actions"><button class="button button-lime" id="race-again"><span id="race-again-label">ЕЩЁ ЗАЕЗД</span> <svg><use href="#i-arrow"/></svg></button><button class="button button-outline" id="results-home">В МЕНЮ</button></div></section>
 
     <section class="modal loot-modal" id="modal-loot" role="dialog" aria-modal="true" aria-labelledby="loot-title" hidden><button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button><span class="eyebrow" id="loot-eyebrow">YORULINE / НАГРАДА</span><h2 id="loot-title">Новая деталь<span>.</span></h2><div id="loot-progress" class="loot-progress" aria-label="Карточки награды"></div><div id="loot-stage" class="loot-stage" hidden></div><div id="loot-reveal-grid" class="loot-reveal-grid" aria-live="polite"></div><button class="button button-lime full-width loot-next" id="loot-next" data-action="next-loot" hidden>СЛЕДУЮЩАЯ КАРТОЧКА</button><p id="loot-caption">Карточка уже в инвентаре.</p><button class="button button-lime full-width" data-action="inventory">В ИНВЕНТАРЬ <svg><use href="#i-arrow"/></svg></button></section>
     <section class="modal car-card-modal" id="modal-car-card" role="dialog" aria-modal="true" aria-labelledby="car-card-title" hidden><button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть карточку"><svg><use href="#i-close"/></svg></button><span class="eyebrow">КОЛЛЕКЦИЯ / ОСОБАЯ МАШИНА</span><h2 id="car-card-title">Карточка машины<span>.</span></h2><div id="car-card-content" class="loot-reveal-grid"></div></section>

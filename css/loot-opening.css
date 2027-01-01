@@ -14,9 +14,9 @@
 #modal-loot #loot-stage .case-closed{opacity:1;transform:none}
 #modal-loot #loot-stage .case-open{opacity:0;transform:scale(.94)}
 #modal-loot #loot-stage .case-light{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,var(--loot-soft),transparent 70%);mix-blend-mode:normal;opacity:0;animation:none}
-#modal-loot .case-tap-hint{position:absolute;bottom:17px;left:15px;right:15px;display:flex;justify-content:center;align-items:center;gap:13px;font:700 10px/1.5 var(--mono);letter-spacing:1.8px;color:var(--loot-color);pointer-events:none}
+#modal-loot .case-tap-hint{position:absolute;bottom:17px;left:15px;right:15px;display:flex;justify-content:center;align-items:center;gap:13px;font:700 12px/1.5 var(--mono);letter-spacing:1.8px;color:var(--loot-color);pointer-events:none}
 #modal-loot .case-tap-hint svg{width:17px;height:17px}
-#modal-loot .loot-signal{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--loot-color);font:10px/1.6 var(--mono);letter-spacing:1.4px;text-align:center;margin:0}
+#modal-loot .loot-signal{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--loot-color);font:12px/1.6 var(--mono);letter-spacing:1.4px;text-align:center;margin:0}
 #modal-loot .loot-signal>i{display:block;width:6px;height:6px;border-radius:50%;background:var(--loot-color);box-shadow:0 0 12px var(--loot-color)}
 #modal-loot[data-reveal-phase=opening] #loot-stage>.opening-case{animation:loot-unlock .65s ease-in-out both}
 #modal-loot[data-reveal-phase=opening] #loot-stage .case-closed{animation:loot-closed-out .25s .27s both}
@@ -32,7 +32,7 @@
 @keyframes loot-closed-out{to{opacity:0;transform:translateY(-7px) scale(1.02)}}
 @keyframes loot-open-in{to{opacity:1;transform:scale(1)}}
 @keyframes loot-light{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.15)}100%{opacity:.35;transform:scale(1.4)}}
-@media(max-width:480px){#modal-loot #loot-stage>.opening-case{height:225px}#modal-loot .case-tap-hint{font-size:9px;letter-spacing:1px}#modal-loot .loot-signal{font-size:9px}#modal-loot #loot-stage{gap:14px}}
+@media(max-width:480px){#modal-loot #loot-stage>.opening-case{height:225px}#modal-loot .case-tap-hint{font-size:12px;letter-spacing:1px}#modal-loot .loot-signal{font-size:12px}#modal-loot #loot-stage{gap:14px}}
 @media(prefers-reduced-motion:reduce){#modal-loot #loot-stage>.opening-case,#modal-loot #loot-stage>.opening-case>img,#modal-loot #loot-stage .case-light{animation:none!important;transition:none!important}}
 .reduce-motion #modal-loot #loot-stage>.opening-case,.reduce-motion #modal-loot #loot-stage>.opening-case>img,.reduce-motion #modal-loot #loot-stage .case-light{animation:none!important;transition:none!important}
 .bulk-case-open{margin-top:10px}
@@ -45,11 +45,11 @@
 #modal-loot .case-batch-count{position:absolute;top:18px;right:20px;z-index:2;padding:8px 12px;border:1px solid var(--loot-color);border-radius:4px;background:#171714d9;font:700 24px/1 var(--mono);color:var(--loot-color);pointer-events:none}
 #modal-loot #loot-reveal-grid.is-batch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px;align-items:start;margin-top:18px}
 #modal-loot .batch-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #76644366;background:#33291955;gap:12px;padding:16px;margin-bottom:3px}
-#modal-loot .batch-summary>span{font:9px/1.6 var(--mono);color:#bba88a}
+#modal-loot .batch-summary>span{font:12px/1.6 var(--mono);color:#bba88a}
 #modal-loot .batch-summary b{display:block;font:600 23px/1.2 var(--mono);color:#edce8c;letter-spacing:-.6px;margin-top:6px}
 #modal-loot .batch-reward{min-width:0}
 #modal-loot .batch-reward>.tuning-card{width:100%;animation:none}
-#modal-loot .batch-reward-label{display:block;font:8px/1.7 var(--mono);letter-spacing:.6px;color:#b8a386;margin-bottom:8px;min-height:27px}
+#modal-loot .batch-reward-label{display:block;font:12px/1.7 var(--mono);letter-spacing:.6px;color:#b8a386;margin-bottom:8px;min-height:27px}
 #modal-loot.loot-batch .tuning-card-art{height:190px}
 #modal-loot.loot-batch .tuning-card-art>img{max-height:170px;height:100%;object-fit:contain}
 #modal-loot.loot-batch .special-prize-art{height:190px;min-height:0}
@@ -62,7 +62,7 @@
 #modal-backdrop>#modal-loot.loot-batch[data-reveal-phase=summary]{display:flex;flex-direction:column;height:min(900px,95svh);overflow:hidden}
 #modal-loot.loot-batch[data-reveal-phase=summary]>:not(#loot-reveal-grid){flex-shrink:0}
 #modal-loot.loot-batch[data-reveal-phase=summary] #loot-reveal-grid.is-batch{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:2px 7px 12px 0;scrollbar-width:thin;scrollbar-color:#90764e #211a13}
-#modal-loot.loot-batch[data-reveal-phase=summary] #loot-caption{margin:13px 0;font-size:10px}
+#modal-loot.loot-batch[data-reveal-phase=summary] #loot-caption{margin:13px 0;font-size:12px}
 #modal-loot.loot-batch .batch-summary{position:sticky;top:0;z-index:1;background:#302719;box-shadow:0 8px 16px #1b150dcc}
-@media(max-width:760px){#modal-loot #loot-reveal-grid.is-batch{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#modal-loot .batch-summary{gap:8px;padding:13px}#modal-loot .batch-summary b{font-size:20px}#modal-loot .batch-reward-label{font-size:7px;letter-spacing:.2px}#modal-loot.loot-batch .tuning-card-art,#modal-loot.loot-batch .special-prize-art{height:155px}#modal-loot.loot-batch .tuning-card-art>img{max-height:140px}#modal-loot.loot-batch .tuning-card-data{padding:12px}#modal-loot.loot-batch .tuning-card-data>h3{font-size:12px}}
-@media(max-width:380px){#modal-loot #loot-reveal-grid.is-batch{gap:16px 8px}#modal-loot .batch-summary>span{font-size:7px}#modal-loot .batch-summary b{font-size:16px}#modal-loot.loot-batch .tuning-card-art,#modal-loot.loot-batch .special-prize-art{height:125px}#modal-loot.loot-batch .tuning-card-art>img{max-height:110px}#modal-loot.loot-batch .tuning-card-data{padding:10px}#modal-loot.loot-batch .currency-reward-art>strong{font-size:22px}}
+@media(max-width:760px){#modal-loot #loot-reveal-grid.is-batch{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}#modal-loot .batch-summary{gap:8px;padding:13px}#modal-loot .batch-summary b{font-size:20px}#modal-loot .batch-reward-label{font-size:12px;letter-spacing:.2px}#modal-loot.loot-batch .tuning-card-art,#modal-loot.loot-batch .special-prize-art{height:155px}#modal-loot.loot-batch .tuning-card-art>img{max-height:140px}#modal-loot.loot-batch .tuning-card-data{padding:12px}#modal-loot.loot-batch .tuning-card-data>h3{font-size:12px}}
+@media(max-width:380px){#modal-loot #loot-reveal-grid.is-batch{gap:16px 8px}#modal-loot .batch-summary>span{font-size:12px}#modal-loot .batch-summary b{font-size:16px}#modal-loot.loot-batch .tuning-card-art,#modal-loot.loot-batch .special-prize-art{height:125px}#modal-loot.loot-batch .tuning-card-art>img{max-height:110px}#modal-loot.loot-batch .tuning-card-data{padding:10px}#modal-loot.loot-batch .currency-reward-art>strong{font-size:22px}}

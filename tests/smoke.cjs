@@ -119,8 +119,8 @@ function finitePlayer(engine) {
 function engineChecks() {
   const core = require(path.join(base, 'js', 'engine.js'));
   const { Engine, tracks, cars, engines, upgrades, createTrack, computeBuild, getSwapPrice, getUpgradePrice } = core;
-  check('all twenty-one routes preserve open endpoints, ordered gates and finite geometry', () => {
-    assert.equal(tracks.length, 21);
+  check('all eighteen routes preserve open endpoints, ordered gates and finite geometry', () => {
+    assert.equal(tracks.length, 18);
     assert.equal(tracks.filter(track => track.closed === false).length, 18);
     assert.equal(new Set(tracks.map(track => track.id)).size, tracks.length);
     assert.equal(new Engine().track.id, 'akina');
@@ -129,7 +129,8 @@ function engineChecks() {
       assert.ok(track.points.length >= 320);
       assert.ok(track.checkpoints.length >= 12 && track.checkpoints.length <= 31);
       assert.ok(track.length > 5000);
-      assert.equal(track.segmentLengths.length, track.points.length - (track.closed ? 0 : 1));
+      assert.equal(track.closed, false);
+      assert.equal(track.segmentLengths.length, track.points.length - 1);
       assert.ok(track.segmentLengths.every(length => length > 0 && Number.isFinite(length)));
       track.points.forEach(point => {
         assert.ok(Number.isFinite(point.angle));
@@ -140,14 +141,12 @@ function engineChecks() {
       for (let gate = 1; gate < track.checkpoints.length; gate++) {
         assert.ok(track.checkpoints[gate].distance > track.checkpoints[gate - 1].distance);
       }
-      if (!track.closed) {
-        const last = track.points[track.points.length - 1];
-        const control = track.controlPoints[track.controlPoints.length - 1];
-        assert.ok(Math.hypot(last.x - control.x, last.y - control.y) < 1e-6);
-        assert.ok(Math.abs(last.distance - track.length) < 1e-6);
-        assert.equal(track.checkpoints[track.checkpoints.length - 1].pointIndex, track.points.length - 1);
-        assert.equal(track.raceType, 'sprint');
-      } else assert.equal(track.raceType, 'circuit');
+      const last = track.points[track.points.length - 1];
+      const control = track.controlPoints[track.controlPoints.length - 1];
+      assert.ok(Math.hypot(last.x - control.x, last.y - control.y) < 1e-6);
+      assert.ok(Math.abs(last.distance - track.length) < 1e-6);
+      assert.equal(track.checkpoints[track.checkpoints.length - 1].pointIndex, track.points.length - 1);
+      assert.equal(track.raceType, 'sprint');
     }
     assert.equal(createTrack('missing').id, 'akina');
   });
@@ -189,7 +188,7 @@ function engineChecks() {
   });
   check('all eleven upgrade types change actual acceleration, steering, braking, drift or nitro', () => {
     function response(levels, controls, speed = 0) {
-      const race = new Engine({ trackId: 'harbor', carId: 'ae85', upgrades: levels });
+      const race = new Engine({ trackId: 'akina', carId: 'ae85', upgrades: levels });
       begin(race);
       race.player.vx = Math.cos(race.player.angle) * speed;
       race.player.vy = Math.sin(race.player.angle) * speed;
@@ -213,7 +212,7 @@ function engineChecks() {
   });
   check('stock 0–100 acceleration matches manufacturer references and tuning scales the result', () => {
     function benchmark(carId, options = {}) {
-      const engine = new Engine({ trackId: 'harbor', carId, ...options }); begin(engine);
+      const engine = new Engine({ trackId: 'akina', carId, ...options }); begin(engine);
       let frames = 0;
       while (engine.player.speed * 0.44 < 100 && frames++ < 4200) {
         engine.update(1 / 120, { throttle: 1 });
@@ -235,7 +234,7 @@ function engineChecks() {
     const tuned = benchmark('ae86', { upgrades: { turbo: 3, gearbox: 3, weight: 3 } });
     assert.ok(tuned.time > 3.5 && tuned.time < 7);
     for (const car of cars) {
-      const engine = new Engine({ carId: car.id, trackId: 'harbor' }); begin(engine);
+      const engine = new Engine({ carId: car.id, trackId: 'akina' }); begin(engine);
       for (let frame = 0; frame < 240; frame++) {
         engine.update(1 / 120, { throttle: 1 });
         engine.player.x = engine.track.start.x; engine.player.y = engine.track.start.y;
@@ -245,7 +244,7 @@ function engineChecks() {
   });
   check('mass creates steering and yaw inertia while weight reduction changes the response', () => {
     function pulse(weightLevel) {
-      const engine = new Engine({ carId: 'bnr34', trackId: 'harbor', upgrades: { weight: weightLevel } }); begin(engine);
+      const engine = new Engine({ carId: 'bnr34', trackId: 'akina', upgrades: { weight: weightLevel } }); begin(engine);
       const angle = engine.player.angle;
       engine.player.vx = Math.cos(angle) * 180; engine.player.vy = Math.sin(angle) * 180; engine.player.speed = 180;
       engine.update(0.15, { right: 1, throttle: 1 });
@@ -378,13 +377,12 @@ function engineChecks() {
       assert.equal(new Set(duel.rivals[0].lineRanks).size, 10);
     }
   });
-  check('rival lines and speed targets stay continuous at sector and lap boundaries', () => {
-    for (const trackId of ['akina', 'irohazaka', 'harbor', 'ridge']) {
+  check('rival lines and speed targets stay continuous at sector boundaries', () => {
+    for (const trackId of ['akina', 'irohazaka', 'wangan-east']) {
       const engine = new Engine({ trackId, seed: 1 });
-      const laps = engine.track.closed ? 2 : 1;
-      for (const rival of engine.rivals) for (let lap = 0; lap < laps; lap++) {
-        for (let sector = 1; sector <= (engine.track.closed ? 8 : 7); sector++) {
-          const boundary = engine.track.length * (lap + sector / 8);
+      for (const rival of engine.rivals) {
+        for (let sector = 1; sector <= 7; sector++) {
+          const boundary = engine.track.length * sector / 8;
           const before = engine._rivalPoint(rival, boundary - .01);
           const after = engine._rivalPoint(rival, boundary + .01);
           assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < .1, `${trackId} position at sector ${sector}`);
@@ -448,14 +446,9 @@ function engineChecks() {
     assert.ok(retry.ghost.visible);
     assert.ok(Math.hypot(retry.ghost.x - x, retry.ghost.y - y) > 10);
     assert.equal(retry.bestGhost, ghost);
-    const circuit = new Engine({ ...options, trackId: 'harbor' });
-    begin(circuit);
-    for (let i = 0; i < 18000 && circuit.state !== 'finished'; i++) circuit.update(1 / 60, circuit.getAutopilotInput());
-    assert.equal(circuit.lapTimes.length, 3);
-    assert.equal(circuit.bestGhost.time, Math.min(...circuit.lapTimes));
   });
   check('ordered gates reject finish shortcuts, repeated starts and reverse crossings', () => {
-    for (const trackId of ['akina', 'harbor']) {
+    for (const trackId of ['akina', 'irohazaka']) {
       const engine = new Engine({ trackId });
       begin(engine);
       for (let i = 0; i < 30; i++) {
@@ -474,7 +467,7 @@ function engineChecks() {
     }
   });
   check('nitro, reverse, road barriers and drift retain finite working physics', () => {
-    const engine = new Engine({ trackId: 'harbor' }); begin(engine);
+    const engine = new Engine({ trackId: 'akina' }); begin(engine);
     engine.player.vx = Math.cos(engine.player.angle) * 250;
     engine.player.vy = Math.sin(engine.player.angle) * 250;
     engine.player.speed = 250;
@@ -489,7 +482,7 @@ function engineChecks() {
     collision.update(1 / 60, { throttle: 1 });
     assert.ok(collision.player.integrity < 1);
     assert.ok(collision.player.x < collision.track.bounds.maxX && collision.player.y < collision.track.bounds.maxY);
-    const drift = new Engine({ trackId: 'harbor' }); begin(drift);
+    const drift = new Engine({ trackId: 'akina' }); begin(drift);
     drift.player.vx = Math.cos(drift.player.angle) * 300;
     drift.player.vy = Math.sin(drift.player.angle) * 300;
     drift.player.speed = 300;
@@ -499,7 +492,7 @@ function engineChecks() {
   });
   check('all sixteen reference sprints finish on starter, fast stock and fully swapped builds', () => {
     let races = 0;
-    for (const track of tracks.filter(track => track.closed === false&&track.family!=='wangan')) {
+    for (const track of tracks.filter(track => track.family !== 'wangan')) {
       const variants = [
         { carId: 'ae85' },
         { carId: cars[cars.length - 1].id },
@@ -534,16 +527,12 @@ function engineChecks() {
     }
     assert.equal(races, 48);
   });
-  check('three legacy circuits still finish three ordered laps with the new garage', () => {
-    for (const track of tracks.filter(track => track.closed !== false)) {
-      const engine = new Engine({ trackId: track.id, carId: 'ae86' });
-      let frame = 0;
-      while (engine.state !== 'finished' && frame++ < 18000) engine.update(1 / 60, engine.getAutopilotInput());
-      assert.equal(engine.state, 'finished', track.id);
-      assert.equal(engine.totalLaps, 3); assert.equal(engine.lapTimes.length, 3);
-      assert.ok(engine.lapTimes.every(time => time > 10));
-      assert.ok(Math.abs(engine.lapTimes.reduce((a, b) => a + b, 0) - engine.time) < 1e-6);
+  check('circuit tracks are removed and their old identifiers fall back to Akina', () => {
+    for (const id of ['harbor', 'ridge', 'downtown']) {
+      assert.equal(tracks.some(track => track.id === id), false);
+      assert.equal(createTrack(id).id, 'akina');
     }
+    assert.ok(tracks.every(track => track.closed === false && track.raceType === 'sprint'));
   });
   check('seeded simulation, reset and invalid upgrade inputs stay reproducible', () => {
     const options = { trackId: 'akina', carId: 's15', engineId: '2jzgte', seed: 6767,
@@ -712,8 +701,8 @@ function documentChecks() {
     assert.match(html, /id="free-map-button"/);
     assert.match(html, /id="race-map-hint"/);
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
-    assert.match(html, /js\/multiplayer\.js\?v=5\.0\.0/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.0/);
+    assert.match(html, /js\/multiplayer\.js\?v=5\.0\.1/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.2/);
     assert.match(app, /version:'5\.0\.0'/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -726,10 +715,10 @@ function documentChecks() {
 
   check('multiplayer and free-roam engines use no bots, no rewards and router-snapped teleport', () => {
     const core = require(path.join(base, 'js', 'engine.js'));
-    const multi = new core.Engine({ trackId: 'harbor', carId: 'ae85', mode: 'multiplayer', seed: 5 });
+    const multi = new core.Engine({ trackId: 'akina', carId: 'ae85', mode: 'multiplayer', seed: 5 });
     assert.equal(multi.rivals.length, 0);
     assert.equal(multi.state, 'countdown');
-    assert.equal(multi.totalLaps, 3);
+    assert.equal(multi.totalLaps, 1);
     multi.setCountdown(0);
     assert.equal(multi.state, 'running');
     multi.remotes.push({ id: 'peer-1', name: 'PEER', x: 0, y: 0, angle: 0, finished: false, raceDistance: 100 });
@@ -792,7 +781,7 @@ function documentChecks() {
       career: { races: 2.7, wins: 100, totalDrift: -99, totalCredits: Infinity },
       records: {
         akina: { bestTime: 80, bestLap: 25, bestPosition: 999, bestDrift: -5, carId: '<script>', races: 0 },
-        ridge: { bestTime: -2 }, downtown: { bestTime: '20' }, missing: { bestTime: 8 }
+        'retired-a': { bestTime: -2 }, 'retired-b': { bestTime: '20' }, missing: { bestTime: 8 }
       },
       settings: { sound: 'false', music: true, volume: Infinity, quality: 'ultra', reducedMotion: true }
     }));
@@ -812,23 +801,27 @@ function documentChecks() {
     assert.deepEqual(clean.settings, { sound: true, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .42, quality: 'high', reducedMotion: true });
     assert.deepEqual(plain(sanitize(clean)), clean, 'Sanitizing a clean save must stay stable');
   });
-  check('version one migration preserves cars, old circuits, records, settings and tuning', () => {
+  check('version one migration preserves cars, records, settings and tuning', () => {
     const clean = plain(sanitize({
       schema: 'neon-drift', version: 1, credits: 1234,
       owned: ['vector', 'specter', 'comet'], selectedCar: 'comet', selectedTrack: 'harbor',
       upgrades: { vector: { engine: 2, grip: 3, nitro: 1 }, specter: { engine: 1 } },
-      records: { harbor: { bestTime: 76, bestLap: 24, bestPosition: 1, bestDrift: 560, carId: 'comet', races: 7 } },
+      records: {
+        harbor: { bestTime: 76, bestLap: 24, bestPosition: 1, bestDrift: 560, carId: 'comet', races: 7 },
+        akina: { bestTime: 91, bestLap: 91, bestPosition: 2, bestDrift: 320, carId: 'comet', races: 3 }
+      },
       career: { races: 10, wins: 4, totalDrift: 4567, totalCredits: 3000 },
       settings: { sound: false, music: true, volume: .3, quality: 'low', reducedMotion: true }
     }));
     assert.equal(clean.version, 3); assert.equal(clean.credits, 12340);
     assert.deepEqual(clean.owned, ['ae85', 'ae86', 's15', 'fd3s']);
-    assert.equal(clean.selectedCar, 'fd3s'); assert.equal(clean.selectedTrack, 'harbor');
+    assert.equal(clean.selectedCar, 'fd3s'); assert.equal(clean.selectedTrack, 'akina');
     assert.equal(clean.upgrades.ae86.turbo, 2); assert.equal(clean.upgrades.ae86.tires, 3);
     assert.equal(clean.upgrades.ae86.nitro, 1); assert.equal(clean.upgrades.s15.turbo, 1);
     assert.equal(clean.upgrades.ae86.exhaust, 0);
-    assert.equal(clean.records.harbor.carId, 'fd3s'); assert.equal(clean.records.harbor.bestTime, 76);
-    assert.equal(clean.records.harbor.bestLap, 24); assert.equal(clean.records.harbor.races, 7);
+    assert.equal(clean.records.harbor, undefined);
+    assert.equal(clean.records.akina.carId, 'fd3s'); assert.equal(clean.records.akina.bestTime, 91);
+    assert.equal(clean.records.akina.bestLap, 91); assert.equal(clean.records.akina.races, 3);
     assert.equal(clean.career.totalCredits, 30000); assert.equal(clean.career.totalDrift, 4567);
     assert.deepEqual(clean.settings, { sound: false, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .3, quality: 'low', reducedMotion: true });
     assert.deepEqual(plain(sanitize(clean)), clean);

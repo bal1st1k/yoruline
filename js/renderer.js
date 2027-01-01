@@ -216,6 +216,8 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', { alpha: false });
       this.quality = options.quality === 'low' ? 'low' : 'high';
+      // Opt-in winter art direction for the menu preview only; race rendering stays unchanged.
+      this.winter = options.winter === true;
       this.width = 0;
       this.height = 0;
       this.dpr = 1;
@@ -294,13 +296,13 @@
       const ctx = canvas.getContext('2d', { alpha: false });
       ctx.scale(scale, scale);
       ctx.translate(-world.x, -world.y);
-      const random = rng(track.scenerySeed || ({ harbor: 7131, ridge: 9198, downtown: 4507 }[track.id]) || 911);
+      const random = rng(track.scenerySeed || 911);
       const points = pointsOf(track);
-      const roadDistance = makeRoadQuery(points, track.closed !== false);
+      const roadDistance = makeRoadQuery(points, false);
       const width = track.width || 220;
       const accent = accentOf(track);
-      const harbor = /harbor|port/i.test(track.id || '');
-      const ridge = track.family !== 'wangan' && (track.closed === false || /ridge|mountain/i.test(track.id || ''));
+      const harbor = false;
+      const ridge = track.family !== 'wangan';
       const akina = track.sceneryTheme === 'akina-rework';
       const iroha = track.sceneryTheme === 'iroha-autumn-night';
       const roadside = track.sceneryTheme==='akagi-night'||track.sceneryTheme==='enna-night';
@@ -308,13 +310,18 @@
       const tsuchisaka=track.sceneryTheme==='tsuchisaka-forest-day';
       const bespoke=akina||iroha||usui||tsuchisaka||roadside;
       const base = ctx.createLinearGradient(world.x, world.y, world.x + world.w, world.y + world.h);
-      base.addColorStop(0, tsuchisaka?'#70845a':usui?'#040911':iroha?'#03060c':akina ? '#101f20' : ridge ? '#101e20' : '#141722');
-      base.addColorStop(.5, tsuchisaka?'#425f44':usui?'#07101b':iroha?'#060911':akina ? '#0a1720' : '#0d1520');
-      base.addColorStop(1, tsuchisaka?'#89936a':usui?'#03080e':iroha?'#090c13':akina ? '#112024' : '#161321');
+      if (this.winter) {
+        base.addColorStop(0, '#27436a'); base.addColorStop(.5, '#152b4a'); base.addColorStop(1, '#1e3a5e');
+      } else {
+        base.addColorStop(0, tsuchisaka?'#70845a':usui?'#040911':iroha?'#03060c':akina ? '#101f20' : ridge ? '#101e20' : '#141722');
+        base.addColorStop(.5, tsuchisaka?'#425f44':usui?'#07101b':iroha?'#060911':akina ? '#0a1720' : '#0d1520');
+        base.addColorStop(1, tsuchisaka?'#89936a':usui?'#03080e':iroha?'#090c13':akina ? '#112024' : '#161321');
+      }
       ctx.fillStyle = base;
       ctx.fillRect(world.x, world.y, world.w, world.h);
+      if (this.winter) this._winterGround(ctx, world, track);
 
-      // A faint cadastral grid gives the city scale without competing with the circuit.
+      // A faint cadastral grid gives the mountain route spatial scale.
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(110,145,163,.045)';
       const grid = 110;
@@ -394,7 +401,26 @@
       this.particles.length = 0;
       this.camera.ready = false;
       this._bakingEnvironment = false;
-      if(rasterScene(track))this._startHighwayWorker();
+      if(rasterScene(track)&&!this.winter)this._startHighwayWorker();
+    }
+
+    _winterGround(ctx, world, track) {
+      // Frosted fields and wind-drifted snow patches colour the land under the scenery.
+      const random = rng((track.scenerySeed || 911) + 7777);
+      ctx.save();
+      ctx.fillStyle = 'rgba(206,226,248,.2)';
+      ctx.fillRect(world.x, world.y, world.w, world.h);
+      for (let i = 0; i < 64; i++) {
+        const x = world.x + random() * world.w, y = world.y + random() * world.h;
+        const radius = 110 + random() * 340;
+        const patch = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        const bright = random() > .4;
+        patch.addColorStop(0, bright ? `rgba(240,248,255,${.1 + random() * .14})` : `rgba(24,48,84,${.08 + random() * .1})`);
+        patch.addColorStop(1, 'rgba(240,248,255,0)');
+        ctx.fillStyle = patch;
+        ctx.beginPath(); ctx.ellipse(x, y, radius, radius * (.34 + random() * .3), random() * Math.PI, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
     }
 
     _rememberProp(prop) {
@@ -440,7 +466,7 @@
         const tile = this.sceneryTileQueue.shift();
         if (!tile) return;
         this.sceneryTilePending.delete(tile.key);
-        const highway=rasterScene(this.cachedTrack), size=highway?512:400;
+        const highway=rasterScene(this.cachedTrack)&&!this.winter, size=highway?512:400;
         const canvas = makeCanvas(size+2, size+2), ctx = canvas.getContext('2d');
         ctx.translate(1-tile.gx*size,1-tile.gy*size);
         if(highway)this._paintHighwayTile(ctx,tile.gx,tile.gy);
@@ -696,14 +722,25 @@
       ctx.fillStyle = 'rgba(0,0,0,.28)';
       roundRect(ctx, -w / 2 + 13, -h / 2 + 16, w + 5, h + 5, 5); ctx.fill();
       const roof = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-      roof.addColorStop(0, industrial ? '#26343d' : '#27303f');
-      roof.addColorStop(1, '#141c29');
+      roof.addColorStop(0, this.winter ? '#e6f0fb' : industrial ? '#26343d' : '#27303f');
+      roof.addColorStop(1, this.winter ? '#a8c1de' : '#141c29');
       ctx.fillStyle = roof;
       roundRect(ctx, -w / 2, -h / 2, w, h, 4); ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#3b4857'; ctx.stroke();
-      ctx.strokeStyle = 'rgba(116,145,166,.12)';
+      ctx.strokeStyle = this.winter ? '#6c8db8' : '#3b4857'; ctx.stroke();
+      ctx.strokeStyle = this.winter ? 'rgba(255,255,255,.4)' : 'rgba(116,145,166,.12)';
       ctx.strokeRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14);
+      if (this.winter) {
+        // Soft snow drift shadows keep the flat snow cap readable as a roof.
+        for (let j = 0; j < 3; j++) {
+          const sx = -w / 2 + 14 + random() * Math.max(1, w - 42);
+          const sy = -h / 2 + 14 + random() * Math.max(1, h - 38);
+          ctx.fillStyle = 'rgba(112,150,198,.24)';
+          ctx.beginPath(); ctx.ellipse(sx, sy, 12 + random() * 18, 5 + random() * 7, random() * 3, 0, TAU); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(244,250,255,.78)';
+        ctx.fillRect(-w / 2 + 5, -h / 2 + 2, w - 10, 5);
+      }
       ctx.fillStyle = '#101824';
       ctx.fillRect(-w / 2 + 15, -h / 2 + 15, 20 + random() * 22, 16 + random() * 13);
       ctx.fillStyle = '#344450';
@@ -714,7 +751,7 @@
         ctx.strokeStyle = '#465566'; ctx.lineWidth = 1;
         ctx.strokeRect(w / 2 - 35, h / 2 - 32, 22, 18);
       }
-      const light = random() > .48 ? '#f4c995' : accent;
+      const light = this.winter ? (random() > .38 ? '#ffd183' : '#ffe8b8') : random() > .48 ? '#f4c995' : accent;
       for (let yy = -h / 2 + 13; yy < h / 2 - 12; yy += 15) {
         if (random() > .36) {
           ctx.fillStyle = rgba(light, .22 + random() * .25);
@@ -776,12 +813,19 @@
       const simple = this.quality === 'low' || (this._bakingEnvironment && this._bakeScale < .45);
       const evergreen = evergreenOnly || random() < .27;
       const tone = random();
-      const palette = night
-        ? tone < .32 ? ['#10251f', '#173329', '#244432'] : tone < .69 ? ['#112724', '#1b342e', '#254236'] : ['#192d28', '#24392d', '#304735']
-        : tone < .32 ? ['#183b32', '#244b3c', '#315a45'] : tone < .69 ? ['#1a3833', '#28483c', '#345944'] : ['#263e32', '#354d38', '#415c40'];
-      ctx.fillStyle = night ? 'rgba(0,0,0,.32)' : 'rgba(0,0,0,.22)';
+      const winter = this.winter;
+      const palette = winter
+        ? (tone < .32 ? ['#1b3d3a', '#27514a', '#37675c'] : tone < .69 ? ['#1f4340', '#2d5850', '#3f6f62'] : ['#24413f', '#325c55', '#447469'])
+        : night
+          ? tone < .32 ? ['#10251f', '#173329', '#244432'] : tone < .69 ? ['#112724', '#1b342e', '#254236'] : ['#192d28', '#24392d', '#304735']
+          : tone < .32 ? ['#183b32', '#244b3c', '#315a45'] : tone < .69 ? ['#1a3833', '#28483c', '#345944'] : ['#263e32', '#354d38', '#415c40'];
+      ctx.fillStyle = night || winter ? 'rgba(0,0,0,.32)' : 'rgba(0,0,0,.22)';
       ctx.beginPath(); ctx.ellipse(x + size * .3, y + size * .52, size * 1.04, size * .82, -.4, 0, TAU); ctx.fill();
-      ctx.fillStyle = night ? '#2d302a' : '#483d2d'; ctx.fillRect(x - 1.5, y - 2, 3, size * .55);
+      if (winter) {
+        ctx.fillStyle = 'rgba(216,234,252,.34)';
+        ctx.beginPath(); ctx.ellipse(x - size * .12, y + size * .2, size * 1.16, size * .88, -.4, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = night || winter ? '#2d302a' : '#483d2d'; ctx.fillRect(x - 1.5, y - 2, 3, size * .55);
       if (evergreen) {
         const points = simple ? 12 : 22;
         for (let layer = 0; layer < (simple ? 2 : 3); layer++) {
@@ -810,11 +854,36 @@
           const lx = x + Math.cos(a) * size * .48, ly = y + Math.sin(a) * size * .48;
           ctx.fillStyle = palette[i % 3]; ctx.beginPath(); ctx.arc(lx, ly, rr, 0, TAU); ctx.fill();
           if (!simple) {
-            ctx.strokeStyle = 'rgba(130,175,123,.13)'; ctx.lineWidth = .8;
+            ctx.strokeStyle = winter ? 'rgba(210,234,255,.2)' : 'rgba(130,175,123,.13)'; ctx.lineWidth = .8;
             ctx.beginPath(); ctx.arc(lx - rr * .04, ly - rr * .08, rr * .8, 3.5, 5.2); ctx.stroke();
           }
         }
         ctx.fillStyle = palette[1]; ctx.beginPath(); ctx.arc(x - size * .1, y - size * .15, size * .47, 0, TAU); ctx.fill();
+        if (winter) {
+          const patches = simple ? 4 : 7;
+          for (let i = 0; i < patches; i++) {
+            const a = i / patches * TAU + .4, rr = size * (.24 + random() * .16);
+            const lx = x + Math.cos(a) * size * .38, ly = y + Math.sin(a) * size * .38 - size * .14;
+            ctx.fillStyle = i % 2 ? 'rgba(234,246,255,.78)' : 'rgba(202,228,250,.5)';
+            ctx.beginPath(); ctx.ellipse(lx, ly, rr * 1.15, rr * .68, -.4, 0, TAU); ctx.fill();
+          }
+        }
+      }
+      if (winter && evergreen) {
+        // Snow settles on the upper tiers of conifers.
+        for (let layer = 0; layer < (simple ? 2 : 3); layer++) {
+          const radius = size * (1 - layer * .24) * .64;
+          ctx.fillStyle = layer === 0 ? 'rgba(234,246,255,.82)' : 'rgba(212,234,252,.56)';
+          ctx.beginPath();
+          const pts = simple ? 8 : 14;
+          for (let i = 0; i < pts; i++) {
+            const a = i / pts * TAU + layer * .31;
+            const r = radius * (i % 2 ? .6 : .94);
+            const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * .9 - size * (.16 + layer * .07);
+            if (!i) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill();
+        }
       }
       if (!simple) {
         ctx.strokeStyle = night ? 'rgba(114,147,130,.12)' : 'rgba(156,180,126,.17)'; ctx.lineWidth = .7;
@@ -929,7 +998,11 @@
         ctx.strokeStyle='rgba(160,174,104,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x*1.8,y*1.8);ctx.stroke();
       }
       ctx.fillStyle='#6f8b50';ctx.beginPath();ctx.ellipse(-s*.2,-s*.25,s*.45,s*.31,-.5,0,TAU);ctx.fill();
-      ctx.fillStyle='rgba(179,191,119,.25)';ctx.beginPath();ctx.ellipse(-s*.29,-s*.35,s*.22,s*.12,-.5,0,TAU);ctx.fill();ctx.restore();
+      ctx.fillStyle='rgba(179,191,119,.25)';ctx.beginPath();ctx.ellipse(-s*.29,-s*.35,s*.22,s*.12,-.5,0,TAU);ctx.fill();
+      if(this.winter){
+        for(let i=0;i<7;i++){const a=i/7*TAU+.3,rr=s*(.22+random()*.15);ctx.fillStyle=i%2?'rgba(234,246,255,.82)':'rgba(206,230,252,.56)';ctx.beginPath();ctx.ellipse(Math.cos(a)*s*.36,Math.sin(a)*s*.32-s*.16,rr*1.1,rr*.62,a,0,TAU);ctx.fill();}
+      }
+      ctx.restore();
     }
 
     _tsuchisakaWall(ctx,p) {
@@ -1087,9 +1160,15 @@
       for(let y=world.y-400;y<world.y+world.h;y+=780)for(let x=world.x-400;x<world.x+world.w;x+=920){
         const cx=x+300+random()*160,cy=y+240+random()*150;
         trace(ctx,[{x:x-140,y:y+300},{x:x+150,y:y-80},{x:cx,y:cy-160},{x:x+780,y:y+70},{x:x+1040,y:y+640},{x:x+210,y:y+830}]);
-        ctx.fillStyle=random()<.5?'#0b101b':'#090e17';ctx.fill();
-        trace(ctx,[{x:cx,y:cy-160},{x:x+780,y:y+70},{x:x+1040,y:y+640},{x:cx+140,y:cy+320}]);ctx.fillStyle='#040810';ctx.fill();
-        ctx.strokeStyle='rgba(64,77,102,.09)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+150,y-80);ctx.lineTo(cx,cy-160);ctx.lineTo(x+780,y+70);ctx.stroke();
+        if(this.winter){
+          ctx.fillStyle=random()<.5?'#bcd4ec':'#a6c2e0';ctx.fill();
+          trace(ctx,[{x:cx,y:cy-160},{x:x+780,y:y+70},{x:x+1040,y:y+640},{x:cx+140,y:cy+320}]);ctx.fillStyle='#7f9fc4';ctx.fill();
+          ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+150,y-80);ctx.lineTo(cx,cy-160);ctx.lineTo(x+780,y+70);ctx.stroke();
+        }else{
+          ctx.fillStyle=random()<.5?'#0b101b':'#090e17';ctx.fill();
+          trace(ctx,[{x:cx,y:cy-160},{x:x+780,y:y+70},{x:x+1040,y:y+640},{x:cx+140,y:cy+320}]);ctx.fillStyle='#040810';ctx.fill();
+          ctx.strokeStyle='rgba(64,77,102,.09)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+150,y-80);ctx.lineTo(cx,cy-160);ctx.lineTo(x+780,y+70);ctx.stroke();
+        }
       }
     }
 
@@ -1142,15 +1221,18 @@
       const r=p.size,random=rng(p.seed);ctx.save();ctx.translate(p.x,p.y);
       if(p.lowland)ctx.globalAlpha=.48;
       ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(8,10,r*1.2,r*.8,.3,0,TAU);ctx.fill();
+      if(this.winter){ctx.fillStyle='rgba(214,234,252,.32)';ctx.beginPath();ctx.ellipse(5,7,r*1.36,r*.94,.3,0,TAU);ctx.fill();}
       if(p.enna){
         ctx.fillStyle='#102b26';ctx.beginPath();ctx.ellipse(0,0,r,r*.78,0,0,TAU);ctx.fill();
         for(let i=0;i<7;i++){const a=i*TAU/7;ctx.fillStyle=i%2?'#1b4235':'#25503d';ctx.beginPath();ctx.ellipse(Math.cos(a)*r*.44,Math.sin(a)*r*.4,r*.55,r*.3,a,0,TAU);ctx.fill();}
         ctx.fillStyle='#426b4c';ctx.beginPath();ctx.ellipse(-r*.2,-r*.2,r*.35,r*.2,-.5,0,TAU);ctx.fill();
       }else{
-        ctx.strokeStyle='#534c3d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,r*.35);ctx.lineTo(0,-r*.15);
+        ctx.strokeStyle=this.winter?'#5b6880':'#534c3d';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,r*.35);ctx.lineTo(0,-r*.15);
         for(let i=0;i<9;i++){const a=i*TAU/9+random()*.22,dist=r*(.55+random()*.4),x=Math.cos(a)*dist,y=Math.sin(a)*dist;ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.moveTo(x*.55,y*.55);ctx.lineTo(x*.75+Math.cos(a+.65)*r*.22,y*.75+Math.sin(a+.65)*r*.22);ctx.moveTo(x*.7,y*.7);ctx.lineTo(x*.85+Math.cos(a-.7)*r*.18,y*.85+Math.sin(a-.7)*r*.18);}ctx.stroke();
-        ctx.fillStyle=p.tone<.5?'rgba(111,89,49,.42)':'rgba(115,80,48,.35)';for(let i=0;i<10;i++){const a=random()*TAU,d=random()*r;ctx.beginPath();ctx.ellipse(Math.cos(a)*d,Math.sin(a)*d,r*.19,r*.1,a,0,TAU);ctx.fill();}
-      }ctx.restore();
+        ctx.fillStyle=this.winter?(p.tone<.5?'rgba(206,228,250,.55)':'rgba(228,242,255,.62)'):p.tone<.5?'rgba(111,89,49,.42)':'rgba(115,80,48,.35)';for(let i=0;i<10;i++){const a=random()*TAU,d=random()*r;ctx.beginPath();ctx.ellipse(Math.cos(a)*d,Math.sin(a)*d,r*.19,r*.1,a,0,TAU);ctx.fill();}
+      }
+      if(this.winter){const sr=rng(p.seed+991);for(let i=0;i<5;i++){const a=sr()*TAU,d=sr()*r*.55;ctx.fillStyle=i%2?'rgba(234,246,255,.8)':'rgba(208,230,252,.55)';ctx.beginPath();ctx.ellipse(Math.cos(a)*d,Math.sin(a)*d-r*.18,r*(.2+sr()*.13),r*(.1+sr()*.07),a,0,TAU);ctx.fill();}}
+      ctx.restore();
     }
     _roadsideRelief(ctx,p) {
       const at=(v,nx,ny,f)=>({x:v.x+nx*p.depth*f,y:v.y+ny*p.depth*f});
@@ -1218,7 +1300,7 @@
 
     _irohaTree(ctx,p) {
       const random=rng(p.seed),r=p.size;
-      const palette=p.evergreen?['#0b1c1b','#122724','#21362e']:p.tone<.36?['#27121c','#4b2028','#77333b']:p.tone<.73?['#291b1a','#523025','#855035']:['#282317','#4b3d23','#776038'];
+      const palette=this.winter?(p.evergreen?['#163238','#22494f','#356669']:['#35455f','#5f7696','#a3b9d6']):p.evergreen?['#0b1c1b','#122724','#21362e']:p.tone<.36?['#27121c','#4b2028','#77333b']:p.tone<.73?['#291b1a','#523025','#855035']:['#282317','#4b3d23','#776038'];
       ctx.save();ctx.translate(p.x,p.y);
       ctx.fillStyle='rgba(0,2,8,.65)';ctx.beginPath();ctx.ellipse(8,12,r*1.15,r*.94,.3,0,TAU);ctx.fill();
       ctx.fillStyle='#231e1f';ctx.fillRect(-2,0,4,r*.6);
@@ -1226,7 +1308,9 @@
       for(let i=0;i<14;i++){const a=i/14*TAU,size=r*(.86+random()*.17),x=Math.cos(a)*size,y=Math.sin(a)*size;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.closePath();ctx.fill();
       const lobes=this.quality==='low'?5:8;
       for(let i=0;i<lobes;i++){const a=i/lobes*TAU,rr=r*(.3+random()*.16),x=Math.cos(a)*r*.48,y=Math.sin(a)*r*.48;ctx.fillStyle=palette[1];ctx.beginPath();ctx.ellipse(x,y,rr,rr*.88,a,0,TAU);ctx.fill();ctx.fillStyle=palette[2];ctx.beginPath();ctx.ellipse(x-rr*.18,y-rr*.24,rr*.56,rr*.3,a,0,TAU);ctx.fill();}
-      ctx.fillStyle=palette[2];for(let i=0;i<9;i++){const a=random()*TAU,rr=random()*r*.8;ctx.fillRect(Math.cos(a)*rr,Math.sin(a)*rr,1.8,1.2);}ctx.restore();
+      ctx.fillStyle=palette[2];for(let i=0;i<9;i++){const a=random()*TAU,rr=random()*r*.8;ctx.fillRect(Math.cos(a)*rr,Math.sin(a)*rr,1.8,1.2);}
+      if(this.winter){for(let i=0;i<6;i++){const a=i/6*TAU+.35,rr=r*(.22+random()*.16);ctx.fillStyle=i%2?'rgba(234,246,255,.8)':'rgba(204,228,250,.52)';ctx.beginPath();ctx.ellipse(Math.cos(a)*r*.34,Math.sin(a)*r*.3-r*.16,rr*1.12,rr*.66,a,0,TAU);ctx.fill();}}
+      ctx.restore();
     }
 
     _irohaWall(ctx,p) {
@@ -1264,14 +1348,15 @@
           const outline = [{x:x-90,y:y+420},{x:x+90,y:y+80},{x:peakX,y:peakY-170},{x:x+710,y:y+80},{x:x+850,y:y+510},{x:x+330,y:y+770}];
           trace(ctx, outline);
           const slope = ctx.createLinearGradient(x, y, x + 670, y + 570);
-          slope.addColorStop(0, '#20332f'); slope.addColorStop(.42, '#172c29'); slope.addColorStop(1, '#091620');
+          if (this.winter) { slope.addColorStop(0, '#c7dcf2'); slope.addColorStop(.42, '#7d9fc8'); slope.addColorStop(1, '#26456f'); }
+          else { slope.addColorStop(0, '#20332f'); slope.addColorStop(.42, '#172c29'); slope.addColorStop(1, '#091620'); }
           ctx.fillStyle = slope; ctx.fill();
-          ctx.fillStyle = 'rgba(5,15,24,.4)';
+          ctx.fillStyle = this.winter ? 'rgba(36,68,112,.38)' : 'rgba(5,15,24,.4)';
           trace(ctx, [{x:peakX,y:peakY},{x:x+850,y:y+510},{x:x+330,y:y+770}]); ctx.fill();
           for (let level = 1; level <= 4; level++) {
             const inset = level * .14;
             trace(ctx, outline.map(p => ({x:mix(p.x,peakX,inset),y:mix(p.y,peakY,inset)})));
-            ctx.strokeStyle = `rgba(97,128,121,${.035 + level * .006})`; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = this.winter ? `rgba(255,255,255,${.06 + level * .015})` : `rgba(97,128,121,${.035 + level * .006})`; ctx.lineWidth = 2; ctx.stroke();
           }
         }
       }
@@ -1342,14 +1427,17 @@
       const face = vertices.slice(0,7);
       const crest = face.map((v,i)=>i===0||i===6?v:{x:v.x*(.9+random()*.1),y:r*(.02+random()*.3)});
       // Cool, muted faces suggest night ambient light without hiding the relief.
-      const palette = ridge ? ['#243e36','#304b3c','#263f37','#1b332d','#23392f','#1c302c']
-        : ['#354b49','#435954','#566b61','#39514d','#293f3e','#324a42'];
+      const palette = this.winter
+        ? (ridge ? ['#a4bfdd','#c2d7ee','#dcebf9','#8fadd0','#adc7e4','#9ab6d6'] : ['#93aecd','#b6cee7','#d3e3f4','#849fc2','#9cb8d6','#a9c3df'])
+        : ridge ? ['#243e36','#304b3c','#263f37','#1b332d','#23392f','#1c302c']
+          : ['#354b49','#435954','#566b61','#39514d','#293f3e','#324a42'];
       ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
       ctx.fillStyle = 'rgba(1,9,16,.5)';
       trace(ctx,vertices.map(p=>({x:p.x+12,y:p.y+16}))); ctx.fill();
-      trace(ctx,vertices); ctx.fillStyle = '#192f2b'; ctx.fill();
+      trace(ctx,vertices); ctx.fillStyle = this.winter ? '#e3eefb' : '#192f2b'; ctx.fill();
       const roof = ctx.createLinearGradient(0,0,0,r);
-      roof.addColorStop(0,ridge?'#2b4337':'#2e4437'); roof.addColorStop(1,'#132926');
+      if (this.winter) { roof.addColorStop(0,ridge?'#f4f9ff':'#e9f3fd'); roof.addColorStop(1,ridge?'#9ab7d7':'#7f9ec3'); }
+      else { roof.addColorStop(0,ridge?'#2b4337':'#2e4437'); roof.addColorStop(1,'#132926'); }
       trace(ctx,[...vertices.slice(6),vertices[0],...crest.slice(1)]); ctx.fillStyle = roof; ctx.fill();
       for (let i = 0; i < face.length-1; i++) {
         trace(ctx,[face[i],face[i+1],crest[i+1],crest[i]]); ctx.fillStyle = palette[i]; ctx.fill();
@@ -1357,16 +1445,16 @@
         for (let layer = 1; layer <= (detailed?4:2); layer++) {
           const t = layer/(detailed?5:3), left = {x:mix(face[i].x,crest[i].x,t),y:mix(face[i].y,crest[i].y,t)};
           const right = {x:mix(face[i+1].x,crest[i+1].x,t),y:mix(face[i+1].y,crest[i+1].y,t)};
-          ctx.strokeStyle = layer%2?'rgba(8,20,26,.42)':'rgba(135,163,153,.14)'; ctx.lineWidth = .8;
+          ctx.strokeStyle = this.winter ? (layer%2?'rgba(58,92,134,.3)':'rgba(255,255,255,.34)') : layer%2?'rgba(8,20,26,.42)':'rgba(135,163,153,.14)'; ctx.lineWidth = .8;
           ctx.beginPath(); ctx.moveTo(left.x,left.y); ctx.lineTo(mix(left.x,right.x,.43),mix(left.y,right.y,.43)+r*.025); ctx.lineTo(right.x,right.y); ctx.stroke();
         }
         const v = face[i+1], top = crest[i+1];
-        ctx.strokeStyle = 'rgba(13,31,32,.65)'; ctx.lineWidth = 1.3;
+        ctx.strokeStyle = this.winter ? 'rgba(62,96,140,.5)' : 'rgba(13,31,32,.65)'; ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.moveTo(v.x,v.y); ctx.lineTo(mix(v.x,top.x,.42)-r*.035,mix(v.y,top.y,.42)); ctx.lineTo(top.x,top.y); ctx.stroke();
       }
-      trace(ctx,crest,false); ctx.strokeStyle = ridge?'#526f62':'#798f82'; ctx.lineWidth = 1.6; ctx.stroke();
-      trace(ctx,vertices); ctx.strokeStyle = 'rgba(85,119,111,.4)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = ridge?'rgba(56,84,62,.2)':'rgba(48,80,62,.26)';
+      trace(ctx,crest,false); ctx.strokeStyle = this.winter ? '#f7fbff' : ridge?'#526f62':'#798f82'; ctx.lineWidth = 1.6; ctx.stroke();
+      trace(ctx,vertices); ctx.strokeStyle = this.winter ? 'rgba(255,255,255,.5)' : 'rgba(85,119,111,.4)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = this.winter ? 'rgba(96,138,190,.28)' : ridge?'rgba(56,84,62,.2)':'rgba(48,80,62,.26)';
       trace(ctx,[vertices[8],vertices[9],{x:-r*.26,y:r*.3},{x:r*.1,y:r*.57}]); ctx.fill();
       ctx.restore();
     }
@@ -1491,20 +1579,32 @@
       const cachedPath = crisp && track === this.cachedTrack ? this.roadPath : null;
       if (!cachedPath) trace(ctx, points, track.closed !== false);
       const strokeRoad = () => cachedPath ? ctx.stroke(cachedPath) : ctx.stroke();
-      if (!crisp) {
-        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = width + 52; strokeRoad();
-        ctx.strokeStyle = day?'#888d70':coldNight?'#12141c':mountain ? '#293b36' : '#28323d'; ctx.lineWidth = width + 26; strokeRoad();
-        ctx.strokeStyle = day?'#b4af8f':coldNight?'#252329':mountain ? '#35473e' : rgba(accent, .1); ctx.lineWidth = width + 17; strokeRoad();
+      if (!crisp || this.winter) {
+        if (this.winter) {
+          // Ploughed snowbanks frame the blue-hour asphalt.
+          ctx.strokeStyle = 'rgba(4,10,22,.42)'; ctx.lineWidth = width + 58; strokeRoad();
+          ctx.strokeStyle = '#9dbde0'; ctx.lineWidth = width + 46; strokeRoad();
+          ctx.strokeStyle = '#e6f2ff'; ctx.lineWidth = width + 34; strokeRoad();
+          ctx.strokeStyle = '#cbdef5'; ctx.lineWidth = width + 23; strokeRoad();
+        } else {
+          ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = width + 52; strokeRoad();
+          ctx.strokeStyle = day?'#888d70':coldNight?'#12141c':mountain ? '#293b36' : '#28323d'; ctx.lineWidth = width + 26; strokeRoad();
+          ctx.strokeStyle = day?'#b4af8f':coldNight?'#252329':mountain ? '#35473e' : rgba(accent, .1); ctx.lineWidth = width + 17; strokeRoad();
+        }
       }
-      ctx.strokeStyle = day?'#d5d5b9':coldNight?'#4b5561':mountain ? '#71877d' : rgba(accent, .56); ctx.lineWidth = width + 5; strokeRoad();
+      ctx.strokeStyle = this.winter ? '#35557c' : day?'#d5d5b9':coldNight?'#4b5561':mountain ? '#71877d' : rgba(accent, .56); ctx.lineWidth = width + 5; strokeRoad();
       const asphalt = ctx.createLinearGradient(0, getBounds(track).minY, 0, getBounds(track).maxY);
-      asphalt.addColorStop(0, day?'#677371':coldNight?'#17202b':mountain ? '#202b35' : '#29323d'); asphalt.addColorStop(.5, day?'#576563':coldNight?'#111923':mountain ? '#1c2630' : '#242c37'); asphalt.addColorStop(1, day?'#707b73':coldNight?'#161d27':mountain ? '#202a34' : '#292e3a');
+      if (this.winter) {
+        asphalt.addColorStop(0, '#1b2e4a'); asphalt.addColorStop(.5, '#14233c'); asphalt.addColorStop(1, '#1b2f4b');
+      } else {
+        asphalt.addColorStop(0, day?'#677371':coldNight?'#17202b':mountain ? '#202b35' : '#29323d'); asphalt.addColorStop(.5, day?'#576563':coldNight?'#111923':mountain ? '#1c2630' : '#242c37'); asphalt.addColorStop(1, day?'#707b73':coldNight?'#161d27':mountain ? '#202a34' : '#292e3a');
+      }
       ctx.strokeStyle = asphalt; ctx.lineWidth = width - 2; strokeRoad();
-      ctx.strokeStyle = day?'#e0e0c9':'rgba(172,187,195,.3)'; ctx.lineWidth = width - 20; strokeRoad();
+      ctx.strokeStyle = this.winter ? 'rgba(184,214,246,.34)' : day?'#e0e0c9':'rgba(172,187,195,.3)'; ctx.lineWidth = width - 20; strokeRoad();
       ctx.strokeStyle = asphalt; ctx.lineWidth = width - 23; strokeRoad();
       if (mountain) {
-        if(track.sceneryTheme==='enna-night') { ctx.strokeStyle='#b4c2bd';ctx.lineWidth=2.5;ctx.setLineDash([30,32]);strokeRoad();ctx.setLineDash([]); }
-        else { ctx.strokeStyle = coldNight?'#b08b4e':'#c6a35f'; ctx.lineWidth = track.sceneryTheme==='akagi-night'?3:5; strokeRoad();
+        if(track.sceneryTheme==='enna-night') { ctx.strokeStyle=this.winter?'#d4e2f4':'#b4c2bd';ctx.lineWidth=2.5;ctx.setLineDash([30,32]);strokeRoad();ctx.setLineDash([]); }
+        else { ctx.strokeStyle = this.winter ? '#e6c482' : coldNight?'#b08b4e':'#c6a35f'; ctx.lineWidth = track.sceneryTheme==='akagi-night'?3:5; strokeRoad();
           if(track.sceneryTheme!=='akagi-night'){ctx.strokeStyle = asphalt; ctx.lineWidth = 1.8; strokeRoad();} }
       } else if(track.family==='wangan') {
         let lanes=lanePaths.get(track);
@@ -1515,12 +1615,27 @@
             return {coords,path};
           });lanePaths.set(track,lanes);
         }
-        ctx.strokeStyle='#b7bdb6';ctx.lineWidth=2;ctx.setLineDash([32,38]);
+        ctx.strokeStyle=this.winter?'#e2edf8':'#b7bdb6';ctx.lineWidth=2;ctx.setLineDash([32,38]);
         for(const lane of lanes){if(lane.path)ctx.stroke(lane.path);else{trace(ctx,lane.coords,false);ctx.stroke();}}
         ctx.setLineDash([]);
       } else {
-        ctx.strokeStyle = day?'#d5d9c7':'rgba(191,204,211,.16)'; ctx.lineWidth = day?2.6:2;
+        ctx.strokeStyle = this.winter ? 'rgba(220,236,255,.3)' : day?'#d5d9c7':'rgba(191,204,211,.16)'; ctx.lineWidth = day?2.6:2;
         ctx.setLineDash([26, 35]); strokeRoad(); ctx.setLineDash([]);
+      }
+      if (this.winter) {
+        // Clumped snow along the banks breaks up the ploughed edge.
+        const snowRandom = rng((track.scenerySeed || 911) + 3311);
+        for (let i = 0; i < points.length; i += 3) {
+          const p = points[i];
+          const nx = Number.isFinite(p.normalX) ? p.normalX : -Math.sin(p.angle || 0);
+          const ny = Number.isFinite(p.normalY) ? p.normalY : Math.cos(p.angle || 0);
+          for (const side of [-1, 1]) {
+            const offset = side * (width / 2 + 17 + snowRandom() * 13);
+            const r = 1.4 + snowRandom() * 3.6;
+            ctx.fillStyle = snowRandom() > .34 ? 'rgba(246,251,255,.82)' : 'rgba(132,172,216,.55)';
+            ctx.beginPath(); ctx.arc(p.x + nx * offset, p.y + ny * offset, r, 0, TAU); ctx.fill();
+          }
+        }
       }
 
       // Grain is road-constrained and baked once for a stable asphalt surface.
@@ -1611,12 +1726,10 @@
         ctx.restore();
       }
 
-      const words = track.id === 'harbor' ? ['AFTER HOURS', 'PORT / 08', 'LOW TIDE', 'NIGHT SHIFT']
-        : track.closed === false || track.id === 'ridge' ? ['HIGH GROUND', 'STAY WILD', 'TOUGE / 01', 'NO SIGNAL']
-          : ['NIGHTDRIVE', 'NO SLEEP', 'NEON DISTRICT', 'MAKE YOUR LINE'];
+      const words = ['HIGH GROUND', 'STAY WILD', 'TOUGE / 01', 'NO SIGNAL'];
       for (let j = 0; j < 4; j++) {
         const i = Math.floor((j + .31) * p.length / 4) % p.length;
-        const v = p[i], next = p[track.closed === false ? Math.min(i + 2, p.length - 1) : (i + 2) % p.length];
+        const v = p[i], next = p[Math.min(i + 2, p.length - 1)];
         const a = Math.atan2(next.y - v.y, next.x - v.x);
         const side = j % 2 ? -1 : 1;
         const x = v.x - Math.sin(a) * (width / 2 + 100) * side;
@@ -1628,7 +1741,7 @@
       const b = getBounds(track);
       const labelX = b.minX + 30, labelY = b.minY - 165;
       ctx.fillStyle = rgba(accent, .42); ctx.font = '600 13px monospace';
-      ctx.textAlign = 'left'; ctx.fillText(track.closed === false ? 'N / D     MOUNTAIN TOUGE' : 'N / D     CITY CIRCUIT', labelX, labelY);
+      ctx.textAlign = 'left'; ctx.fillText('N / D     MOUNTAIN TOUGE', labelX, labelY);
       ctx.fillStyle = 'rgba(193,217,222,.18)'; ctx.font = '700 55px sans-serif';
       ctx.fillText((track.name || 'NIGHTDRIVE').toUpperCase(), labelX - 3, labelY + 60);
     }
@@ -1758,18 +1871,25 @@
       const sprite = getSprite(car.sprite, car.spriteAngle);
       ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle || 0);
       if (overview) ctx.scale(1.4, 1.4);
-      if (!overview && this.quality === 'high' && this.cachedTrack?.sceneryTheme!=='tsuchisaka-forest-day') {
+      const winterLights = this.winter;
+      if (!overview && (winterLights || (this.quality === 'high' && this.cachedTrack?.sceneryTheme!=='tsuchisaka-forest-day'))) {
         const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, player ? 49 : 35);
-        glow.addColorStop(0, rgba(color, player ? .16 : .08)); glow.addColorStop(1, rgba(color, 0));
+        if (winterLights) {
+          glow.addColorStop(0, `rgba(255,206,128,${player ? .26 : .14})`); glow.addColorStop(1, 'rgba(255,206,128,0)');
+        } else {
+          glow.addColorStop(0, rgba(color, player ? .16 : .08)); glow.addColorStop(1, rgba(color, 0));
+        }
         ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(0, 0, 54, 37, 0, 0, TAU); ctx.fill();
         // Two low-opacity headlight cones leave the asphalt legible.
         if (player) {
-          const beam = ctx.createLinearGradient(20, 0, 170, 0);
-          beam.addColorStop(0, 'rgba(211,246,235,.13)'); beam.addColorStop(1, 'rgba(211,246,235,0)');
+          const reach = winterLights ? 196 : 170, spread = winterLights ? 38 : 31;
+          const beam = ctx.createLinearGradient(20, 0, reach, 0);
+          if (winterLights) { beam.addColorStop(0, 'rgba(255,214,142,.34)'); beam.addColorStop(.55, 'rgba(255,208,130,.14)'); beam.addColorStop(1, 'rgba(255,208,130,0)'); }
+          else { beam.addColorStop(0, 'rgba(211,246,235,.13)'); beam.addColorStop(1, 'rgba(211,246,235,0)'); }
           ctx.fillStyle = beam;
           for (const side of [-1, 1]) {
-            ctx.beginPath(); ctx.moveTo(23, side * 8 - 3); ctx.lineTo(170, side * 8 - 31);
-            ctx.lineTo(170, side * 8 + 31); ctx.lineTo(23, side * 8 + 3); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(23, side * 8 - 3); ctx.lineTo(reach, side * 8 - spread);
+            ctx.lineTo(reach, side * 8 + spread); ctx.lineTo(23, side * 8 + 3); ctx.closePath(); ctx.fill();
           }
         }
       }
@@ -1798,7 +1918,12 @@
         const sw = vertical ? bodyWidth : bodyLength, sh = vertical ? bodyLength : bodyWidth;
         ctx.drawImage(asset, -sw / 2, -sh / 2, sw, sh);
         ctx.restore();
-        ctx.fillStyle = 'rgba(226,255,237,.9)';
+        if (winterLights) {
+          const lamp = ctx.createRadialGradient(24, 0, 1, 24, 0, 27);
+          lamp.addColorStop(0, 'rgba(255,212,138,.42)'); lamp.addColorStop(1, 'rgba(255,212,138,0)');
+          ctx.fillStyle = lamp; ctx.beginPath(); ctx.arc(24, 0, 27, 0, TAU); ctx.fill();
+        }
+        ctx.fillStyle = winterLights ? '#fff2cf' : 'rgba(226,255,237,.9)';
         ctx.fillRect(21, -7, 2, 3); ctx.fillRect(21, 4, 2, 3);
         ctx.fillStyle = car.braking ? '#ff697f' : 'rgba(255,83,118,.7)';
         ctx.fillRect(-23, -7, 2, 3); ctx.fillRect(-23, 4, 2, 3);
@@ -1838,7 +1963,7 @@
       ctx.strokeStyle = rgba('#0e2830', .3); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(15, -6); ctx.lineTo(22, -5); ctx.moveTo(15, 6); ctx.lineTo(22, 5); ctx.stroke();
       ctx.fillStyle = '#0b1721'; ctx.fillRect(-24, -12, 3, 24);
-      ctx.fillStyle = '#e1fff0'; ctx.fillRect(21, -8, 3, 5); ctx.fillRect(21, 3, 3, 5);
+      ctx.fillStyle = winterLights ? '#fff2cf' : '#e1fff0'; ctx.fillRect(21, -8, 3, 5); ctx.fillRect(21, 3, 3, 5);
       ctx.fillStyle = car.braking ? '#ff637f' : '#fa5a80'; ctx.fillRect(-23, -8, 2.5, 5); ctx.fillRect(-23, 3, 2.5, 5);
       if (car.braking && !overview) {
         ctx.fillStyle = 'rgba(255,64,102,.16)';
@@ -1947,7 +2072,7 @@
       const camera = this._cameraFor(engine, dt, overview, reducedMotion);
       if (!overview) this._updateEffects(engine, dt, reducedMotion);
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.fillStyle = '#0d1420'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = this.winter ? '#0a1628' : '#0d1420'; ctx.fillRect(0, 0, w, h);
       ctx.save();
       const jitterX = reducedMotion || overview ? 0 : Math.sin(this.elapsed * 113) * this.shake;
       const jitterY = reducedMotion || overview ? 0 : Math.cos(this.elapsed * 97) * this.shake * .7;
@@ -1955,7 +2080,7 @@
       ctx.scale(camera.zoom, camera.zoom); ctx.translate(-camera.x, -camera.y);
       const cache = this.cache;
       ctx.drawImage(cache.canvas, cache.world.x, cache.world.y, cache.world.w, cache.world.h);
-      const highway=rasterScene(engine.track);
+      const highway=rasterScene(engine.track)&&!this.winter;
       if (!overview) { if(highway)this._drawHighwayTiles(ctx,camera,engine.player);else this._drawScenery(ctx,camera); }
       // Long source routes are many kilometres wide. Keep their cache bounded,
       // then paint the road as vectors so lane marks remain crisp at racing zoom.

@@ -8,7 +8,7 @@
   const trackSearchAliases = {
     akagi:'акаги',akina:'акина', 'enna-skyline':'энна энна скайлайн',hakone:'хаконе',happogahara:'хаппогахара',irohazaka:'ирохазака ироха',
     'momiji-line':'момидзи момидзилайн',myogi:'мёги моги',nagao:'нагао',nanamagari:'нанамагари',sadamine:'садаминэ',tsubaki:'цубаки тсубаки',
-    tsukuba:'цукуба',usui:'усуи усуй',yabitsu:'ябица',tsuchisaka:'тсучисака цутисака',harbor:'неоновый порт',ridge:'горный сигнал',downtown:'после полуночи',
+    tsukuba:'цукуба',usui:'усуи усуй',yabitsu:'ябица',tsuchisaka:'тсучисака цутисака',
     'wangan-east':'ванган восток ист', 'wangan-west':'ванган запад вест'
   };
   const normalizeTrackSearch = value => String(value ?? '').toLocaleLowerCase('ru-RU').replaceAll('ё','е');
@@ -52,8 +52,8 @@
       this.audiPreviewPaint=null;this.audiView=0;
       this.tab = 'cars'; this.carPage = 0; this.query = ''; this.brand = 'all'; this.sort = 'ratio'; this.onlyOwned = false;
       this.engineCompatibility='compatible';this.engineType='all';this.engineSort='name';
-      this.trackFamily = tracks.find(track=>track.id===getSave().selectedTrack)?.family==='wangan'?'wangan':tracks.find(track=>track.id===getSave().selectedTrack)?.closed === false ? 'touge' : 'city';
-      this.trackQuery = ''; this.inventoryRarity='all'; this.inventorySlot='all';
+      this.trackFamily = tracks.find(track=>track.id===getSave().selectedTrack)?.family==='wangan'?'wangan':'touge';
+      this.trackQuery = ''; this.trackExpanded = false; this.inventoryRarity='all'; this.inventorySlot='all';
       $('#inventory-slot').innerHTML='<option value="all">Все детали</option>'+NDCards.slots.map(slot=>`<option value="${slot.id}">${esc(slot.name)}</option>`).join('');
       $('#inventory-rarity').addEventListener('change',event=>{this.inventoryRarity=event.target.value;this.renderInventory();});
       $('#inventory-slot').addEventListener('change',event=>{this.inventorySlot=event.target.value;this.renderInventory();});
@@ -65,7 +65,7 @@
       $('#engine-compatibility').addEventListener('change',event=>{this.engineCompatibility=event.target.value;this.renderEngines();});
       $('#engine-type').addEventListener('change',event=>{this.engineType=event.target.value;this.renderEngines();});
       $('#engine-sort').addEventListener('change',event=>{this.engineSort=event.target.value;this.renderEngines();});
-      $('#track-search').addEventListener('input',event=>{this.trackQuery=event.target.value;this.renderTracks();});
+      $('#track-search').addEventListener('input',event=>{this.trackQuery=event.target.value;this.trackExpanded=false;this.renderTracks();});
       document.addEventListener('click',event=>{
         const button=event.target.closest('button');if(!button)return;
         if(button.dataset.action==='next-loot'||button.dataset.action==='unseal-case')this.advanceReveal();
@@ -82,7 +82,8 @@
         }
         if(button.dataset.bmwModel){this.bmwModel=button.dataset.bmwModel;this.renderBMWShop();this.renderShopRevButtons();this.renderPityMeters();document.querySelector('[data-bmw-model="'+this.bmwModel+'"]').focus({preventScroll:true});}
         if(button.dataset.italyModel){this.italyModel=button.dataset.italyModel;this.renderItalyShop();this.renderShopRevButtons();this.renderPityMeters();document.querySelector('[data-italy-model="'+this.italyModel+'"]').focus({preventScroll:true});}
-        if(button.dataset.trackFamily){this.trackFamily=button.dataset.trackFamily;this.renderTracks();}
+        if(button.dataset.trackFamily){this.trackFamily=button.dataset.trackFamily;this.trackExpanded=false;this.renderTracks();}
+        if(button.dataset.tracksToggle!==undefined){this.trackExpanded=!this.trackExpanded;this.renderTracks();const toggle=$('#track-grid [data-tracks-toggle]');if(toggle)toggle.focus({preventScroll:true});}
         if(button.dataset.carPage){this.carPage=Math.max(0,this.carPage+Number(button.dataset.carPage));this.renderCars();$('#car-search').scrollIntoView({block:'center',behavior:'instant'});}
       });
       this.tltModel=NDShop.tlt.carId;this.tltPaint=null;this.tltChecks=new Set();
@@ -390,7 +391,7 @@
       const save=this.getSave(),offer=NDShop.italy,id=offer.carIds.includes(this.italyModel)?this.italyModel:offer.carId,car=cars.find(c=>c.id===id),owned=save.owned.includes(id),count=save.inventory.cases.italy||0;
       const stories={
         'fiat-coupe':{brand:'FIAT',title:'Coupé',trim:'20V Turbo',motto:'Смелость быть другим.',role:'ПРЯМЫЕ / ХАЙВЕЙ',seconds:'6,3',heading:'Пять цилиндров. Ни одной случайной линии.',text:'Fiat Coupé появился на автосалоне в Брюсселе в 1993 году. Команда Centro Stile под руководством Криса Бэнгла создала кузов с резкими прорезями над колёсами; Pininfarina отвечала за интерьер и сборку. Цветная полоса на панели приборов продолжала цвет кузова внутри салона.',extra:'В 1996 году семейство получило пятицилиндровый 20-клапанный мотор. Турбоверсия выдавала 220 л.с. и развивала заявленные 250 км/ч. В игре её характер раскрывается на длинной прямой: передний привод и ровная тяга под наддувом.',caption:'Fiat Coupé 20V Turbo · фотографии из коллекции'},
-        'alfa-155':{brand:'ALFA ROMEO',title:'155 Q4',trim:'2.0 Turbo · Integrale',motto:'Темперамент под контролем.',role:'КОЛЬЦО / ЗАТЯЖНЫЕ ПОВОРОТЫ',seconds:'7,0',heading:'Строгий силуэт. Полный привод.',text:'155 Q4 соединяет угловатый кузов итальянского седана с двухлитровым турбомотором и полным приводом. Здесь выразительность — в деталях: узкий щиток решётки, низкая посадка и прямая линия плеча.',extra:'В этой коллекции Q4 занимает место уверенного универсала: 190 PS, четыре ведущих колеса и запас тяги на выходе из дуги. Настраивай подвеску, шины и мощность, сохраняя штатный AR 67203.',caption:'Alfa Romeo 155 · фотографии семейства, комплектации могут отличаться'},
+        'alfa-155':{brand:'ALFA ROMEO',title:'155 Q4',trim:'2.0 Turbo · Integrale',motto:'Темперамент под контролем.',role:'АСФАЛЬТ / ЗАТЯЖНЫЕ ПОВОРОТЫ',seconds:'7,0',heading:'Строгий силуэт. Полный привод.',text:'155 Q4 соединяет угловатый кузов итальянского седана с двухлитровым турбомотором и полным приводом. Здесь выразительность — в деталях: узкий щиток решётки, низкая посадка и прямая линия плеча.',extra:'В этой коллекции Q4 занимает место уверенного универсала: 190 PS, четыре ведущих колеса и запас тяги на выходе из дуги. Настраивай подвеску, шины и мощность, сохраняя штатный AR 67203.',caption:'Alfa Romeo 155 · фотографии семейства, комплектации могут отличаться'},
         'alfa-gtv':{brand:'ALFA ROMEO',title:'GTV',trim:'3.0 V6 24V · Busso',motto:'Сначала слушаешь. Потом влюбляешься.',role:'ЗВУК / СКОРОСТНЫЕ ДУГИ',seconds:'6,7',heading:'Шесть цилиндров с итальянским акцентом.',text:'Низкий клиновидный кузов, четыре круглых глаза под общим капотом и короткая корма. GTV превращает обычную поездку в повод выбрать длинную дорогу. В центре внимания этой версии — трёхлитровый V6 Busso с 24 клапанами.',extra:'220 PS передаются на передние колёса. В игре GTV любит плавные скоростные дуги, а отдельный синтезированный профиль V6 подчёркивает её характер. Штатный мотор остаётся на месте; тюнинг доступен.',caption:'Alfa Romeo GTV · включая референс Cup; игровая версия — 3.0 V6 24V'},
         'delta-evo2':{brand:'LANCIA',title:'Delta',trim:'HF Integrale · Evoluzione II',motto:'Компактная форма. Большие амбиции.',role:'РАЗГОН / УЗКИЕ ШПИЛЬКИ',seconds:'5,7',heading:'Каждый поворот — приглашение.',text:'Расширенные крылья, высокая крыша и почти вертикальная корма: Delta сохраняет практичный силуэт хэтчбека, но выглядит готовой к старту. В Evoluzione II двухлитровая турбочетвёрка работает вместе с полным приводом.',extra:'По заданным характеристикам коллекции — 215 PS и 1340 кг. Её территория в игре — тесные шпильки и короткие разгоны между поворотами. Детали позволяют развивать сборку вокруг штатного 835A8.046.',caption:'Lancia Delta · референсы Evo I и Evo II; игровая версия — Evoluzione II'}
       },d=stories[id],photo=(i,cls)=>`<button class="it-photo ${cls}" data-italy-photo="${id}:${i}" aria-label="Рассмотреть ${esc(car.name)}, фото ${i+1}"><img src="${offer.photos[id][i]}" alt="${esc(d.caption)}" ${i?'loading="lazy"':''}><span>GALLERIA / 0${i+1} ↗</span></button>`;
@@ -591,26 +592,28 @@
     }
     renderTracks() {
       const save=this.getSave(),query=normalizeTrackSearch(this.trackQuery.trim()),searchAll=!!query;
-      $('#track-format-note').textContent=searchAll?'ПОИСК ПО ВСЕМ МАРШРУТАМ':this.trackFamily==='wangan'?'WANGAN / 3 ПОЛОСЫ / ПОПУТНЫЙ ПОТОК':this.trackFamily==='city'?'КОЛЬЦО / 3 КРУГА':'ТОГЕ / СТАРТ → ФИНИШ';
+      $('#track-format-note').textContent=searchAll?'ПОИСК ПО ВСЕМ МАРШРУТАМ':this.trackFamily==='wangan'?'WANGAN / 3 ПОЛОСЫ / ПОПУТНЫЙ ПОТОК':'ТОГЕ / СТАРТ → ФИНИШ';
       const filtered=tracks.filter(track=>{
-        const inFamily=searchAll||(this.trackFamily==='wangan'?track.family==='wangan':this.trackFamily==='touge'?track.closed===false&&track.family!=='wangan':track.closed!==false);
+        const inFamily=searchAll||(this.trackFamily==='wangan'?track.family==='wangan':track.family!=='wangan');
         const searchable=normalizeTrackSearch(`${track.name} ${track.id} ${track.subtitle||''} ${track.description||''} ${trackSearchAliases[track.id]||''}`);
         return inFamily&&(!query||searchable.includes(query));
       });
       for(const button of $$('[data-track-family]')){const active=!searchAll&&button.dataset.trackFamily===this.trackFamily;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
-      $('#track-grid').innerHTML=filtered.length?filtered.map(track=>{
-        const course=this.trackCache[track.id],record=save.records[track.id],index=tracks.indexOf(track),open=course.closed===false;
+      const limit=6,hasMore=filtered.length>limit,expanded=hasMore&&this.trackExpanded,visible=expanded?filtered:filtered.slice(0,limit);
+      const more=hasMore?`<div class="track-more"><button type="button" class="button button-outline" data-tracks-toggle aria-expanded="${expanded}">${expanded?'Свернуть':'Показать все'} <span>${filtered.length}</span></button></div>`:'';
+      $('#track-grid').innerHTML=visible.length?visible.map(track=>{
+        const course=this.trackCache[track.id],record=save.records[track.id],index=tracks.indexOf(track);
         const {minX,minY,maxX,maxY}=course.bounds,scale=Math.min(185/(maxX-minX),84/(maxY-minY)),ox=110-(minX+maxX)/2*scale,oy=50-(minY+maxY)/2*scale;
         const coords=course.points.map(point=>({x:point.x*scale+ox,y:point.y*scale+oy}));
-        const d=coords.map((point,i)=>`${i?'L':'M'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')+(open?'':'Z');
-        const start=coords[0],finish=coords[coords.length-1],length=track.lengthMeters?`${n(track.lengthMeters/1000,2)} КМ`:(open?'СЕРПАНТИН':'НОЧНОЙ ЗАЕЗД');
+        const d=coords.map((point,i)=>`${i?'L':'M'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ');
+        const start=coords[0],finish=coords[coords.length-1],length=track.lengthMeters?`${n(track.lengthMeters/1000,2)} КМ`:'СЕРПАНТИН';
         const rework=track.reworked?'<span class="track-rework-banner"><span aria-hidden="true">★</span> РЕВОРК / '+esc(track.reworkLabel||'ГОРНЫЙ ПЕРЕВАЛ')+'</span>':'';
         const mountains=track.reworked?`<g class="track-mountains" style="${track.sceneryTheme==='iroha-autumn-night'?'filter:hue-rotate(270deg) brightness(.65)':''}" stroke="none"><path d="M-8 94 40 30 74 66 109 12 166 74 195 39 233 97Z" fill="#314535"/><path d="m40 30 34 36-23-12Zm69-18 57 62-44-27Zm86 27 38 58-29-28Z" fill="#53634a"/></g>`:'';
         const viaduct=track.sceneryTheme==='usui-gorge-night'?'<g fill="none" stroke="#b7805c" stroke-width="5"><path d="M88 45h93M90 46v20m22-20v20m22-20v20m22-20v20m22-20v20"/><path d="M90 61q11-25 22 0m0 0q11-25 22 0m0 0q11-25 22 0m0 0q11-25 22 0" stroke-width="3"/></g>':'';
-        return `<button class="track-card${track.reworked?' reworked'+(track.sceneryTheme==='iroha-autumn-night'?' iroha-night':track.sceneryTheme==='usui-gorge-night'?' usui-night':track.sceneryTheme==='tsuchisaka-forest-day'?' tsuchisaka-day':''):''}${save.selectedTrack===track.id?' selected':''}" data-track="${track.id}"${track.raceClosed?' disabled':''} aria-pressed="${save.selectedTrack===track.id}" aria-label="${esc(track.name)}, ${esc(track.difficulty)}${track.raceClosed?', временно закрыта':''}${track.reworked?', РЕВОРК — '+esc(track.reworkLabel||'горный перевал'):''}">${rework}<div class="track-art" style="--track-color:${track.accent}"><span class="track-number">${String(index+1).padStart(2,'0')}</span><span class="track-badge">${track.raceClosed?'ВРЕМЕННО ЗАКРЫТА':esc(track.difficulty.toUpperCase())}</span><svg viewBox="0 0 220 100" aria-hidden="true">${mountains}${viaduct}<path d="${d}" stroke-width="8" stroke-opacity=".08"/><path d="${d}" stroke-width="1.6"/><circle cx="${start.x}" cy="${start.y}" r="2.5" fill="#d4ff42" stroke="none"/>${open?`<rect x="${finish.x-2}" y="${finish.y-2}" width="4" height="4" fill="#f4f5ed" stroke="none"/>`:''}</svg></div><div class="track-info"><h3>${esc(track.name)}</h3><p>${track.family==='wangan'?'WANGAN / ПОТОК':open?'ТОГЕ / СПРИНТ':'КОЛЬЦО / 3 КРУГА'} <span>·</span> ${length}</p><span class="track-record">${record?`РЕКОРД ${timestamp(record.bestTime)}`:open?'СТАРТ → ФИНИШ':'ТВОЯ ЛИНИЯ'}</span><span class="track-selected-mark">${icon('check')}</span></div></button>`;
-      }).join(''):'<div class="empty-state">Маршрут не найден. Попробуй другое название.</div>';
+        return `<button class="track-card${track.reworked?' reworked'+(track.sceneryTheme==='iroha-autumn-night'?' iroha-night':track.sceneryTheme==='usui-gorge-night'?' usui-night':track.sceneryTheme==='tsuchisaka-forest-day'?' tsuchisaka-day':''):''}${save.selectedTrack===track.id?' selected':''}" data-track="${track.id}"${track.raceClosed?' disabled':''} aria-pressed="${save.selectedTrack===track.id}" aria-label="${esc(track.name)}, ${esc(track.difficulty)}${track.raceClosed?', временно закрыта':''}${track.reworked?', РЕВОРК — '+esc(track.reworkLabel||'горный перевал'):''}">${rework}<div class="track-art" style="--track-color:${track.accent}"><span class="track-number">${String(index+1).padStart(2,'0')}</span><span class="track-badge">${track.raceClosed?'ВРЕМЕННО ЗАКРЫТА':esc(track.difficulty.toUpperCase())}</span><svg viewBox="0 0 220 100" aria-hidden="true">${mountains}${viaduct}<path d="${d}" stroke-width="8" stroke-opacity=".08"/><path d="${d}" stroke-width="1.6"/><circle cx="${start.x}" cy="${start.y}" r="2.5" fill="#d4ff42" stroke="none"/><rect x="${finish.x-2}" y="${finish.y-2}" width="4" height="4" fill="#f4f5ed" stroke="none"/></svg></div><div class="track-info"><h3>${esc(track.name)}</h3><p>${track.family==='wangan'?'WANGAN / ПОТОК':'ТОГЕ / СПРИНТ'} <span>·</span> ${length}</p><span class="track-record">${record?`РЕКОРД ${timestamp(record.bestTime)}`:'СТАРТ → ФИНИШ'}</span><span class="track-selected-mark">${icon('check')}</span></div></button>`;
+      }).join('')+more:'<div class="empty-state">Маршрут не найден. Попробуй другое название.</div>';
       const track=tracks.find(item=>item.id===save.selectedTrack);
-      $('#route-summary').innerHTML=`<div><span class="eyebrow">ВЫБРАННЫЙ МАРШРУТ</span><strong>${esc(track.name)} <small>${track.family==='wangan'?'SPRINT / HIGHWAY':track.closed===false?'SPRINT / TOUGE':'CIRCUIT / 3 LAPS'}</small></strong><p>${esc(track.description)}</p>${track.referencePhotos?`<div class="wangan-reference-strip">${track.referencePhotos.map((src,i)=>`<img src="${esc(encodeURI(src))}" alt="${esc(track.name)} — ориентир ${i+1}" loading="lazy">`).join('')}</div>`:''}</div>${track.sourceImage?`<button class="button button-outline" data-action="map">СХЕМА ТРАССЫ ${icon('arrow')}</button>`:''}`;
+      $('#route-summary').innerHTML=`<div><span class="eyebrow">ВЫБРАННЫЙ МАРШРУТ</span><strong>${esc(track.name)} <small>${track.family==='wangan'?'SPRINT / HIGHWAY':'SPRINT / TOUGE'}</small></strong><p>${esc(track.description)}</p>${track.referencePhotos?`<div class="wangan-reference-strip">${track.referencePhotos.map((src,i)=>`<img src="${esc(encodeURI(src))}" alt="${esc(track.name)} — ориентир ${i+1}" loading="lazy">`).join('')}</div>`:''}</div>${track.sourceImage?`<button class="button button-outline" data-action="map">СХЕМА ТРАССЫ ${icon('arrow')}</button>`:''}`;
     }
   }
   root.NDUX={Interface};

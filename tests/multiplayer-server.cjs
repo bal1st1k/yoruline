@@ -131,8 +131,11 @@ function rawUpgrade(port, requestPath) {
 async function main() {
   const { sanitizeName, TRACK_IDS, encodeFrame } = require(path.join(base, 'multiplayer-server.cjs'));
   assert.ok(TRACK_IDS.has('akina'));
-  assert.ok(TRACK_IDS.has('ridge'));
-  assert.equal(TRACK_IDS.size, 21);
+  assert.ok(TRACK_IDS.has('irohazaka'));
+  assert.equal(TRACK_IDS.has('harbor'), false);
+  assert.equal(TRACK_IDS.has('ridge'), false);
+  assert.equal(TRACK_IDS.has('downtown'), false);
+  assert.equal(TRACK_IDS.size, 18);
   assert.equal(sanitizeName('  <b>Racer\nOne</b>  '), 'b Racer One /b');
   assert.equal(sanitizeName('', 'Игрок'), 'Игрок');
   const frame = encodeFrame(0x1, 'hi');
@@ -257,12 +260,12 @@ async function main() {
         group.push(client);
       }
       const marks = group.map(client => client.mark());
-      group.forEach((client, index) => client.send({ type: 'queue', track: 'ridge', weather: 'rain', hpt: 200 + index * 3 }));
+      group.forEach((client, index) => client.send({ type: 'queue', track: 'irohazaka', weather: 'rain', hpt: 200 + index * 3 }));
       const starts = [];
       for (let i = 0; i < 4; i++) starts.push(await group[i].waitTypeAfter(marks[i], 'raceStart'));
       const room = starts[0].room;
       assert.equal(room.players.length, 4);
-      assert.equal(room.track, 'ridge');
+      assert.equal(room.track, 'irohazaka');
       assert.equal(room.weather, 'rain');
       assert.equal(starts.every(start => start.room.id === room.id), true);
       const fifthStatus = await group[4].waitTypeAfter(marks[4], 'queueStatus', m => m.waiting === 1 && m.group === 1);
@@ -296,14 +299,14 @@ async function main() {
       assert.equal(countsA.total, 2);
       assert.ok(countsA.online >= 3);
       markC = c.mark();
-      c.send({ type: 'joinFree', track: 'ridge', hpt: 190 });
-      const roomC = await c.waitTypeAfter(markC, 'freeRoom', m => m.track === 'ridge');
+      c.send({ type: 'joinFree', track: 'irohazaka', hpt: 190 });
+      const roomC = await c.waitTypeAfter(markC, 'freeRoom', m => m.track === 'irohazaka');
       assert.equal(roomC.players.length, 1);
-      await a.waitTypeAfter(markA, 'counts', m => m.counts.akina === 2 && m.counts.ridge === 1 && m.total === 3);
+      await a.waitTypeAfter(markA, 'counts', m => m.counts.akina === 2 && m.counts.irohazaka === 1 && m.total === 3);
 
       const health = JSON.parse((await httpRequest(port, '/healthz')).body);
       assert.equal(health.free.akina, 2);
-      assert.equal(health.free.ridge, 1);
+      assert.equal(health.free.irohazaka, 1);
 
       const stateMarkB = b.mark(), stateMarkC = c.mark();
       a.send({ type: 'state', x: 500, y: 600, angle: 1.2, speed: 40, snap: true, progress: 0.25, raceDistance: 700 });
@@ -317,16 +320,16 @@ async function main() {
       b.send({ type: 'leaveFree' });
       const afterLeave = await a.waitTypeAfter(markA, 'freeRoom', m => m.track === 'akina' && m.players.length === 1);
       assert.equal(afterLeave.players[0].name, 'Free-A');
-      await a.waitTypeAfter(markA, 'counts', m => m.counts.akina === 1 && m.counts.ridge === 1 && m.total === 2);
+      await a.waitTypeAfter(markA, 'counts', m => m.counts.akina === 1 && m.counts.irohazaka === 1 && m.total === 2);
       await delay(60);
       assert.equal(b.messages.slice(freeRoomMarkB).some(m => m.type === 'peer'), false);
 
       a.close();
-      const afterDisconnect = await c.waitTypeAfter(markC, 'counts', m => m.counts.akina === undefined && m.counts.ridge === 1 && m.total === 1);
+      const afterDisconnect = await c.waitTypeAfter(markC, 'counts', m => m.counts.akina === undefined && m.counts.irohazaka === 1 && m.total === 1);
       assert.equal(afterDisconnect.counts.akina, undefined);
       const healthAfter = JSON.parse((await httpRequest(port, '/healthz')).body);
       assert.equal(healthAfter.free.akina, undefined);
-      assert.equal(healthAfter.free.ridge, 1);
+      assert.equal(healthAfter.free.irohazaka, 1);
 
       c.send({ type: 'leaveFree' });
       await c.waitTypeAfter(markC, 'counts', m => m.total === 0 && Object.keys(m.counts).length === 0);
@@ -341,17 +344,17 @@ async function main() {
       await b.hello({ name: 'Wait-B', hpt: 185 });
       const markA = a.mark(), markB = b.mark();
       const started = Date.now();
-      a.send({ type: 'queue', track: 'harbor', weather: 'fog', hpt: 180 });
+      a.send({ type: 'queue', track: 'akina', weather: 'fog', hpt: 180 });
       await a.waitTypeAfter(markA, 'queueStatus', m => m.group === 1);
       await delay(100);
-      b.send({ type: 'queue', track: 'harbor', weather: 'fog', hpt: 185 });
+      b.send({ type: 'queue', track: 'akina', weather: 'fog', hpt: 185 });
       const statusA = await a.waitTypeAfter(markA, 'queueStatus', m => m.group === 2);
       assert.equal(statusA.players.length, 2);
       const startA = await a.waitTypeAfter(markA, 'raceStart');
       const startB = await b.waitTypeAfter(markB, 'raceStart');
       assert.equal(startA.room.id, startB.room.id);
       assert.equal(startA.room.players.length, 2);
-      assert.equal(startA.room.track, 'harbor');
+      assert.equal(startA.room.track, 'akina');
       assert.equal(startA.room.weather, 'fog');
       assert.ok(Date.now() - started >= 80, 'The fill delay must be respected before starting');
       a.close(); b.close();

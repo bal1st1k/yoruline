@@ -3,7 +3,7 @@
 .vw-masthead{display:flex;align-items:center;gap:12px;padding-block:16px;border-bottom:1px solid var(--line);background:white}
 .vw-monogram{display:grid;place-items:center;width:39px;height:39px;border:2px solid var(--ink);border-radius:50%;font:bold 13px var(--mono)}
 .vw-masthead strong{font-size:17px;line-height:1.1}
-.vw-masthead small,.vw-masthead>span:last-child,.vw-kicker,.vw-view-caption,.vw-game-preview small,.vw-models small,.vw-footer strong{font:600 10px/1.45 var(--mono);letter-spacing:.08em}
+.vw-masthead small,.vw-masthead>span:last-child,.vw-kicker,.vw-view-caption,.vw-game-preview small,.vw-models small,.vw-footer strong{font:600 12px/1.45 var(--mono);letter-spacing:.08em}
 .vw-masthead small{display:block;margin-top:4px;color:var(--muted)}
 .vw-masthead>span:last-child{margin-left:auto;text-align:right}
 .vw-intro{padding-block:clamp(25px,4vw,55px) 24px}
@@ -14,7 +14,7 @@
 .vw-models button,.vw-angles button,.vw-swatches button{min-width:0;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);cursor:pointer}
 .vw-models button{display:grid;align-content:start;gap:3px;text-align:left;padding:10px 12px}
 .vw-models strong{font-size:13px;line-height:1.25}
-.vw-models small,.vw-models span{color:var(--muted);font-size:10px}
+.vw-models small,.vw-models span{color:var(--muted);font-size:12px}
 .vw-compare-action{padding:0 clamp(14px,4vw,64px) 16px}
 .vw-models button[aria-pressed=true],.vw-angles button[aria-pressed=true],.vw-swatches button[aria-pressed=true]{border-color:var(--accent,#064cb4);box-shadow:inset 0 0 0 1px var(--accent,#064cb4);background:#eaf2ff}
 .vw-config{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(265px,1fr);gap:clamp(14px,3vw,36px);align-items:start;padding-bottom:clamp(24px,5vw,60px)}
@@ -23,19 +23,19 @@
 .vw-stage span{position:absolute;bottom:8px;right:8px;padding:3px 10px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:4px}
 .vw-view-caption{display:flex;justify-content:space-between;gap:8px;margin:10px 0;color:var(--muted)}
 .vw-angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.vw-angles button{padding:7px 5px;min-height:36px;font-size:11px}
+.vw-angles button{padding:7px 5px;min-height:36px;font-size:12px}
 .vw-order h3,.vw-tech h3,.vw-case h3{font:800 clamp(24px,3vw,42px)/1.07 var(--body);letter-spacing:-.035em;margin:0 0 8px}
 .vw-palette{padding:0;margin:15px 0;border:0;min-width:0}
 .vw-palette legend{padding:0;margin-bottom:7px;font-weight:700}
 .vw-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .vw-swatches button{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;padding:5px;color:#15243b}
-.vw-swatches strong{font:700 10px/1.15 var(--body)}
-.vw-swatches small{font:9px/1.2 var(--mono);color:#485977;overflow-wrap:anywhere}
+.vw-swatches strong{font:700 12px/1.15 var(--body)}
+.vw-swatches small{font:12px/1.2 var(--mono);color:#485977;overflow-wrap:anywhere}
 .vw-chip{height:23px;display:block;border-radius:3px;border:1px solid #0002;background:linear-gradient(162deg,#fff5,transparent 55%,#0003),var(--paint)}
 .vw-palette-inline{margin:10px 0}
 .vw-palette-inline .vw-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}
 .vw-palette-inline .vw-swatches button{min-height:44px}
-.vw-paint-caption{margin:6px 0 0;font:600 11px/1.4 var(--mono);overflow-wrap:anywhere}
+.vw-paint-caption{margin:6px 0 0;font:600 12px/1.4 var(--mono);overflow-wrap:anywhere}
 .vw-game-preview{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:white}
 .vw-game-preview img{object-fit:contain;flex:none}
 .vw-game-preview small,.vw-game-preview strong{display:block}
@@ -44,7 +44,7 @@
 .vw-outline{color:var(--accent);background:#fff}
 .vw-button:disabled{cursor:default;opacity:.65}
 .vw-page .purchase-block-reason{color:#8a2229}
-.vw-price-source{display:inline-block;color:var(--accent);margin-top:8px;font-size:11px}
+.vw-price-source{display:inline-block;color:var(--accent);margin-top:8px;font-size:12px}
 .vw-history-link{display:inline-block;color:var(--accent);background:none;border:0;padding:8px 0;font:700 13px var(--body);text-align:left;cursor:pointer}
 .vw-history-link:hover,.vw-history-source:hover{text-decoration:underline}
 .vw-history{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,48px);padding-block:clamp(22px,4vw,54px);background:#142b49;color:#fff;scroll-margin-top:90px}
@@ -61,16 +61,16 @@
 .vw-tech{padding-block:clamp(22px,4vw,46px);background:white;border-block:1px solid var(--line)}
 .vw-specs,.vw-odds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0 0}
 .vw-specs div,.vw-odds div{background:#f1f5fa;border:1px solid var(--line);border-radius:5px;padding:8px}
-.vw-specs dt,.vw-odds dt{font-size:11px;color:var(--muted)}
+.vw-specs dt,.vw-odds dt{font-size:12px;color:var(--muted)}
 .vw-specs dd,.vw-odds dd{font:800 clamp(14px,2vw,23px)/1.2 var(--body);margin:4px 0 0}
 .vw-case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(14px,4vw,48px);padding-block:clamp(22px,4vw,54px)}
 .vw-case figure{margin:0;padding:clamp(12px,3vw,28px);border-radius:8px;background:radial-gradient(ellipse at center,#546276,#182435);border:1px solid #26364d}
 .vw-case img{width:100%;height:auto;display:block}
 .vw-case p{margin-block:0 8px}
 .vw-case .vw-odds{margin:13px 0}
-.vw-footer{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;padding-block:15px;background:#e8edf5;font-size:11px}
+.vw-footer{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;padding-block:15px;background:#e8edf5;font-size:12px}
 .vw-order .vw-game-preview{margin-top:14px}
-.vw-trial-note{margin:7px 0 0;color:var(--muted);font-size:11px}
+.vw-trial-note{margin:7px 0 0;color:var(--muted);font-size:12px}
 .vw-compare-modal{width:min(100%,820px)}
 .vw-compare-modal h2{font-size:clamp(18px,4vw,28px);line-height:1.15;overflow-wrap:anywhere}
 .vw-compare-picker{display:grid;gap:4px;margin:12px 0;color:#dfeaf3;font-size:12px}
@@ -80,11 +80,11 @@
 .vw-compare-cars img{display:block;width:100%;height:auto}
 .vw-compare-cars figcaption{padding:7px 8px}
 .vw-compare-cars strong,.vw-compare-cars small{display:block;overflow-wrap:anywhere}
-.vw-compare-cars small,.vw-compare-note{color:#b9c9d9;font-size:11px}
+.vw-compare-cars small,.vw-compare-note{color:#b9c9d9;font-size:12px}
 .vw-compare-note{margin:8px 0}
 .vw-compare-metrics{margin:0}
 .vw-compare-metrics>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:7px 0;border-top:1px solid #3b4c59}
-.vw-compare-metrics dt{grid-column:1/-1;font-size:11px;color:#becddd}
+.vw-compare-metrics dt{grid-column:1/-1;font-size:12px;color:#becddd}
 .vw-compare-metrics dd{margin:0;overflow-wrap:anywhere;font-weight:700}
 #modal-photo:has(#vw-photo-controls:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
 #vw-photo-controls{--line:#94a8c0;--accent:#78aaff;width:min(100%,660px);margin-inline:auto;color:#e5eefb}
@@ -107,5 +107,5 @@
   .vw-models{grid-template-columns:repeat(3,minmax(0,1fr))}
   .vw-models button{padding:7px}
   .vw-specs,.vw-odds{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vw-view-caption{font-size:9px}
+  .vw-view-caption{font-size:12px}
 }

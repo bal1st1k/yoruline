@@ -12,7 +12,7 @@
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };
   const ghostKey = (trackId, weather) => `neon-drift.ghost.v1.${trackId}.${weather}`;
   const randomItem = items => items[Math.floor(Math.random() * items.length)];
-  const labels = Object.fromEntries(tracks.map(track => [track.id, { en: track.name.toUpperCase(), district: track.name.toUpperCase(), surface: track.family==='wangan'?'WANGAN / ПОТОК':track.closed === false ? 'ТОГЕ / СПРИНТ' : 'КОЛЬЦО / 3 КРУГА', condition: track.closed === false ? 'СТАРТ → ФИНИШ' : '3 КРУГА' }]));
+  const labels = Object.fromEntries(tracks.map(track => [track.id, { en: track.name.toUpperCase(), district: track.name.toUpperCase(), surface: track.family==='wangan'?'WANGAN / ПОТОК':'ТОГЕ / СПРИНТ', condition: 'СТАРТ → ФИНИШ' }]));
   const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const number = value => Math.floor(value || 0).toLocaleString('ru-RU');
   const time = seconds => {
@@ -71,7 +71,7 @@
     $('#radio-retry').hidden=!['gesture','error','offline'].includes(phase);$('#radio-retry').disabled=phase==='offline';
     $('#radio-retry').textContent=phase==='gesture'?'ЗАПУСТИТЬ РАДИО':'ПОВТОРИТЬ ПОДКЛЮЧЕНИЕ';
   }
-  const previewRenderer = new NDRenderer.Renderer($('#preview-canvas'), { quality: save.settings.quality });
+  const previewRenderer = new NDRenderer.Renderer($('#preview-canvas'), { quality: save.settings.quality, winter: true });
   const raceRenderer = new NDRenderer.Renderer($('#race-canvas'), { quality: save.settings.quality });
   let demo = null, race = null, racing = false, paused = false, currentPage = 'home';
   let matchup = null, matchupTimer = 0, improvedGhost = false;
@@ -81,7 +81,7 @@
   let audiPhotoOpen = false;
   const vwTrialDuration = NDVW.trialDuration;
   let currentModal = null, focusBeforeModal = null, pendingImport = null;
-  let lastLap = 1, lastCountdown = '', awarded = false, countdownEndAt = 0, lapTimer = 0;
+  let lastCountdown = '', awarded = false, countdownEndAt = 0;
   let frameTimestamp = 0, accumulator = 0, hudClock = 0, demoClock = 0;
   const mp = {
     client: null, status: 'offline', detail: '', endpoint: '', name: '', tab: 'race',
@@ -185,7 +185,7 @@
     $('#records-list').innerHTML = completed.length ? completed.map((track,index) => {
       const record = save.records[track.id];
       const car = cars.find(item => item.id === record.carId);
-      return `<div class="record-row"><div class="record-route"><span>${String(index + 1).padStart(2,'0')}</span><div><b>${track.name}</b><small>${car ? car.name : 'МАШИНА ИЗ ПРОШЛОГО ЗАЕЗДА'}</small></div></div><div class="record-time"><span>ВРЕМЯ ЗАЕЗДА</span><b>${time(record.bestTime)}</b></div><div class="record-time"><span>${track.closed === false ? 'ЛУЧШИЙ ДРИФТ' : 'ЛУЧШИЙ КРУГ'}</span><b>${track.closed === false ? number(record.bestDrift) : time(record.bestLap)}</b></div><button class="button button-outline" data-race-track="${track.id}"${track.raceClosed?' disabled':''}>${track.raceClosed?'ВРЕМЕННО ЗАКРЫТА':'НА СТАРТ '+icon('arrow')}</button></div>`;
+      return `<div class="record-row"><div class="record-route"><span>${String(index + 1).padStart(2,'0')}</span><div><b>${track.name}</b><small>${car ? car.name : 'МАШИНА ИЗ ПРОШЛОГО ЗАЕЗДА'}</small></div></div><div class="record-time"><span>ВРЕМЯ ЗАЕЗДА</span><b>${time(record.bestTime)}</b></div><div class="record-time"><span>ЛУЧШИЙ ДРИФТ</span><b>${number(record.bestDrift)}</b></div><button class="button button-outline" data-race-track="${track.id}"${track.raceClosed?' disabled':''}>${track.raceClosed?'ВРЕМЕННО ЗАКРЫТА':'НА СТАРТ '+icon('arrow')}</button></div>`;
     }).join('') + `<div class="records-next">${completed.length} из ${tracks.length} маршрутов в архиве. <button class="text-button" data-nav="home">ВЫБРАТЬ СЛЕДУЮЩИЙ МАРШРУТ ${icon('arrow')}</button></div>` : `<div class="records-empty"><strong>Здесь появится твой первый рекорд.</strong><p>Выбери маршрут и заверши заезд — время, результат и машина сохранятся здесь.</p><button class="button button-lime" data-nav="home">ВЫБРАТЬ МАРШРУТ ${icon('arrow')}</button></div>`;
   }
   function updateReady() {
@@ -365,7 +365,7 @@
   function prepareMode(mode, trackId = save.selectedTrack) {
     if (startingRace || !Object.hasOwn(raceModes,mode)) return;
     const selected = trackCache[trackId];
-    const mountain = !selected.closed && selected.family !== 'wangan';
+    const mountain = selected.family !== 'wangan';
     const useAkina = mode === 'duel' && !mountain;
     const track = mode === 'random' ? randomItem(tracks.filter(item => !item.raceClosed))
       : useAkina ? trackCache.akina : selected;
@@ -401,7 +401,7 @@
         showMatchCard(right, 'ЛИЧНЫЙ ПРИЗРАК', cars.find(car => car.id === ghost.carId).name, next.ghost.sprite, time(ghost.time));
         status.textContent = 'Призрак лучшего времени для этой трассы и погоды.';
       } else {
-        showMatchCard(right, 'ЛИЧНЫЙ ПРИЗРАК', 'Первая попытка', null, 'Призрак появится после первого завершённого круга или спринта.');
+        showMatchCard(right, 'ЛИЧНЫЙ ПРИЗРАК', 'Первая попытка', null, 'Призрак появится после первого завершённого заезда.');
         status.textContent = 'Соло · запиши свою первую траекторию.';
       }
       start.disabled = false;
@@ -461,7 +461,7 @@
   function beginRaceScreen(nextRace, { trackId = nextRace.track.id, sessionLabel = 'ЗАЕЗД / YORULINE', exitLabel = 'ВЕРНУТЬСЯ В МЕНЮ', online = false } = {}) {
     race = nextRace;
     improvedGhost = false;
-    racing = true; paused = false; awarded = false; accumulator = 0; hudClock = 1; lastLap = 1; lastCountdown = ''; countdownEndAt = 0;
+    racing = true; paused = false; awarded = false; accumulator = 0; hudClock = 1; lastCountdown = ''; countdownEndAt = 0;
     clearControls();
     $('#menu-shell').hidden = true;
     $('#race-screen').hidden = false;
@@ -531,30 +531,22 @@
     hud.position.textContent = String(data.position).padStart(2,'0');
     $('#hud-position-total').textContent = '/ ' + String(data.totalRacers).padStart(2,'0');
     hud.time.textContent = data.time > 0 ? time(race.playerFinish ?? data.time) : '00:00.000';
-    const sprint = race.track.closed === false;
-    $('#hud-format').textContent = trial ? 'ОСТАЛОСЬ' : (sprint || free) ? 'МАРШРУТ' : 'КРУГ';
-    hud.lap.textContent = trial ? Math.max(0,Math.ceil(vwTrialDuration-data.time)) : (sprint || free) ? Math.min(100,Math.round(data.progress*100)) : Math.min(data.lap,data.totalLaps);
-    $('#hud-lap-total').textContent = trial ? ' с' : (sprint || free) ? '%' : '/ ' + data.totalLaps;
-    $('#hud-best-label').textContent = trial ? 'РЕЖИМ' : free ? 'НА МАРШРУТЕ' : onlineRace ? 'ЛУЧШИЙ КРУГ' : race.duelRole ? 'ДУЭЛЬ' : race.mode==='time-attack' ? 'ВРЕМЯ ПРИЗРАКА'
-      : weatherRun ? 'СЦЕПЛЕНИЕ' : sprint ? 'ЛИЧНЫЙ РЕКОРД' : 'ЛУЧШИЙ КРУГ';
+    $('#hud-format').textContent = trial ? 'ОСТАЛОСЬ' : 'МАРШРУТ';
+    hud.lap.textContent = trial ? Math.max(0,Math.ceil(vwTrialDuration-data.time)) : Math.min(100,Math.round(data.progress*100));
+    $('#hud-lap-total').textContent = trial ? ' с' : '%';
+    $('#hud-best-label').textContent = trial ? 'РЕЖИМ' : free ? 'НА МАРШРУТЕ' : onlineRace ? 'ЛУЧШЕЕ ВРЕМЯ' : race.duelRole ? 'ДУЭЛЬ' : race.mode==='time-attack' ? 'ВРЕМЯ ПРИЗРАКА'
+      : weatherRun ? 'СЦЕПЛЕНИЕ' : 'ЛИЧНЫЙ РЕКОРД';
     hud.progress.style.width = `${clamp(trial?data.time/vwTrialDuration:data.progress,0,1)*100}%`;
     hud.speed.textContent = String(Math.max(0,Math.round(data.speed))).padStart(3,'0');
     hud.nitro.style.width = `${clamp(data.nitro,0,1)*100}%`;
     hud.integrity.style.width = `${clamp(data.integrity,0,1)*100}%`;
     hud.best.textContent = trial ? 'ПРОБА' : free ? mpFormatCount(1 + (race.remotes?.length || 0)) : onlineRace ? time(data.bestLap) : race.duelRole ? race.playerFinish!==null ? 'ЖДЁМ СОПЕРНИКА' : race.duelRole==='lead' ? 'ВЕДУЩИЙ' : 'ПРЕСЛЕДОВАТЕЛЬ'
       : weatherRun ? Math.round(race.surfaceGrip * 100) + '%'
-      : time(race.mode==='time-attack' ? race.bestGhost?.time : sprint ? save.records[race.track.id]?.bestTime : data.bestLap);
+      : time(race.mode==='time-attack' ? race.bestGhost?.time : save.records[race.track.id]?.bestTime);
     hud.combo.textContent = `×${Number(data.combo || 1).toFixed(1)}`;
     hud.drift.textContent = number(data.driftScore);
     $('#drift-feedback').classList.toggle('active',race.player.drifting);
     NDRenderer.drawMiniMap($('#minimap-canvas'),race.track,race.player,[...race.rivals,...(race.remotes || [])]);
-    if (data.lap > lastLap && data.state !== 'finished') {
-      lastLap = data.lap;
-      $('#lap-notice').textContent = data.lap === 3 ? 'ПОСЛЕДНИЙ КРУГ / ДАЙ ВСЁ' : `КРУГ ${data.lap} / ${time(race.lapTimes[data.lap - 2])}`;
-      $('#lap-notice').classList.add('show');
-      clearTimeout(lapTimer); lapTimer = setTimeout(()=>$('#lap-notice').classList.remove('show'),2800);
-      audio.play('lap');
-    }
     const countdown = $('#countdown');
     if (free) {
       countdown.hidden = true;
@@ -646,14 +638,14 @@
     $('#result-position-label').textContent = duel || solo ? 'ИТОГ' : 'ПОЗИЦИЯ';
     $('#result-position').textContent = duel ? duel.won ? 'Победа' : Math.abs(duel.margin)<=1/120 ? 'Ничья' : 'Поражение'
       : solo ? 'Соло' : `${result.position} / ${race.rivals.length+1}`;
-    $('#result-lap-label').textContent = solo ? 'ЛИЧНЫЙ ПРИЗРАК' : race.track.closed === false ? 'МОЩНОСТЬ / МАССА' : 'ЛУЧШИЙ КРУГ';
-    $('#result-lap').textContent = solo ? time(race.bestGhost?.time) : race.track.closed === false ? `${Math.round(race.build.hpPerTonne)} л.с./т` : time(result.bestLap);
+    $('#result-lap-label').textContent = solo ? 'ЛИЧНЫЙ ПРИЗРАК' : 'МОЩНОСТЬ / МАССА';
+    $('#result-lap').textContent = solo ? time(race.bestGhost?.time) : `${Math.round(race.build.hpPerTonne)} л.с./т`;
     $('#result-drift').textContent = number(result.driftScore);
     $('#result-credits').textContent = regular ? `+ ₡ ${number(credits)}` : '—';
     $('.result-case').hidden = !regular;
     $('#race-again-label').textContent = race.mode==='random' ? 'НОВЫЙ ЖРЕБИЙ' : 'ЕЩЁ ЗАЕЗД';
     $('#result-laps').classList.remove('mp-standings');
-    $('#result-laps').innerHTML = result.lapTimes.map((lap,index)=>`<span>${race.track.closed === false ? 'СТАРТ → ФИНИШ' : 'КРУГ 0' + (index+1)}<b>${time(lap)}</b></span>`).join('');
+    $('#result-laps').innerHTML = result.lapTimes.map(lap=>`<span>СТАРТ → ФИНИШ<b>${time(lap)}</b></span>`).join('');
     $('#countdown').hidden = true;
     audio.play('finish'); openModal('results');
   }
@@ -1718,7 +1710,7 @@
     $('#new-record').hidden = true;
     $('#result-position-label').textContent = 'ПОЗИЦИЯ';
     $('#result-position').textContent = `${position} / ${list.length || 1}`;
-    $('#result-lap-label').textContent = 'ЛУЧШИЙ КРУГ';
+    $('#result-lap-label').textContent = 'ЛУЧШЕЕ ВРЕМЯ';
     const bestLap = Number(mine?.bestLap);
     $('#result-lap').textContent = Number.isFinite(bestLap) && bestLap > 0 ? time(bestLap) : '—';
     $('#result-drift').textContent = number(mine?.driftScore || 0);

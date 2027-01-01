@@ -63,17 +63,7 @@
     return result;
   }
 
-  const legacyTracks = [
-    {id:'harbor',name:'Неоновый порт',subtitle:'Старый город. Три круга.',difficulty:'Лёгкая',accent:'#63f5c5',description:'Широкие дуги между доками и контейнерами.',scenerySeed:7181,closed:true,raceType:'circuit'},
-    {id:'ridge',name:'Горный сигнал',subtitle:'Кольцевая трасса над городом.',difficulty:'Средняя',accent:'#b9a1ff',description:'Быстрые связки и затяжные повороты ночного перевала.',scenerySeed:9127,closed:true,raceType:'circuit'},
-    {id:'downtown',name:'После полуночи',subtitle:'Три круга по ночному центру.',difficulty:'Сложная',accent:'#ff9969',description:'Городские связки, длинные прямые и поздние торможения.',scenerySeed:3691,closed:true,raceType:'circuit'}
-  ];
-  const tracks = [...legacyTracks,...referenceTracks];
-  const legacyControlPoints = {
-    harbor:[[-1420,-760],[-650,-1040],[230,-970],[1170,-810],[1510,-180],[1370,590],[720,1010],[-120,860],[-880,1030],[-1500,600],[-1280,-60],[-1660,-360]],
-    ridge:[[-1450,-820],[-620,-1080],[140,-770],[960,-1030],[1460,-510],[1090,90],[1530,680],[670,1060],[-130,730],[-960,980],[-1490,420],[-1100,-90],[-1610,-370]],
-    downtown:[[-1400,-810],[-470,-860],[180,-580],[1190,-870],[1510,-260],[1060,210],[1410,810],[500,1030],[-190,660],[-1220,930],[-1540,290],[-1110,-180]]
-  };
+  const tracks = [...referenceTracks];
 
   // Low-tension Hermite form preserves the hand-traced hairpins without long overshoots.
   function curvePoint(p0,p1,p2,p3,t,tension=0.28) {
@@ -87,8 +77,8 @@
 
   function createTrack(id='akina') {
     const meta=tracks.find(item=>item.id===id)||tracks.find(item=>item.id==='akina')||tracks[0];
-    const closed=meta.closed!==false;
-    const raw=meta.controlPoints||legacyControlPoints[meta.id];
+    const closed=false;
+    const raw=meta.controlPoints;
     const controls=raw.map(point=>Array.isArray(point)?point:[point.x,point.y]);
     const dense=[];
     const segments=closed?controls.length:controls.length-1;
@@ -102,7 +92,7 @@
     const denseDistances=[0];
     for(let i=1;i<dense.length;i++)denseDistances.push(denseDistances[i-1]+distance(dense[i-1],dense[i]));
     const total=denseDistances[denseDistances.length-1];
-    const sampleCount=legacyControlPoints[meta.id]?320:clamp(Math.ceil(total/24)+(closed?0:1),360,1600);
+    const sampleCount=clamp(Math.ceil(total/24)+1,360,1600);
     const points=[];
     let cursor=0;
     for(let i=0;i<sampleCount;i++) {
@@ -123,7 +113,7 @@
         segmentLengths.push(size);length+=size;
       }
     }
-    const gateCount=legacyControlPoints[meta.id]?12:clamp(Math.ceil(length/650),12,30);
+    const gateCount=clamp(Math.ceil(length/650),12,30);
     const checkpoints=Array.from({length:gateCount+(closed?0:1)},(_,index)=>{
       const pointIndex=Math.round(index*(closed?points.length:points.length-1)/gateCount)%points.length;
       return {...points[pointIndex],index,pointIndex};
@@ -131,7 +121,7 @@
     const padding=380;
     const bounds={minX:Math.min(...points.map(p=>p.x))-padding,minY:Math.min(...points.map(p=>p.y))-padding,maxX:Math.max(...points.map(p=>p.x))+padding,maxY:Math.max(...points.map(p=>p.y))+padding};
     const first=points[0],last=points[points.length-1];
-    return {...meta,closed,raceType:closed?'circuit':'sprint',width:meta.width||220,points,length,bounds,checkpoints,segmentLengths,
+    return {...meta,closed,raceType:'sprint',width:meta.width||220,points,length,bounds,checkpoints,segmentLengths,
       start:{x:first.x,y:first.y,angle:first.angle},finish:{x:last.x,y:last.y,angle:last.angle},
       controlPoints:controls.map(p=>({x:p[0],y:p[1]}))};
   }
