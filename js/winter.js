@@ -103,7 +103,7 @@
   }
 
   class GarageSprites{
-    constructor(){this.started=false;this.cache=new Map();this.selector='.build-photo,.owned-car-photo,.car-illustration.sprite-art';}
+    constructor(){this.started=false;this.cache=new Map();this.selector='.build-photo,.owned-car-photo,.car-illustration.sprite-art';this.maxSource=2048;this.maxOutput=1024;}
     init(){
       if(this.started||typeof document==='undefined')return;
       const host=document.getElementById('menu-shell');
@@ -139,18 +139,22 @@
     }
     clean(img){
       const src=img.getAttribute('src')||'';
+      const orient=img.classList.contains('sprite-nose-up')?'up':img.classList.contains('sprite-nose-down')?'down':'';
       if(!src||!img.naturalWidth){img.dataset.winterSprite='error';return;}
-      if(this.cache.has(src)){
-        const cached=this.cache.get(src);
+      const key=src+'|'+orient;
+      if(this.cache.has(key)){
+        const cached=this.cache.get(key);
         img.dataset.winterSprite='done';
         if(cached)img.src=cached;
         return;
       }
       try{
-        const max=420,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-        const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+        const nw=img.naturalWidth,nh=img.naturalHeight;
+        const limit=Math.min(1,this.maxSource/Math.max(nw,nh));
+        const w=Math.max(1,Math.round(nw*limit)),h=Math.max(1,Math.round(nh*limit));
         const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
         const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
         ctx.drawImage(img,0,0,w,h);
         const image=ctx.getImageData(0,0,w,h),data=image.data,total=w*h;
         let transparent=0,white=0,samples=0;
@@ -163,34 +167,84 @@
         const stepX=Math.max(1,Math.floor(w/40)),stepY=Math.max(1,Math.floor(h/40));
         for(let x=0;x<w;x+=stepX){inspect(x);inspect((h-1)*w+x);}
         for(let y=0;y<h;y+=stepY){inspect(y*w);inspect(y*w+w-1);}
-        if(transparent>samples*.15||white<samples*.3){this.cache.set(src,null);img.dataset.winterSprite='done';return;}
-        const visited=new Uint8Array(total),queue=new Int32Array(total);
-        let head=0,tail=0;
-        const enqueue=p=>{
-          if(visited[p])return;
-          const i=p*4;
-          if(data[i+3]===0){visited[p]=1;queue[tail++]=p;return;}
-          const r=data[i],g=data[i+1],b=data[i+2];
-          if(Math.min(r,g,b)>=232&&Math.max(r,g,b)-Math.min(r,g,b)<=28){visited[p]=1;queue[tail++]=p;}
-        };
-        for(let x=0;x<w;x++){enqueue(x);enqueue((h-1)*w+x);}
-        for(let y=0;y<h;y++){enqueue(y*w);enqueue(y*w+w-1);}
-        while(head<tail){
-          const p=queue[head++],x=p%w;
-          data[p*4+3]=0;
-          if(x>0)enqueue(p-1);
-          if(x+1<w)enqueue(p+1);
-          if(p>=w)enqueue(p-w);
-          if(p+w<total)enqueue(p+w);
+        if(!(transparent>samples*.15||white<samples*.3)){
+          const visited=new Uint8Array(total),queue=new Int32Array(total);
+          let head=0,tail=0;
+          const enqueue=p=>{
+            if(visited[p])return;
+            const i=p*4;
+            if(data[i+3]===0){visited[p]=1;queue[tail++]=p;return;}
+            const r=data[i],g=data[i+1],b=data[i+2];
+            if(Math.min(r,g,b)>=232&&Math.max(r,g,b)-Math.min(r,g,b)<=28){visited[p]=1;queue[tail++]=p;}
+          };
+          for(let x=0;x<w;x++){enqueue(x);enqueue((h-1)*w+x);}
+          for(let y=0;y<h;y++){enqueue(y*w);enqueue(y*w+w-1);}
+          while(head<tail){
+            const p=queue[head++],x=p%w;
+            data[p*4+3]=0;
+            if(x>0)enqueue(p-1);
+            if(x+1<w)enqueue(p+1);
+            if(p>=w)enqueue(p-w);
+            if(p+w<total)enqueue(p+w);
+          }
+          for(let y=0;y<h;y++){
+            for(let x=0;x<w;x++){
+              const p=y*w+x,i=p*4;
+              if(data[i+3]===0)continue;
+              const edge=(x>0&&visited[p-1])||(x+1<w&&visited[p+1])||(y>0&&visited[p-w])||(y+1<h&&visited[p+w]);
+              if(!edge)continue;
+              const r=data[i],g=data[i+1],b=data[i+2];
+              const low=Math.min(r,g,b);
+              if(low<120)continue;
+              const alpha=Math.max(0,Math.min(1,(255-low)/255));
+              if(alpha<0.08){data[i+3]=0;continue;}
+              const rest=1-alpha;
+              data[i]=Math.max(0,Math.min(255,Math.round((r-rest*255)/alpha)));
+              data[i+1]=Math.max(0,Math.min(255,Math.round((g-rest*255)/alpha)));
+              data[i+2]=Math.max(0,Math.min(255,Math.round((b-rest*255)/alpha)));
+              data[i+3]=Math.round(data[i+3]*alpha);
+            }
+          }
+          ctx.putImageData(image,0,0);
         }
-        ctx.putImageData(image,0,0);
-        const output=canvas.toDataURL('image/png');
-        this.cache.set(src,output);
+        let minX=w,minY=h,maxX=-1,maxY=-1;
+        for(let y=0;y<h;y++){
+          const row=y*w;
+          for(let x=0;x<w;x++){
+            if(data[(row+x)*4+3]>16){
+              if(x<minX)minX=x;
+              if(x>maxX)maxX=x;
+              if(y<minY)minY=y;
+              if(y>maxY)maxY=y;
+            }
+          }
+        }
+        if(maxX<minX||maxY<minY){this.cache.set(key,null);img.dataset.winterSprite='done';return;}
+        const bw=maxX-minX+1,bh=maxY-minY+1;
+        const rotated=orient!=='';
+        const contentW=rotated?bh:bw,contentH=rotated?bw:bh;
+        const outScale=Math.min(1,this.maxOutput/Math.max(contentW,contentH));
+        const outW=Math.max(1,Math.round(contentW*outScale)),outH=Math.max(1,Math.round(contentH*outScale));
+        const out=document.createElement('canvas');out.width=outW;out.height=outH;
+        const octx=out.getContext('2d');
+        octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality='high';
+        if(orient==='up'){
+          octx.translate(0,outH);octx.rotate(-Math.PI/2);
+          octx.drawImage(canvas,minX,minY,bw,bh,0,0,outH,outW);
+        }else if(orient==='down'){
+          octx.translate(outW,0);octx.rotate(Math.PI/2);
+          octx.drawImage(canvas,minX,minY,bw,bh,0,0,outH,outW);
+        }else{
+          octx.drawImage(canvas,minX,minY,bw,bh,0,0,outW,outH);
+        }
+        const webp=out.toDataURL('image/webp',0.92);
+        const output=webp.startsWith('data:image/webp')?webp:out.toDataURL('image/png');
+        this.cache.set(key,output);
         img.dataset.winterSprite='done';
         img.src=output;
       }catch(_){
-        this.cache.set(src,null);
-        img.dataset.winterSprite='done';
+        this.cache.set(key,null);
+        img.dataset.winterSprite='error';
       }
     }
   }
