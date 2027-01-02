@@ -704,8 +704,8 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.6/);
-    assert.match(app, /const APP_VERSION = '5\.1\.0'/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.7/);
+    assert.match(app, /const APP_VERSION = '5\.1\.1'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -717,7 +717,7 @@ function documentChecks() {
   });
 
   check('first-run welcome and what-is-new notices show once per version', () => {
-    assert.match(html, /css\/styles\.css\?v=4\.4\.22/);
+    assert.match(html, /css\/styles\.css\?v=4\.4\.23/);
     assert.match(html, /id="modal-welcome"/);
     assert.match(html, /id="modal-news"/);
     assert.match(html, /id="news-list"/);
@@ -743,11 +743,12 @@ function documentChecks() {
     const promos = require(path.join(base, 'js', 'promos.js'));
     const progress = require(path.join(base, 'js', 'progress.js'));
     const catalog = require(path.join(base, 'js', 'catalog.js'));
-    assert.match(html, /data-nav="promos"/);
+    assert.match(html, /class="topbar-promos" data-nav="promos"/);
+    assert.doesNotMatch(html, /class="rail-button" data-nav="promos"/);
     assert.match(html, /id="view-promos"/);
     assert.match(html, /id="promo-form"/);
     assert.match(html, /id="promo-input"/);
-    assert.match(html, /id="promo-grid"/);
+    assert.doesNotMatch(html, /promo-catalog|promo-grid|promo-history-title/);
     assert.equal(promos.list.length, 10);
     assert.equal(new Set(promos.list.map(item => item.code)).size, 10);
     const sample = progress.defaults();

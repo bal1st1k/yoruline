@@ -8,9 +8,10 @@
   const STORAGE_KEY = 'neon-drift.garage.v1';
   const MP_NAME_KEY = 'neon-drift.mp.name';
   const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
-  const APP_VERSION = '5.1.0';
+  const APP_VERSION = '5.1.1';
   const NEWS_SEEN_KEY = 'neon-drift.news.seen';
   const RELEASE_NOTES = [
+    { title: 'Вкладка «Промокоды»', text: 'Убран блок истории активаций. Вкладка содержит только форму ввода промокода.' },
     { title: 'Вкладка «Промокоды»', text: '10 новых промокодов: кредиты (включая ₡ 100 000), кейсы Touge Tuned и машины из магазина. Повторная машина компенсируется кредитами.' },
     { title: 'Сугробы в настройках', text: 'Снег постепенно накапливается в сугробы; эффект можно включить или выключить в настройках.' },
     { title: 'Онлайн с живыми игроками', text: 'Гонки 2–4 без ботов и свободный выезд на одном маршруте. Сервер подключается автоматически.' },
@@ -1990,35 +1991,6 @@
     if (!promos) return;
     const redeemed = promos.ensureList(save);
     $('#promo-redeemed-count').textContent = String(redeemed.length);
-    const grid = $('#promo-grid');
-    grid.textContent = '';
-    const items = redeemed.map(code => promos.find(code)).filter(Boolean);
-    if (!items.length) {
-      const empty = document.createElement('p');
-      empty.className = 'promo-empty';
-      empty.textContent = 'Пока нет активированных промокодов.';
-      grid.append(empty);
-      return;
-    }
-    for (const item of items) {
-      const card = document.createElement('article');
-      card.className = 'promo-card used';
-      const top = document.createElement('div');
-      top.className = 'promo-card-top';
-      const code = document.createElement('span');
-      code.className = 'promo-code';
-      code.textContent = item.code;
-      const badge = document.createElement('span');
-      badge.className = 'promo-badge';
-      badge.textContent = 'АКТИВИРОВАН';
-      top.append(code, badge);
-      const title = document.createElement('h3');
-      title.textContent = item.title;
-      const desc = document.createElement('p');
-      desc.textContent = item.description;
-      card.append(top, title, desc);
-      grid.append(card);
-    }
   }
   function activatePromo(rawCode) {
     const promos = window.NDPromos;
