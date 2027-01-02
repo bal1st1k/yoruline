@@ -161,10 +161,10 @@ function engineChecks() {
       assert.equal(build.weightKg, car.weightKg);
       assert.equal(build.engineId, car.stockEngineId);
       assert.equal(getSwapPrice(car.id, car.stockEngineId), 0);
-      assert.ok(car.price >= (car.brand==='ВАЗ'?1800:6000));
+      assert.ok(car.price === 0 || car.price >= (car.brand==='ВАЗ'?1800:6000));
       if (i) {
         assert.ok(car.powerToWeight >= cars[i - 1].powerToWeight);
-        if(!car.shopExclusive){const previous=cars.slice(0,i).filter(item=>!item.shopExclusive).at(-1);if(previous)assert.ok(car.price>=previous.price);}
+        if(!car.shopExclusive&&car.price>0){const previous=cars.slice(0,i).filter(item=>!item.shopExclusive&&item.price>0).at(-1);if(previous)assert.ok(car.price>=previous.price);}
       }
       for (const engine of engines) {
         const swap = computeBuild(car.id, {}, engine.id);
@@ -704,8 +704,8 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.8/);
-    assert.match(app, /const APP_VERSION = '5\.1\.3'/);
+    assert.match(html, /js\/app\.js\?v=5\.1\.5/);
+    assert.match(app, /const APP_VERSION = '5\.1\.5'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -726,7 +726,7 @@ function documentChecks() {
     assert.match(html, /id="open-news" data-action="news"/);
     assert.match(app, /button\.dataset\.action === 'news'\) \{ fillNewsModal\(\); openModal\('news'\); \}/);
     assert.match(app, /const NEWS_SEEN_KEY = 'neon-drift\.news\.seen'/);
-    assert.match(app, /const RELEASE_NOTES = \[\s*\{ title: 'Что нового'/);
+    assert.match(app, /const RELEASE_NOTES = \[\s*\{ title: 'Раскраски стартовых машин'/);
     assert.doesNotMatch(app, /\{ title: 'Сугробы в настройках'|\{ title: 'Онлайн с живыми игроками'/);
     assert.match(app, /firstRun = !rawText/);
     assert.match(app, /seenVersion = localStorage\.getItem\(NEWS_SEEN_KEY\)/);

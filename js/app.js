@@ -8,10 +8,10 @@
   const STORAGE_KEY = 'neon-drift.garage.v1';
   const MP_NAME_KEY = 'neon-drift.mp.name';
   const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
-  const APP_VERSION = '5.1.4';
+  const APP_VERSION = '5.1.5';
   const NEWS_SEEN_KEY = 'neon-drift.news.seen';
   const RELEASE_NOTES = [
-    { title: 'Исправлены стартовые машины', text: 'Исправлены заводские данные Suzuki Alto Works RS-R и изображения трёх бесплатных машин.' }
+    { title: 'Раскраски стартовых машин', text: 'Для AE91, Starlet KP61 и Suzuki Alto Works RS-X добавлены по шесть цветов кузова.' }
   ];
   const raceModes = { race:'Обычная гонка', 'time-attack':'Time Attack', duel:'Cat & Mouse', random:'Случайный старт' };
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };

@@ -4,7 +4,7 @@
 
 Всего машин: **69**.
 
-Suzuki Alto Works RS-R внесён по значениям из исходной таблицы пользователя: **CA72V, 610 кг, FF**. В исходной таблице также отмечен вариант AWD*.
+Suzuki Alto Works RS-X внесён по значениям из исходной таблицы пользователя: **CA72V, 610 кг, FF**. В исходной таблице также отмечен вариант AWD*.
 
 | Машина | Штатный мотор | Мощность, л.с. | Масса, кг | л.с./кг | Привод | Цена кузова |
 |---|---|---:|---:|---:|:---:|---:|
@@ -58,7 +58,7 @@ Suzuki Alto Works RS-R внесён по значениям из исходно�
 | Nissan Skyline GT-R V-Spec II Nür (BNR34) | RB26DETT | 280 | 1 560 | 0.179 | AWD | ₡ 24 500 |
 | Porsche 911 Turbo 3.3 (Typ 930) [Blackbird Spec] | Type 930/60 | 300 | 1 300 | 0.231 | RR | ₡ 62 000 |
 | Subaru Impreza WRX STi Coupe Type R Version V (GC8F) | EJ207 | 280 | 1 260 | 0.222 | AWD | ₡ 37 500 |
-| Suzuki Alto Works RS-R (CA72V) | F5A Turbo | 64 | 610 | 0.105 | FF (AWD*) | ₡ 0 |
+| Suzuki Alto Works RS-X (CA72V) | F5A Turbo | 64 | 610 | 0.105 | FF (AWD*) | ₡ 0 |
 | Toyota Altezza (SXE10) | 3S-GE | 209 | 1 340 | 0.156 | FR | ₡ 18 500 |
 | Toyota Chaser GT Twin Turbo (JZX81) | 1JZ-GTE | 180 | 1 470 | 0.122 | FR | ₡ 11 400 |
 | Toyota Corolla Levin (AE91) | 5A-F | 85 | 940 | 0.090 | FF | ₡ 0 |

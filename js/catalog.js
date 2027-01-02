@@ -45,7 +45,7 @@
     ['3au', '3A-U', 80, 189, [600, 1400], 'estimate', null,
       'Штатный мотор AE85. Масса сохранена из пользовательской таблицы; цена оценочная.'],
     ['f5a-turbo', 'F5A Turbo', 64, 60, [0, 0], 'stock-only', null,
-      'Штатный мотор Suzuki Alto Works RS-R. Внутриигровая масса двигателя — оценка; свап отключён.'],
+      'Штатный мотор Suzuki Alto Works RS-X. Внутриигровая масса двигателя — оценка; свап отключён.'],
     ['5a-f', '5A-F', 85, 126, [0, 0], 'stock-only', null,
       'Штатный мотор Toyota Corolla Levin AE91. Масса двигателя взята как внутриигровая оценка; свап отключён.'],
     ['4k-u', '4K-U', 72, 105, [0, 0], 'stock-only', null,
@@ -239,6 +239,30 @@
       '040': ['Super White II', '#F2F3EE'],
       '199': ['Alpine Silver Metallic', '#BFC4C8'],
       '202': ['Black Onyx', '#18191C']
+    },
+    ae91: {
+      white: ['Белый', '#F0EFEA'],
+      silver: ['Серебро', '#B8BDC2'],
+      black: ['Чёрный', '#1A1B1E'],
+      red: ['Красный', '#C41E24'],
+      'dark-blue': ['Тёмно-синий', '#1E3654'],
+      graphite: ['Серый графит', '#5F646B']
+    },
+    kp61: {
+      white: ['Белый', '#F0EFEA'],
+      red: ['Красный', '#C8281E'],
+      yellow: ['Жёлтый', '#E3B51F'],
+      'light-blue-metallic': ['Голубой металлик', '#6F9BC4'],
+      silver: ['Серебро', '#B8BDC2'],
+      black: ['Чёрный', '#1A1B1E']
+    },
+    'alto-works-cc72v': {
+      white: ['Белый', '#F2F2EE'],
+      red: ['Красный', '#CC1F2D'],
+      black: ['Чёрный', '#17181B'],
+      silver: ['Серебро', '#BCC1C6'],
+      blue: ['Синий', '#1F4E9A'],
+      burgundy: ['Бордовый', '#6E1F2B']
     }
   };
   const vwModels = {
@@ -258,11 +282,13 @@
   });
   const getCarPaints = id => id==='ttrs-8j'?audiPaints:Object.hasOwn(vwModels,id)?vwPaints:vazModels[id]?.palette||toyotaPaints[id];
   const hasCarPaint = (id,paint) => typeof paint==='string' && Object.hasOwn(getCarPaints(id)??{},paint);
-  const paintSprite = (id, paint) => `assets/cars/${id}-${paint}.png`;
+  const starterPaintCars = new Set(['ae91', 'kp61', 'alto-works-cc72v']);
+  const paintSprite = (id, paint, race = false) => `assets/cars/${id}-${paint}${race && starterPaintCars.has(id)?'-race':''}.png`;
   const toyotaBaseSprites = new Set(['altezza', 'ae85', 'mrs', 'mr2', 'ae86', 'supra']);
   const vwPhoto = (id, paint, view = 0) => `assets/vw/${id}/${paint}-${view}.webp`;
   const getCarSprite = (car, paint, race = false) => {
-    if (hasCarPaint(car.id,paint)) return paintSprite(car.id,paint);
+    if (hasCarPaint(car.id,paint)) return paintSprite(car.id,paint,race);
+    if (starterPaintCars.has(car.id)) return race ? car.raceSprite || car.sprite : `assets/cars/${car.id}-base.png`;
     if (!race && toyotaBaseSprites.has(car.id)) return `assets/cars/${car.id}-base.png`;
     return race || Object.hasOwn(toyotaPaints,car.id) ? car.raceSprite || car.sprite : car.sprite;
   };
@@ -295,7 +321,7 @@
     ['s2000', 'Honda S2000 (AP1)', 'Honda', 'FR', 'f20c', 250, 1240, 's2000-sprite.jpg'],
     ['ae85', 'Toyota Corolla Levin SR (AE85)', 'Toyota', 'FR', '3au', 80, 900,
       'ae85-sprite-original.jpg'],
-    ['alto-works-cc72v', 'Suzuki Alto Works RS-R (CA72V)', 'Suzuki', 'FF', 'f5a-turbo', 64, 610,
+    ['alto-works-cc72v', 'Suzuki Alto Works RS-X (CA72V)', 'Suzuki', 'FF', 'f5a-turbo', 64, 610,
       'assets/source/starter-cars/alto-works-cc72v.jpg'],
     ['ae91', 'Toyota Corolla Levin (AE91)', 'Toyota', 'FF', '5a-f', 85, 940,
       'assets/source/starter-cars/ae91.jpg'],
