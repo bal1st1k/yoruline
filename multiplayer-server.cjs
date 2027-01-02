@@ -229,7 +229,7 @@ class GameHub {
     this.queueTimeoutMs = options.queueTimeoutMs ?? 180000;
     this.minStateIntervalMs = options.minStateIntervalMs ?? 25;
     this.tickMs = options.tickMs ?? 250;
-    this.wsPingMs = options.wsPingMs ?? 25000;
+    this.wsPingMs = options.wsPingMs ?? 10000;
     this.maxMessageChars = options.maxMessageChars ?? 8192;
     this.clientSeq = 0;
     this.roomSeq = 0;
@@ -258,7 +258,7 @@ class GameHub {
     const client = {
       id, conn: connection, name: 'Игрок-' + id.slice(-3), carId: 'ae85', paint: null, hp: 0, hpt: 0,
       queue: null, freeTrack: null, raceRoom: null, lastState: null, lastStateAt: -Infinity,
-      pingOutstanding: false, joinedAt: this.now()
+      pingOutstanding: false, sessionId: null, joinedAt: this.now()
     };
     this.clients.set(id, client);
     connection.on('message', raw => this.handleRaw(client, raw));
@@ -296,7 +296,7 @@ class GameHub {
     for (const entry of sorted) {
       const compatible = sorted.filter(other =>
         other.track === entry.track && other.weather === entry.weather &&
-        Math.abs(other.hpt - entry.hpt) / Math.max(1, entry.hpt) <= this.powerWindow + 1e-9
+        Math.abs(other.hpt - entry.hpt) / Math.max(1, entry.hpt, other.hpt) <= this.powerWindow + 1e-9
       ).sort((a, b) =>
         Math.abs(a.hpt - entry.hpt) - Math.abs(b.hpt - entry.hpt) || a.joinedAt - b.joinedAt
       );
@@ -343,6 +343,16 @@ class GameHub {
     client.pingOutstanding = false;
     const type = typeof msg.type === 'string' ? msg.type : '';
     if (type === 'hello') {
+      const sessionId = sanitizeId(msg.sessionId, /^[a-zA-Z0-9_-]{8,64}$/);
+      if (sessionId) {
+        for (const other of [...this.clients.values()]) {
+          if (other !== client && other.sessionId === sessionId) {
+            other.conn.terminate();
+            this.removeClient(other);
+          }
+        }
+        client.sessionId = sessionId;
+      }
       this.updateProfile(client, msg);
       this.send(client, { type: 'hello', id: client.id, name: client.name, now: this.now() });
     } else if (type === 'ping') {
@@ -387,7 +397,7 @@ class GameHub {
     for (const anchor of sorted) {
       const compatible = sorted.filter(entry =>
         entry.track === anchor.track && entry.weather === anchor.weather &&
-        Math.abs(entry.hpt - anchor.hpt) / Math.max(1, anchor.hpt) <= this.powerWindow + 1e-9
+        Math.abs(entry.hpt - anchor.hpt) / Math.max(1, anchor.hpt, entry.hpt) <= this.powerWindow + 1e-9
       );
       const others = compatible.filter(entry => entry !== anchor).sort((a, b) =>
         Math.abs(a.hpt - anchor.hpt) - Math.abs(b.hpt - anchor.hpt) || a.joinedAt - b.joinedAt
