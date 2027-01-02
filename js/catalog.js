@@ -295,7 +295,7 @@
     ['s2000', 'Honda S2000 (AP1)', 'Honda', 'FR', 'f20c', 250, 1240, 's2000-sprite.jpg'],
     ['ae85', 'Toyota Corolla Levin SR (AE85)', 'Toyota', 'FR', '3au', 80, 900,
       'ae85-sprite-original.jpg'],
-    ['alto-works-cc72v', 'Suzuki Alto Works RS-R (CC72V)', 'Suzuki', 'AWD', 'f5a-turbo', 64, 650,
+    ['alto-works-cc72v', 'Suzuki Alto Works RS-R (CA72V)', 'Suzuki', 'FF', 'f5a-turbo', 64, 610,
       'assets/source/starter-cars/alto-works-cc72v.jpg'],
     ['ae91', 'Toyota Corolla Levin (AE91)', 'Toyota', 'FF', '5a-f', 85, 940,
       'assets/source/starter-cars/ae91.jpg'],
