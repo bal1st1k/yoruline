@@ -5,7 +5,7 @@
 
   // Set this to the deployed wss:// URL (for example wss://yoruline-online.onrender.com/ws)
   // to make GitHub Pages builds connect without asking the player for a server.
-  const PRODUCTION_ENDPOINT = '';
+  const PRODUCTION_ENDPOINT = 'wss://yoruline-online.onrender.com/ws';
   const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
   const DEFAULT_CONFIG = Object.freeze({ minPlayers: 2, maxPlayers: 4, powerWindow: 0.15, fillDelayMs: 2500, countdownMs: 3500 });
   const PALETTE = ['#ff6a93', '#f4d67d', '#7ba9ff', '#83f5cf', '#f7ba72', '#c9a1ff', '#ff9f6e', '#7fd8ff'];

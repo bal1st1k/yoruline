@@ -669,6 +669,7 @@ function rendererChecks() {
 function documentChecks() {
   const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(base, 'js', 'app.js'), 'utf8');
+  const multiplayer = fs.readFileSync(path.join(base, 'js', 'multiplayer.js'), 'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const available = new Set(ids);
   check('page IDs, local assets and script dependency order match the application', () => {
@@ -701,7 +702,8 @@ function documentChecks() {
     assert.match(html, /id="free-map-button"/);
     assert.match(html, /id="race-map-hint"/);
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
-    assert.match(html, /js\/multiplayer\.js\?v=5\.0\.1/);
+    assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
+    assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
     assert.match(html, /js\/app\.js\?v=5\.0\.2/);
     assert.match(app, /version:'5\.0\.0'/);
     assert.match(app, /NDMultiplayer\.Client/);
@@ -748,7 +750,7 @@ function documentChecks() {
     assert.equal(typeof onlineClient.Client, 'function');
     assert.equal(typeof onlineClient.RouteMapView, 'function');
     assert.equal(onlineClient.resolveEndpoint({ search: '', stored: '', override: '', origin: 'http://127.0.0.1:4181', hostname: '127.0.0.1', protocol: 'http:' }), 'ws://127.0.0.1:4181/ws');
-    assert.equal(onlineClient.resolveEndpoint({ search: '', stored: '', override: '', origin: 'https://example.github.io', hostname: 'example.github.io', protocol: 'https:' }), '');
+    assert.equal(onlineClient.resolveEndpoint({ search: '', stored: '', override: '', origin: 'https://bal1st1k.github.io', hostname: 'bal1st1k.github.io', protocol: 'https:' }), 'wss://yoruline-online.onrender.com/ws');
     assert.equal(onlineClient.resolveEndpoint({ search: '?mp=wss://example.onrender.com/ws', stored: '', override: '', origin: 'https://example.github.io', hostname: 'example.github.io', protocol: 'https:' }), 'wss://example.onrender.com/ws');
   });
 
