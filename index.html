@@ -9,7 +9,7 @@
   <meta name="description" content="Yoruline — гоночная аркада. Горные серпантины, Wangan, культовые машины и твоя идеальная сборка.">
   <title>YORULINE — гоночная аркада</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d7ff3f'/%3E%3Cpath d='M14 17h9l9 14 9-14h9L36 39v8h-8v-8z' fill='%230c1013'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=4.4.19">
+  <link rel="stylesheet" href="css/styles.css?v=4.4.20">
   <link rel="stylesheet" href="css/winter.css?v=1.1.0">
   <link rel="stylesheet" href="css/legends-newspaper.css?v=3.10.3">
   <link rel="stylesheet" href="css/akina-archive.css?v=3.11.0">
@@ -43,7 +43,7 @@
   <script src="js/tlt.js?v=3" defer></script>
   <script src="js/garage.js?v=4.4.33" defer></script>
   <script src="js/multiplayer.js?v=5.0.2" defer></script>
-  <script src="js/app.js?v=5.0.2" defer></script>
+  <script src="js/app.js?v=5.0.3" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -360,7 +360,35 @@
         <label class="setting-row volume-setting"><span><b>Общая громкость</b><small id="volume-label">42%</small></span><input type="range" id="setting-volume" min="0" max="100" step="1" aria-label="Громкость"></label>
         <label class="setting-row"><span><b>Графика</b><small>Детали, свечение и частицы</small></span><select id="setting-quality"><option value="high">Высокая</option><option value="low">Лёгкая</option></select></label>
         <label class="setting-row"><span><b>Меньше движения</b><small>Спокойная камера и эффекты</small></span><input type="checkbox" id="setting-motion" class="toggle"></label>
-      </div><button class="button button-outline full-width" id="fullscreen"><svg><use href="#i-full"/></svg> ПОЛНЫЙ ЭКРАН</button><button class="button button-outline full-width mobile-help-link" data-action="help">КАК ИГРАТЬ</button>
+      </div><button class="button button-outline full-width" id="fullscreen"><svg><use href="#i-full"/></svg> ПОЛНЫЙ ЭКРАН</button><button class="button button-outline full-width" id="open-news" data-action="news">ЧТО НОВОГО</button><button class="button button-outline full-width mobile-help-link" data-action="help">КАК ИГРАТЬ</button>
+    </section>
+
+    <section class="modal onboarding-modal welcome-modal" id="modal-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+      <button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+      <span class="eyebrow">YORULINE / ПЕРВЫЙ СТАРТ</span>
+      <h2 id="welcome-title">Добро пожаловать<span>.</span></h2>
+      <p class="onboarding-lead">Ночные серпантины, Wangan и культовые машины. Начни с готовой Toyota Corolla Levin SR (AE85) — остальное соберёшь в гараже и магазине.</p>
+      <div class="onboarding-grid">
+        <article class="onboarding-card"><span>01</span><div><b>Выбери заезд</b><p>На главной выбери маршрут и погоду, затем нажми «Старт». Цель — быстрее добраться до финиша.</p></div></article>
+        <article class="onboarding-card"><span>02</span><div><b>Управление</b><p><kbd>W</kbd>/<kbd>↑</kbd> газ, <kbd>S</kbd>/<kbd>↓</kbd> тормоз, <kbd>A</kbd><kbd>D</kbd> руль, <kbd>Пробел</kbd> дрифт, <kbd>Shift</kbd> нитро.</p></div></article>
+        <article class="onboarding-card"><span>03</span><div><b>Гараж и онлайн</b><p>Выигрывай кредиты, покупай машины, тюнинг и кейсы. Во вкладке «Онлайн» — живые игроки: гонки 2–4 и свободный выезд.</p></div></article>
+      </div>
+      <div class="onboarding-actions">
+        <button class="button button-lime full-width" data-action="close-modal">ПОЕХАЛИ <svg><use href="#i-arrow"/></svg></button>
+        <button class="text-button full-width" data-action="help">ПОКАЗАТЬ УПРАВЛЕНИЕ</button>
+      </div>
+    </section>
+
+    <section class="modal onboarding-modal news-modal" id="modal-news" role="dialog" aria-modal="true" aria-labelledby="news-title" hidden>
+      <button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+      <span class="eyebrow" id="news-eyebrow">ОБНОВЛЕНИЕ</span>
+      <h2 id="news-title">Что нового<span>.</span></h2>
+      <p class="onboarding-lead" id="news-lead">Коротко о главных изменениях в этой версии.</p>
+      <ul class="news-list" id="news-list"></ul>
+      <div class="onboarding-actions">
+        <button class="button button-lime full-width" data-action="close-modal">ПОНЯТНО <svg><use href="#i-arrow"/></svg></button>
+        <button class="text-button full-width" data-action="help">КАК ИГРАТЬ</button>
+      </div>
     </section>
 
     <section class="modal modal-help" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden><button class="modal-close icon-button" data-action="close-modal" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button><span class="eyebrow">СНАЧАЛА ЧУВСТВУЙ. ПОТОМ ЖМИ.</span><h2 id="help-title">Первый заезд<span>.</span></h2><div class="control-table"><div><span><kbd>W</kbd> / <kbd>↑</kbd></span><b>Газ</b></div><div><span><kbd>S</kbd> / <kbd>↓</kbd></span><b>Тормоз / задний ход</b></div><div><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><b>Руль</b></div><div><span><kbd>SPACE</kbd></span><b>Дрифт — держи в повороте</b></div><div><span><kbd>SHIFT</kbd></span><b>Нитро — пополняется само</b></div><div><span><kbd>ESC</kbd> / <kbd>P</kbd></span><b>Пауза</b></div></div><div class="help-tip"><span>01</span><p>Сбрось газ перед крутым поворотом. Зажми дрифт, поверни и добавь газ на выходе. Красивый угол приносит очки и кредиты.</p></div><div class="help-tip"><span>02</span><p>На тоге и Wangan пройди маршрут от старта до финиша. Контрольные точки идут по порядку. Столкновения замедляют, но заезд продолжается. Вся трасса видна на миникарте.</p></div><p class="mobile-help">На телефоне используй кнопки внизу экрана. Удобнее держать его горизонтально.</p><button class="button button-lime full-width" data-action="close-modal">ПОЕХАЛИ <svg><use href="#i-arrow"/></svg></button></section>

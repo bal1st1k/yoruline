@@ -8,6 +8,14 @@
   const STORAGE_KEY = 'neon-drift.garage.v1';
   const MP_NAME_KEY = 'neon-drift.mp.name';
   const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
+  const APP_VERSION = '5.0.0';
+  const NEWS_SEEN_KEY = 'neon-drift.news.seen';
+  const RELEASE_NOTES = [
+    { title: 'Онлайн с живыми игроками', text: 'Гонки 2–4 без ботов и свободный выезд на одном маршруте. Сервер подключается автоматически.' },
+    { title: 'Карта маршрута по M', text: 'В свободном выезде клик или касание ставит метку и переносит машину. В онлайн-заезде карта только для просмотра.' },
+    { title: 'Зимний сезон', text: 'Ночная зимняя тема с гирляндами, снегом и праздничным оформлением.' },
+    { title: '18 маршрутов', text: '16 горных спринтов и 2 скоростные трассы Wangan. Кольцевые трассы убраны.' }
+  ];
   const raceModes = { race:'Обычная гонка', 'time-attack':'Time Attack', duel:'Cat & Mouse', random:'Случайный старт' };
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };
   const ghostKey = (trackId, weather) => `neon-drift.ghost.v1.${trackId}.${weather}`;
@@ -30,8 +38,12 @@
   let migratedFromV1 = false;
   let migratedFromV2 = false;
   let backupSucceeded = false;
+  let firstRun = false;
+  let seenVersion = '';
   try {
     const rawText = localStorage.getItem(STORAGE_KEY), rawSave = JSON.parse(rawText || 'null');
+    firstRun = !rawText;
+    seenVersion = localStorage.getItem(NEWS_SEEN_KEY) || '';
     migratedFromV1 = rawSave?.schema === 'neon-drift' && rawSave.version === 1;
     migratedFromV2 = rawSave?.schema === 'neon-drift' && rawSave.version === 2;
     save = sanitize(rawSave);
@@ -43,7 +55,7 @@
       } catch (_) { /* The converted garage remains playable if backup storage is full. */ }
     }
   }
-  catch (_) { save = defaults(); storageAvailable = false; }
+  catch (_) { save = defaults(); storageAvailable = false; firstRun = false; seenVersion = APP_VERSION; }
   let toastTimer = 0;
   function toast(message, error = false) {
     const el = $('#toast');
@@ -219,6 +231,40 @@
     syncWinter();
   }
 
+  function markNewsSeen() {
+    seenVersion = APP_VERSION;
+    try { localStorage.setItem(NEWS_SEEN_KEY, APP_VERSION); } catch (_) {}
+  }
+  function fillNewsModal() {
+    $('#news-eyebrow').textContent = `ОБНОВЛЕНИЕ · ${APP_VERSION}`;
+    const list = $('#news-list');
+    if (!list) return;
+    list.replaceChildren(...RELEASE_NOTES.map((item, index) => {
+      const row = document.createElement('li');
+      const number = document.createElement('span');
+      number.textContent = String(index + 1).padStart(2, '0');
+      const body = document.createElement('div');
+      const title = document.createElement('b');
+      title.textContent = item.title;
+      const text = document.createElement('p');
+      text.textContent = item.text;
+      body.append(title, text);
+      row.append(number, body);
+      return row;
+    }));
+  }
+  function showStartupNotice() {
+    if (!storageAvailable) return;
+    if (firstRun && !seenVersion) {
+      markNewsSeen();
+      openModal('welcome');
+      return;
+    }
+    if (seenVersion === APP_VERSION) return;
+    fillNewsModal();
+    markNewsSeen();
+    openModal('news');
+  }
   function openModal(name) {
     if (!currentModal) focusBeforeModal = document.activeElement;
     currentModal = name;
@@ -968,6 +1014,7 @@
     if (button.dataset.selectMode) selectRaceMode(button.dataset.selectMode);
     if (button.dataset.action === 'race') launchRace();
     if (button.dataset.action === 'help') openModal('help');
+    if (button.dataset.action === 'news') { fillNewsModal(); openModal('news'); }
     if (button.dataset.action === 'settings') openModal('settings');
     if (button.dataset.action === 'close-modal') { if (currentModal === 'admin') closeAdmin(); else closeModal(); }
     if (button.dataset.admin && currentModal === 'admin') applyAdmin(button.dataset.admin);
@@ -1007,7 +1054,7 @@
   $('#modal-backdrop').addEventListener('click',event=>{
     if (event.target === $('#modal-backdrop')) {
       if (currentModal === 'admin') closeAdmin();
-      else if (['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap'].includes(currentModal)) closeModal();
+      else if (['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap','welcome','news'].includes(currentModal)) closeModal();
     }
   });
   for (const [id,key,eventName] of [['setting-sound','sound','change'],['setting-music','music','change'],['setting-radio','radio','change'],['setting-radio-station','radioStation','change'],['setting-radio-volume','radioVolume','input'],['setting-motion','reducedMotion','change'],['setting-volume','volume','input'],['pause-volume','volume','input'],['setting-quality','quality','change']]) {
@@ -1043,7 +1090,7 @@
     }
     if (currentModal) {
       if (currentModal === 'mpmap' && event.code === 'KeyM') { event.preventDefault(); closeModal(); return; }
-      if (event.code === 'Escape') { event.preventDefault(); if(currentModal==='admin')closeAdmin(); else if(currentModal==='pause')resumeRace(); else if(['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap'].includes(currentModal))closeModal(); }
+      if (event.code === 'Escape') { event.preventDefault(); if(currentModal==='admin')closeAdmin(); else if(currentModal==='pause')resumeRace(); else if(['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap','welcome','news'].includes(currentModal))closeModal(); }
       if (event.code === 'Tab') {
         const focusables=$$('button:not(:disabled),input,select,[tabindex="0"]',$(`#modal-${currentModal}`)).filter(el=>!el.hidden);
         const first=focusables[0],last=focusables[focusables.length-1];
@@ -1929,7 +1976,7 @@
 
   // A small read-only diagnostics API makes the shipped build inspectable.
   window.Yoruline=window.NeonDrift=Object.freeze({
-    version:'5.0.0',
+    version:APP_VERSION,
     getState:()=>({
       page:currentPage,racing,paused,modal:currentModal,track:save.selectedTrack,car:save.selectedCar,credits:save.credits,storageAvailable,hud:race?.getHUD()||null,
       multiplayer:{
@@ -1943,6 +1990,7 @@
   });
   mpInit();
   applySettings();refreshMenus();refreshDemo();requestAnimationFrame(frame);
+  showStartupNotice();
   if(migratedFromV1){persist();setTimeout(()=>toast('Гараж обновлён: машины перенесены, кредиты ×10.' + (backupSucceeded ? ' Копия старого прогресса сохранена.' : ' Экспортируй гараж для резервной копии.')),900);}
   if(migratedFromV2){persist();setTimeout(()=>toast('Гараж обновлён. Купленные детали и моторы сохранены; кейсы выдаются за финиш.'),900);}
   if(!storageAvailable)setTimeout(()=>toast('Сохранение недоступно. Используй экспорт прогресса.',true),1000);

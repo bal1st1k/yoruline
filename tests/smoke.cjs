@@ -688,7 +688,7 @@ function documentChecks() {
     for (const key of ['position', 'time', 'lap', 'progress', 'speed', 'nitro', 'integrity', 'best', 'combo', 'drift']) {
       assert.ok(available.has(`hud-${key}`), `Missing HUD target ${key}`);
     }
-    for (const modal of ['settings', 'help', 'pause', 'results', 'import', 'mpmap']) assert.ok(available.has(`modal-${modal}`));
+    for (const modal of ['settings', 'help', 'pause', 'results', 'import', 'mpmap', 'welcome', 'news']) assert.ok(available.has(`modal-${modal}`));
     for (const match of html.matchAll(/<use\b[^>]*\bhref="#([^"]+)"/g)) {
       assert.ok(available.has(match[1]), `Missing SVG symbol #${match[1]}`);
     }
@@ -704,8 +704,9 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.2/);
-    assert.match(app, /version:'5\.0\.0'/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.3/);
+    assert.match(app, /const APP_VERSION = '5\.0\.0'/);
+    assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
     assert.ok(fs.existsSync(path.join(base, 'render.yaml')), 'Render blueprint is required for deployment');
@@ -713,6 +714,29 @@ function documentChecks() {
     assert.match(render, /type:\s*web/);
     assert.match(render, /plan:\s*free/);
     assert.match(render, /healthCheckPath:\s*\/healthz/);
+  });
+
+  check('first-run welcome and what-is-new notices show once per version', () => {
+    assert.match(html, /css\/styles\.css\?v=4\.4\.20/);
+    assert.match(html, /id="modal-welcome"/);
+    assert.match(html, /id="modal-news"/);
+    assert.match(html, /id="news-list"/);
+    assert.match(html, /id="welcome-title"/);
+    assert.match(html, /data-action="help">ПОКАЗАТЬ УПРАВЛЕНИЕ/);
+    assert.match(html, /id="open-news" data-action="news"/);
+    assert.match(app, /button\.dataset\.action === 'news'\) \{ fillNewsModal\(\); openModal\('news'\); \}/);
+    assert.match(app, /const NEWS_SEEN_KEY = 'neon-drift\.news\.seen'/);
+    assert.match(app, /const RELEASE_NOTES = \[/);
+    assert.match(app, /firstRun = !rawText/);
+    assert.match(app, /seenVersion = localStorage\.getItem\(NEWS_SEEN_KEY\)/);
+    assert.match(app, /function showStartupNotice\(\)/);
+    assert.match(app, /if \(firstRun && !seenVersion\) \{[\s\S]*openModal\('welcome'\)/);
+    assert.match(app, /if \(seenVersion === APP_VERSION\) return;[\s\S]*openModal\('news'\)/);
+    assert.match(app, /localStorage\.setItem\(NEWS_SEEN_KEY, APP_VERSION\)/);
+    const noticeStyles = fs.readFileSync(path.join(base, 'css', 'styles.css'), 'utf8');
+    assert.match(noticeStyles, /\.onboarding-modal\{/);
+    for (const modal of ['welcome', 'news']) assert.match(app, new RegExp(`'${modal}'`));
+    assert.match(app, /showStartupNotice\(\);\s*$/m);
   });
 
   check('multiplayer and free-roam engines use no bots, no rewards and router-snapped teleport', () => {

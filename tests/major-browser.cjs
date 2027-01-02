@@ -9,7 +9,7 @@ const {spawn}=require('node:child_process');
   browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
   if(process.argv.includes('--blackbird')){
    for(const width of [2560,360,320]){
-    const page=await browser.newPage({viewport:{width,height:width===2560?1440:800}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});await page.evaluate(()=>{const s=NDProgress.defaults();s.credits=100000;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));});await page.reload({waitUntil:'networkidle'});await page.locator('[data-nav="shop"]').first().click();await page.locator('#shop-section').selectOption('blackbird');
+    const page=await browser.newPage({viewport:{width,height:width===2560?1440:800}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});await page.evaluate(()=>{const s=NDProgress.defaults();s.credits=100000;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));localStorage.setItem('neon-drift.news.seen',window.Yoruline.version);});await page.reload({waitUntil:'networkidle'});await page.locator('[data-nav="shop"]').first().click();await page.locator('#shop-section').selectOption('blackbird');
     for(const img of await page.locator('#blackbird-showcase img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}await page.locator('#shop-tabs').scrollIntoViewIfNeeded();await page.screenshot({path:`artifacts/blackbird-${width}.png`,fullPage:true});
     if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Blackbird horizontal overflow '+width);
     if(width===2560){
@@ -50,7 +50,7 @@ const {spawn}=require('node:child_process');
    if(errors.length)throw Error(errors.join('; '));
    if(label==='desktop'){
     await page.locator('[data-mercedes-photo="2"]').click();if(!await page.locator('#modal-photo').isVisible())throw Error('Photo modal did not open');await page.keyboard.press('Escape');
-    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('neon-drift.garage.v1'))||NDProgress.defaults();s.credits=100000;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));});await page.reload({waitUntil:'networkidle'});
+    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('neon-drift.garage.v1'))||NDProgress.defaults();s.credits=100000;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));localStorage.setItem('neon-drift.news.seen',window.Yoruline.version);});await page.reload({waitUntil:'networkidle'});
     await page.locator('[data-nav="shop"]').first().click();await page.locator('#shop-section').selectOption('mercedes');await page.locator('[data-exclusive-car="w201-evo2"]').first().click();
     await page.locator('[data-action="buy-case"][data-case="mercedes"]').click();await page.locator('[data-action="open-case"][data-case="mercedes"]').first().click();await page.locator('#loot-open-case').click();
     console.log('purchase/open',JSON.stringify(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('neon-drift.garage.v1'));return {owned:s.owned.includes('w201-evo2'),cases:s.inventory.cases.mercedes,pity:s.pity.mercedes};})));
@@ -61,7 +61,7 @@ const {spawn}=require('node:child_process');
   for(const [id,width,height] of [['akagi',2560,1440],['enna-skyline',360,800]]){
    const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:4181/',{waitUntil:'networkidle'});
-   await page.evaluate(id=>{const s=NDProgress.defaults();s.selectedTrack=id;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));},id);await page.reload({waitUntil:'networkidle'});
+   await page.evaluate(id=>{const s=NDProgress.defaults();s.selectedTrack=id;localStorage.setItem('neon-drift.garage.v1',JSON.stringify(s));localStorage.setItem('neon-drift.news.seen',window.Yoruline.version);},id);await page.reload({waitUntil:'networkidle'});
    await page.locator('#start-race').click();await page.waitForFunction(()=>window.NeonDrift.getState().racing);await page.waitForTimeout(3000);
    await page.screenshot({path:`artifacts/${id}-major-night.png`});console.log('race',id,JSON.stringify({state:await page.evaluate(()=>window.NeonDrift.getState()),errors}));if(errors.length)throw Error(errors.join('; '));await page.close();
   }
