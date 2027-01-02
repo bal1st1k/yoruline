@@ -704,8 +704,8 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.7/);
-    assert.match(app, /const APP_VERSION = '5\.1\.1'/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.8/);
+    assert.match(app, /const APP_VERSION = '5\.1\.2'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -726,7 +726,8 @@ function documentChecks() {
     assert.match(html, /id="open-news" data-action="news"/);
     assert.match(app, /button\.dataset\.action === 'news'\) \{ fillNewsModal\(\); openModal\('news'\); \}/);
     assert.match(app, /const NEWS_SEEN_KEY = 'neon-drift\.news\.seen'/);
-    assert.match(app, /const RELEASE_NOTES = \[/);
+    assert.match(app, /const RELEASE_NOTES = \[\s*\{ title: 'Что нового'/);
+    assert.doesNotMatch(app, /\{ title: 'Сугробы в настройках'|\{ title: 'Онлайн с живыми игроками'/);
     assert.match(app, /firstRun = !rawText/);
     assert.match(app, /seenVersion = localStorage\.getItem\(NEWS_SEEN_KEY\)/);
     assert.match(app, /function showStartupNotice\(\)/);
