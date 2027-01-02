@@ -361,6 +361,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .promo-catalog>summary::-webkit-details-marker{display:none}
 .promo-catalog>summary b{color:var(--lime);font-size:12px;padding:3px 8px;border:1px solid #49603a;border-radius:3px;background:#1d2818}
 .promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:20px 22px}
+.promo-empty{grid-column:1/-1;margin:0;padding:12px 0;font-size:13px;color:#8fa4ab}
 .promo-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #2b3c41;border-radius:5px;background:#131c21;min-width:0}
 .promo-card.used{border-color:#445c36;background:#162219}
 .promo-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}

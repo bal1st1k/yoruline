@@ -704,7 +704,7 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.5/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.6/);
     assert.match(app, /const APP_VERSION = '5\.1\.0'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
@@ -717,7 +717,7 @@ function documentChecks() {
   });
 
   check('first-run welcome and what-is-new notices show once per version', () => {
-    assert.match(html, /css\/styles\.css\?v=4\.4\.21/);
+    assert.match(html, /css\/styles\.css\?v=4\.4\.22/);
     assert.match(html, /id="modal-welcome"/);
     assert.match(html, /id="modal-news"/);
     assert.match(html, /id="news-list"/);

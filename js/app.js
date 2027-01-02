@@ -1989,14 +1989,20 @@
     const promos = window.NDPromos;
     if (!promos) return;
     const redeemed = promos.ensureList(save);
-    $('#promo-redeemed-count').textContent = `${redeemed.length} / ${promos.list.length}`;
-    $('#promo-total-count').textContent = String(promos.list.length);
+    $('#promo-redeemed-count').textContent = String(redeemed.length);
     const grid = $('#promo-grid');
     grid.textContent = '';
-    for (const item of promos.list) {
-      const used = redeemed.includes(item.code);
+    const items = redeemed.map(code => promos.find(code)).filter(Boolean);
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'promo-empty';
+      empty.textContent = 'Пока нет активированных промокодов.';
+      grid.append(empty);
+      return;
+    }
+    for (const item of items) {
       const card = document.createElement('article');
-      card.className = used ? 'promo-card used' : 'promo-card';
+      card.className = 'promo-card used';
       const top = document.createElement('div');
       top.className = 'promo-card-top';
       const code = document.createElement('span');
@@ -2004,22 +2010,13 @@
       code.textContent = item.code;
       const badge = document.createElement('span');
       badge.className = 'promo-badge';
-      badge.textContent = used ? 'АКТИВИРОВАН' : item.type === 'car' ? 'МАШИНА' : item.type === 'bundle' ? 'НАБОР' : 'КРЕДИТЫ';
+      badge.textContent = 'АКТИВИРОВАН';
       top.append(code, badge);
       const title = document.createElement('h3');
       title.textContent = item.title;
       const desc = document.createElement('p');
       desc.textContent = item.description;
-      const actions = document.createElement('div');
-      actions.className = 'promo-card-actions';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = used ? 'button button-outline' : 'button button-lime';
-      btn.disabled = used;
-      btn.textContent = used ? 'ИСПОЛЬЗОВАН' : 'АКТИВИРОВАТЬ';
-      if (!used) btn.addEventListener('click', () => activatePromo(item.code));
-      actions.append(btn);
-      card.append(top, title, desc, actions);
+      card.append(top, title, desc);
       grid.append(card);
     }
   }
