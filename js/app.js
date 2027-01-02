@@ -8,9 +8,11 @@
   const STORAGE_KEY = 'neon-drift.garage.v1';
   const MP_NAME_KEY = 'neon-drift.mp.name';
   const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
-  const APP_VERSION = '5.0.0';
+  const APP_VERSION = '5.1.0';
   const NEWS_SEEN_KEY = 'neon-drift.news.seen';
   const RELEASE_NOTES = [
+    { title: 'Вкладка «Промокоды»', text: '10 новых промокодов: кредиты (включая ₡ 100 000), кейсы Touge Tuned и машины из магазина. Повторная машина компенсируется кредитами.' },
+    { title: 'Сугробы в настройках', text: 'Снег постепенно накапливается в сугробы; эффект можно включить или выключить в настройках.' },
     { title: 'Онлайн с живыми игроками', text: 'Гонки 2–4 без ботов и свободный выезд на одном маршруте. Сервер подключается автоматически.' },
     { title: 'Карта маршрута по M', text: 'В свободном выезде клик или касание ставит метку и переносит машину. В онлайн-заезде карта только для просмотра.' },
     { title: 'Зимний сезон', text: 'Ночная зимняя тема с гирляндами, снегом и праздничным оформлением.' },
@@ -206,7 +208,7 @@
     $('#ready-car-name').textContent = cars.find(car=>car.id===save.selectedCar).name;
     for (const el of $$('[data-wallet]')) el.textContent = number(save.credits);
   }
-  function refreshMenus() { renderTracks(); renderGarage(); renderRecords(); garageUI.renderShop(); updateReady(); mpSyncProfile(); mpRenderCar(); }
+  function refreshMenus() { renderTracks(); renderGarage(); renderRecords(); renderPromos(); garageUI.renderShop(); updateReady(); mpSyncProfile(); mpRenderCar(); }
   function refreshDemo() {
     demo = new Engine({ trackId: save.selectedTrack, carId: save.selectedCar, paint: save.paints[save.selectedCar], upgrades: save.upgrades[save.selectedCar], engineId: save.selectedEngines[save.selectedCar], cards: save.equippedCards[save.selectedCar], seed: 19, weather:$('#race-weather').value });
     // Move the live preview onto the course before revealing the camera.
@@ -218,13 +220,14 @@
     previewRenderer.render(demo, 0, { attract: true, reducedMotion: save.settings.reducedMotion });
   }
   function navigate(page) {
-    if (!['home','garage','records','shop','multiplayer'].includes(page)) return;
+    if (!['home','garage','records','shop','promos','multiplayer'].includes(page)) return;
     currentPage = page;
     for (const view of $$('.page')) { view.hidden = view.id !== `view-${page}`; view.classList.toggle('active',!view.hidden); }
     for (const button of $$('.rail-button[data-nav]')) { const active = button.dataset.nav === page; button.classList.toggle('active',active); if (active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); }
     if (page === 'garage') renderGarage();
     if (page === 'records') renderRecords();
     if (page === 'shop') garageUI.renderShop();
+    if (page === 'promos') renderPromos();
     if (page === 'multiplayer') mpOnOpenPage();
     if (!racing) mpSyncPresence();
     window.scrollTo({top:0,behavior:'instant'});
@@ -1975,6 +1978,72 @@
     closeModal(false);
     toast('Метка поставлена. Машина перенесена на маршрут.');
   }
+
+  function setPromoStatus(message, isError = false) {
+    const el = $('#promo-status');
+    el.textContent = message;
+    el.classList.toggle('error', isError);
+    el.hidden = !message;
+  }
+  function renderPromos() {
+    const promos = window.NDPromos;
+    if (!promos) return;
+    const redeemed = promos.ensureList(save);
+    $('#promo-redeemed-count').textContent = `${redeemed.length} / ${promos.list.length}`;
+    $('#promo-total-count').textContent = String(promos.list.length);
+    const grid = $('#promo-grid');
+    grid.textContent = '';
+    for (const item of promos.list) {
+      const used = redeemed.includes(item.code);
+      const card = document.createElement('article');
+      card.className = used ? 'promo-card used' : 'promo-card';
+      const top = document.createElement('div');
+      top.className = 'promo-card-top';
+      const code = document.createElement('span');
+      code.className = 'promo-code';
+      code.textContent = item.code;
+      const badge = document.createElement('span');
+      badge.className = 'promo-badge';
+      badge.textContent = used ? 'АКТИВИРОВАН' : item.type === 'car' ? 'МАШИНА' : item.type === 'bundle' ? 'НАБОР' : 'КРЕДИТЫ';
+      top.append(code, badge);
+      const title = document.createElement('h3');
+      title.textContent = item.title;
+      const desc = document.createElement('p');
+      desc.textContent = item.description;
+      const actions = document.createElement('div');
+      actions.className = 'promo-card-actions';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = used ? 'button button-outline' : 'button button-lime';
+      btn.disabled = used;
+      btn.textContent = used ? 'ИСПОЛЬЗОВАН' : 'АКТИВИРОВАТЬ';
+      if (!used) btn.addEventListener('click', () => activatePromo(item.code));
+      actions.append(btn);
+      card.append(top, title, desc, actions);
+      grid.append(card);
+    }
+  }
+  function activatePromo(rawCode) {
+    const promos = window.NDPromos;
+    if (!promos) return;
+    const result = promos.redeem(save, rawCode, cars);
+    if (!result.ok) {
+      setPromoStatus(result.message, true);
+      toast(result.message, true);
+      return;
+    }
+    persist();
+    refreshMenus();
+    $('#promo-input').value = '';
+    setPromoStatus(result.message, false);
+    toast(result.message);
+  }
+  $('#promo-form').addEventListener('submit', event => {
+    event.preventDefault();
+    unlockAudio();
+    audio.play('click');
+    activatePromo($('#promo-input').value);
+  });
 
   // A small read-only diagnostics API makes the shipped build inspectable.
   window.Yoruline=window.NeonDrift=Object.freeze({

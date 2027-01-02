@@ -675,7 +675,7 @@ function documentChecks() {
   check('page IDs, local assets and script dependency order match the application', () => {
     assert.equal(available.size, ids.length, 'HTML IDs must be unique');
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1].split('?')[0]);
-    assert.deepEqual(scripts, ['js/catalog.js', 'js/tuning-cards.js', 'js/tracks.js', 'js/traffic.js', 'js/engine.js', 'js/shop.js', 'js/radio.js', 'js/winter.js', 'js/progress.js', 'js/loot.js', 'js/renderer.js', 'js/audio.js', 'js/bmw-archive.js', 'js/bmw.js', 'js/vw.js', 'js/audi.js', 'js/tlt.js', 'js/garage.js', 'js/multiplayer.js', 'js/app.js']);
+    assert.deepEqual(scripts, ['js/catalog.js', 'js/tuning-cards.js', 'js/tracks.js', 'js/traffic.js', 'js/engine.js', 'js/shop.js', 'js/radio.js', 'js/winter.js', 'js/promos.js', 'js/progress.js', 'js/loot.js', 'js/renderer.js', 'js/audio.js', 'js/bmw-archive.js', 'js/bmw.js', 'js/vw.js', 'js/audi.js', 'js/tlt.js', 'js/garage.js', 'js/multiplayer.js', 'js/app.js']);
     const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css(?:\?[^"]*)?)"/g)].map(match => match[1].split('?')[0]);
     for (const asset of [...scripts, ...styles]) {
       assert.ok(!asset.includes('://'), 'The game must remain independent of a network connection');
@@ -704,8 +704,8 @@ function documentChecks() {
     assert.match(html, /css\/multiplayer\.css\?v=5\.0\.0/);
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
-    assert.match(html, /js\/app\.js\?v=5\.0\.3/);
-    assert.match(app, /const APP_VERSION = '5\.0\.0'/);
+    assert.match(html, /js\/app\.js\?v=5\.0\.5/);
+    assert.match(app, /const APP_VERSION = '5\.1\.0'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -717,7 +717,7 @@ function documentChecks() {
   });
 
   check('first-run welcome and what-is-new notices show once per version', () => {
-    assert.match(html, /css\/styles\.css\?v=4\.4\.20/);
+    assert.match(html, /css\/styles\.css\?v=4\.4\.21/);
     assert.match(html, /id="modal-welcome"/);
     assert.match(html, /id="modal-news"/);
     assert.match(html, /id="news-list"/);
@@ -737,6 +737,43 @@ function documentChecks() {
     assert.match(noticeStyles, /\.onboarding-modal\{/);
     for (const modal of ['welcome', 'news']) assert.match(app, new RegExp(`'${modal}'`));
     assert.match(app, /showStartupNotice\(\);\s*$/m);
+  });
+
+  check('promo codes tab defines 10 unique rewards, persists redemptions and compensates owned cars', () => {
+    const promos = require(path.join(base, 'js', 'promos.js'));
+    const progress = require(path.join(base, 'js', 'progress.js'));
+    const catalog = require(path.join(base, 'js', 'catalog.js'));
+    assert.match(html, /data-nav="promos"/);
+    assert.match(html, /id="view-promos"/);
+    assert.match(html, /id="promo-form"/);
+    assert.match(html, /id="promo-input"/);
+    assert.match(html, /id="promo-grid"/);
+    assert.equal(promos.list.length, 10);
+    assert.equal(new Set(promos.list.map(item => item.code)).size, 10);
+    const sample = progress.defaults();
+    const resCredits = promos.redeem(sample, '  yoruline100k ', catalog.cars);
+    assert.equal(resCredits.ok, true);
+    assert.equal(sample.credits, 1200 + 100000);
+    assert.equal(promos.redeem(sample, 'YORULINE100K', catalog.cars).ok, false);
+    const resBundle = promos.redeem(sample, 'NEWYEAR2027', catalog.cars);
+    assert.equal(resBundle.ok, true);
+    assert.equal(sample.credits, 1200 + 150000);
+    assert.equal(sample.inventory.cases.street, 3);
+    const resCar = promos.redeem(sample, 'BLACKBIRD930', catalog.cars);
+    assert.equal(resCar.ok, true);
+    assert.ok(sample.owned.includes('930-blackbird'));
+    const s2000Car = catalog.cars.find(item => item.id === 's2000');
+    sample.owned.push('s2000');
+    const creditsBeforeDup = sample.credits;
+    const resDup = promos.redeem(sample, 'S2000SHADOW', catalog.cars);
+    assert.equal(resDup.ok, true);
+    assert.equal(resDup.duplicateCar, true);
+    assert.equal(sample.credits, creditsBeforeDup + s2000Car.price);
+    for (const item of promos.list.filter(entry => entry.type === 'car')) {
+      assert.ok(catalog.cars.some(car => car.id === item.carId), `Missing car ${item.carId}`);
+    }
+    const sanitized = progress.sanitize(sample);
+    assert.deepEqual(sanitized.redeemedPromos, ['YORULINE100K', 'NEWYEAR2027', 'BLACKBIRD930', 'S2000SHADOW']);
   });
 
   check('multiplayer and free-roam engines use no bots, no rewards and router-snapped teleport', () => {
@@ -824,7 +861,7 @@ function documentChecks() {
     assert.deepEqual(Object.keys(clean.records), ['akina']);
     assert.equal(clean.records.akina.carId, 'ae85'); assert.equal(clean.records.akina.bestPosition, 4);
     assert.equal(clean.records.akina.races, 1);
-    assert.deepEqual(clean.settings, { sound: true, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .42, quality: 'high', reducedMotion: true });
+    assert.deepEqual(clean.settings, { sound: true, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .42, quality: 'high', snowdrifts: true, reducedMotion: true });
     assert.deepEqual(plain(sanitize(clean)), clean, 'Sanitizing a clean save must stay stable');
   });
   check('version one migration preserves cars, records, settings and tuning', () => {
@@ -849,7 +886,7 @@ function documentChecks() {
     assert.equal(clean.records.akina.carId, 'fd3s'); assert.equal(clean.records.akina.bestTime, 91);
     assert.equal(clean.records.akina.bestLap, 91); assert.equal(clean.records.akina.races, 3);
     assert.equal(clean.career.totalCredits, 30000); assert.equal(clean.career.totalDrift, 4567);
-    assert.deepEqual(clean.settings, { sound: false, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .3, quality: 'low', reducedMotion: true });
+    assert.deepEqual(clean.settings, { sound: false, music: true, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .3, quality: 'low', snowdrifts: true, reducedMotion: true });
     assert.deepEqual(plain(sanitize(clean)), clean);
   });
   check('version two migration keeps earned money and paid tuning while adding an empty inventory', () => {

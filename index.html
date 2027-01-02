@@ -9,7 +9,7 @@
   <meta name="description" content="Yoruline — гоночная аркада. Горные серпантины, Wangan, культовые машины и твоя идеальная сборка.">
   <title>YORULINE — гоночная аркада</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d7ff3f'/%3E%3Cpath d='M14 17h9l9 14 9-14h9L36 39v8h-8v-8z' fill='%230c1013'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/styles.css?v=4.4.20">
+  <link rel="stylesheet" href="css/styles.css?v=4.4.21">
   <link rel="stylesheet" href="css/winter.css?v=1.1.0">
   <link rel="stylesheet" href="css/legends-newspaper.css?v=3.10.3">
   <link rel="stylesheet" href="css/akina-archive.css?v=3.11.0">
@@ -32,7 +32,8 @@
   <script src="js/shop.js?v=4.4.26" defer></script>
   <script src="js/radio.js?v=3.10.1" defer></script>
   <script src="js/winter.js?v=1.2.0" defer></script>
-  <script src="js/progress.js?v=4.4.24" defer></script>
+  <script src="js/promos.js?v=1.0.0" defer></script>
+  <script src="js/progress.js?v=4.4.25" defer></script>
   <script src="js/loot.js?v=3.14.0" defer></script>
   <script src="js/renderer.js?v=5.0.2" defer></script>
   <script src="js/audio.js?v=4.4.24" defer></script>
@@ -43,7 +44,7 @@
   <script src="js/tlt.js?v=3" defer></script>
   <script src="js/garage.js?v=4.4.33" defer></script>
   <script src="js/multiplayer.js?v=5.0.2" defer></script>
-  <script src="js/app.js?v=5.0.3" defer></script>
+  <script src="js/app.js?v=5.0.5" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -65,6 +66,7 @@
     <symbol id="i-online" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.8 2.7 15.2 0 18M12 3c-2.7 2.8-2.7 15.2 0 18"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></symbol>
     <symbol id="i-snowflake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 6l2.6-2.6M12 6 9.4 3.4M12 18l2.6 2.6M12 18l-2.6 2.6M6.2 8.2 3.4 9M17.8 15.8l2.8-.8M6.2 15.8 3.4 15M17.8 8.2l2.8.8"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zm11-2v12"/></symbol>
   </defs></svg>
 
   <div id="menu-shell" class="shell">
@@ -107,6 +109,7 @@
         <button class="rail-button" data-nav="multiplayer" aria-label="Онлайн" title="Онлайн"><svg><use href="#i-online"/></svg><span>Онлайн</span></button>
         <button class="rail-button" data-nav="garage" aria-label="Гараж" title="Гараж"><svg><use href="#i-car"/></svg><span>Гараж</span></button>
         <button class="rail-button" data-nav="shop" aria-label="Магазин" title="Магазин"><svg><use href="#i-shop"/></svg><span>Магазин</span></button>
+        <button class="rail-button" data-nav="promos" aria-label="Промокоды" title="Промокоды"><svg><use href="#i-ticket"/></svg><span>Промо</span></button>
         <button class="rail-button" data-nav="records" aria-label="Рекорды" title="Рекорды"><svg><use href="#i-cup"/></svg><span>Рекорды</span></button>
         <button class="rail-button" data-action="help" aria-label="Как играть" title="Как играть"><svg><use href="#i-help"/></svg><span>Помощь</span></button>
         <button class="rail-button mobile-settings" data-action="settings" aria-label="Настройки" title="Настройки"><svg><use href="#i-settings"/></svg><span>Меню</span></button>
@@ -288,6 +291,28 @@
         <div id="garage-pane-engines" class="garage-pane" hidden><div class="section-heading"><div><span class="eyebrow">ДРУГОЙ МОТОР. ДРУГОЙ ХАРАКТЕР.</span><h2>Сердце твоей сборки<span>.</span></h2></div><span class="section-note">ДОСТУПНОСТЬ СВАПА ЗАВИСИТ ОТ МОТОРА</span></div><div class="economy-note">Не каждый мотор доступен для свапа: недоступные показаны в полном каталоге. Купленный мотор остаётся у этой машины; повторная установка бесплатна. <details class="engine-price-details"><summary>Как рассчитываются цены</summary><p>Ориентиры в долларах — цены продавцов или оценка по семейству. Игровая цена снижена для баланса и ограничена 75% цены машины.</p></details></div><aside id="vaz-swap-summary" hidden></aside><div id="engine-toolbar" class="engine-toolbar"><label><span class="filter-label">Совместимость</span><select id="engine-compatibility"><option value="compatible">Можно установить на эту машину</option><option value="all">Все моторы каталога</option></select></label><label><span class="filter-label">Тип</span><select id="engine-type"><option value="all">Все типы</option><option value="na">Атмосферные (NA)</option><option value="turbo">Турбо</option><option value="rotary">Роторные</option><option value="v8">V8</option></select></label><label><span class="filter-label">Сортировка</span><select id="engine-sort"><option value="name">По названию</option><option value="weight-asc">По весу: лёгкие сначала</option><option value="weight-desc">По весу: тяжёлые сначала</option><option value="power-asc">По мощности: меньше сначала</option><option value="power-desc">По мощности: больше сначала</option></select></label><span id="engine-results-count" class="engine-results-count"></span></div><div id="engine-grid" class="engine-grid"></div><a class="text-button source-document" href="ECONOMY.md" target="_blank" rel="noopener">ФОРМУЛЫ И ИСТОЧНИКИ ЦЕН ↗</a></div>
         <div id="garage-pane-inventory" class="garage-pane" hidden><div class="inventory-heading"><div><span class="eyebrow">ТВОИ ТРОФЕИ / ЛОКАЛЬНЫЙ ГАРАЖ</span><h2>Железо приходит с финишем<span>.</span></h2></div><span class="inventory-total"><b data-spare-count>0</b> СВОБОДНЫХ КАРТОЧЕК</span></div><div id="case-panel" class="case-panel owned-case-panel"></div><div class="case-panel owned-case-panel s2000-owned-case" id="s2000-owned-case" hidden><div class="owned-case-image"><img id="s2000-owned-image" alt="Кейс Purple Shadow"></div><div><span class="eyebrow">PURPLE SHADOW / ×<b id="s2000-owned-count">0</b></span><h3>Honda S2000<span>.</span></h3><p>Синяя карта, монеты или Honda S2000. Шанс машины — 2%. Если она уже есть — случайная красная деталь.</p></div><div class="owned-case-actions"><button class="button button-purple" data-action="open-case" data-case="s2000">ОТКРЫТЬ КЕЙС <svg><use href="#i-arrow"/></svg></button><button class="text-button" data-nav="shop">В МАГАЗИН <svg><use href="#i-arrow"/></svg></button></div></div><div id="takumi-owned-cases"></div><div id="legends-owned-case"></div><div id="brothers-owned-case"></div><div id="roadster-owned-case"></div><div id="mercedes-owned-case"></div><div id="bmw-owned-case"></div><div id="vw-owned-case"></div><div id="audi-owned-case"></div><div id="tlt-owned-case"></div><div id="mustang-owned-case"></div><div id="italy-owned-case"></div><div id="blackbird-owned-case"></div><section id="inventory-car-cards" class="inventory-car-cards" aria-label="Карточки особых машин"></section><div id="craft-panel" class="craft-grid"></div><div class="catalog-toolbar inventory-toolbar"><label><span class="sr-only">Редкость карточек</span><select id="inventory-rarity"><option value="all">Все редкости</option><option value="blue">Синие · уровень 1</option><option value="yellow">Жёлтые · уровень 2</option><option value="red">Красные · уровень 3</option></select></label><label><span class="sr-only">Тип карточки</span><select id="inventory-slot"><option value="all">Все детали</option></select></label><span class="inventory-equip-note">УСТАНОВКА НА <b id="inventory-car-name"></b></span></div><div id="inventory-grid" class="inventory-grid"></div></div>
         <div class="garage-bottom"><span>₡ Кредиты за финиш и дрифт. Тюнинг меняет мощность, массу и поведение машины.</span><button class="button button-lime" data-action="race">ИСПЫТАТЬ НА ТРАССЕ <svg><use href="#i-arrow"/></svg></button></div>
+      </section>
+
+      <section id="view-promos" class="page" aria-labelledby="promos-title" hidden>
+        <div class="page-heading"><div><span class="eyebrow">YORULINE / БОНУСЫ И ПОДАРКИ</span><h1 id="promos-title">ПРОМО<br><span>КОДЫ.</span></h1></div><p>Вводи код — получай кредиты, кейсы или машины из магазина.<br>Каждый промокод активируется один раз на сохранение.</p></div>
+        <section class="promo-panel" aria-label="Активация промокода">
+          <div class="promo-panel-head">
+            <div><span class="eyebrow">АКТИВАЦИЯ</span><h2>Введи промокод<span>.</span></h2></div>
+            <span class="promo-counter">АКТИВИРОВАНО <b id="promo-redeemed-count">0 / 10</b></span>
+          </div>
+          <form class="promo-form" id="promo-form" autocomplete="off">
+            <label class="sr-only" for="promo-input">Промокод</label>
+            <input id="promo-input" type="text" maxlength="32" placeholder="Например, YORULINE100K" spellcheck="false" autocapitalize="characters">
+            <button class="button button-lime" id="promo-submit" type="submit">АКТИВИРОВАТЬ <svg><use href="#i-arrow"/></svg></button>
+          </form>
+          <p id="promo-status" class="promo-status" role="status" aria-live="polite" hidden></p>
+          <p class="promo-note">Регистр не важен. Если машина из промокода уже есть в гараже, начислим её стоимость кредитами.</p>
+        </section>
+        <details class="promo-catalog" open>
+          <summary><span>Доступные промокоды</span><b id="promo-total-count">10</b></summary>
+          <div id="promo-grid" class="promo-grid"></div>
+        </details>
+        <div class="garage-bottom"><span>Активированные промокоды сохраняются вместе с гаражом.</span><button class="button button-outline" data-nav="garage">В ГАРАЖ <svg><use href="#i-arrow"/></svg></button></div>
       </section>
 
       <section id="view-records" class="page" aria-labelledby="records-title" hidden>
