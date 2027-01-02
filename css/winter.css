@@ -20,6 +20,17 @@ body{background:#060c18}
 .winter-snow{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;user-select:none;contain:strict;opacity:.95}
 .winter-snow[data-mode=modal]{z-index:0;opacity:.85;mask-image:radial-gradient(ellipse at center,#0005 5%,#0007 45%,#000 92%)}
 .winter-snow[hidden],.winter-scene[hidden]{display:none!important}
+.snowdrift-host{position:relative}
+.winter-snowdrift{position:absolute;display:block;left:0;bottom:calc(100% - 2px);width:100%;height:15px;z-index:5;pointer-events:none;user-select:none;transform-origin:50% 100%;animation:winter-accumulate 75s ease-out both;filter:drop-shadow(0 2px 2px #091b3380)}
+.winter-snowdrift svg{display:block;width:100%;height:100%;overflow:visible}
+.winter-snowdrift .drift-base{fill:#a8c5dd}
+.winter-snowdrift .drift-light{fill:#f0f8ff}
+#modal-backdrop>.modal>.winter-snowdrift,.track-card>.winter-snowdrift,.car-card>.winter-snowdrift,.case-panel>.winter-snowdrift{top:0;bottom:auto;transform-origin:50% 0}
+.race-mode-grid button>.winter-snowdrift{height:9px}
+@keyframes winter-accumulate{0%,3%{transform:scaleY(.02);opacity:0}12%{opacity:1}55%{transform:scaleY(.48)}100%{transform:scaleY(1);opacity:1}}
+body.no-snowdrifts .winter-snowdrift{display:none!important}
+@media(prefers-reduced-motion:reduce){.winter-snowdrift{animation:none;transform:none}}
+body.reduce-motion .winter-snowdrift{animation:none;transform:none}
 .winter-snow-layer{position:absolute;inset:0;pointer-events:none}
 .winter-flake{position:absolute;top:-10px;display:block;width:var(--snow-size);height:var(--snow-size);border-radius:50%;background:var(--snow-color);color:var(--snow-color);opacity:var(--snow-opacity);will-change:transform;animation:winter-fall var(--snow-duration) var(--snow-delay) linear infinite}
 .winter-snow-layer[data-layer=mid] .winter-flake{box-shadow:0 0 3px #dff3ff66}

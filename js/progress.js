@@ -26,7 +26,7 @@
       inventory: { cases: Object.fromEntries(['street',...Object.keys(shop.specialCases)].map(id=>[id,0])), cards: {} }, lastDrop: null, lastReward: null,
       shop: { cycle: 0, purchased: [] }, pity: Object.fromEntries(Object.keys(shop.specialCases).map(id=>[id,0])),
       records: {}, career: { races: 0, wins: 0, totalDrift: 0, totalCredits: 0, totalCases: 0, openedCases: 0, craftedCards: 0 },
-      settings: { sound: true, music: false, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .42, quality: 'high', reducedMotion: typeof root.matchMedia === 'function' ? root.matchMedia('(prefers-reduced-motion: reduce)').matches : false }
+      settings: { sound: true, music: false, radio:false, radioStation:'eurobeat', radioVolume:.65, volume: .42, quality: 'high', snowdrifts: true, reducedMotion: typeof root.matchMedia === 'function' ? root.matchMedia('(prefers-reduced-motion: reduce)').matches : false }
     };
   }
   function migrateV1(raw) {
@@ -119,7 +119,7 @@
     clean.shop = { cycle: Math.floor(bounded(obj(raw.shop).cycle)), purchased: obj(raw.shop).purchased };
     shop.ensureStock(clean);
     const settings = obj(raw.settings);
-    for (const key of ['sound', 'music', 'radio', 'reducedMotion']) if (typeof settings[key] === 'boolean') clean.settings[key] = settings[key];
+    for (const key of ['sound', 'music', 'radio', 'reducedMotion', 'snowdrifts']) if (typeof settings[key] === 'boolean') clean.settings[key] = settings[key];
     clean.settings.radioStation=radio.stationById(settings.radioStation).id;
     clean.settings.radioVolume=bounded(settings.radioVolume,.65,1);
     if(clean.settings.radio)clean.settings.music=false;

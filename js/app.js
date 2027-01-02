@@ -170,6 +170,8 @@
     previewRenderer.setQuality(save.settings.quality);
     raceRenderer.setQuality(save.settings.quality);
     document.body.classList.toggle('reduce-motion', save.settings.reducedMotion);
+    document.body.classList.toggle('no-snowdrifts', !save.settings.snowdrifts);
+    $('#setting-snowdrifts').checked = save.settings.snowdrifts;
     $('#sound-button use').setAttribute('href', save.settings.sound ? '#i-volume' : '#i-muted');
     $('#sound-button').setAttribute('aria-label', save.settings.sound ? 'Выключить звук' : 'Включить звук');
     $('#setting-sound').checked = save.settings.sound;
@@ -1057,7 +1059,7 @@
       else if (['settings','help','import','map','loot','photo','car-card','vw-compare','matchup','mpmap','welcome','news'].includes(currentModal)) closeModal();
     }
   });
-  for (const [id,key,eventName] of [['setting-sound','sound','change'],['setting-music','music','change'],['setting-radio','radio','change'],['setting-radio-station','radioStation','change'],['setting-radio-volume','radioVolume','input'],['setting-motion','reducedMotion','change'],['setting-volume','volume','input'],['pause-volume','volume','input'],['setting-quality','quality','change']]) {
+  for (const [id,key,eventName] of [['setting-sound','sound','change'],['setting-music','music','change'],['setting-radio','radio','change'],['setting-radio-station','radioStation','change'],['setting-radio-volume','radioVolume','input'],['setting-motion','reducedMotion','change'],['setting-snowdrifts','snowdrifts','change'],['setting-volume','volume','input'],['pause-volume','volume','input'],['setting-quality','quality','change']]) {
     $(`#${id}`).addEventListener(eventName,event=>{
       save.settings[key] = ['volume','radioVolume'].includes(key) ? Number(event.target.value)/100 : ['quality','radioStation'].includes(key) ? event.target.value : event.target.checked;
       if(key==='radio'&&save.settings.radio){save.settings.music=false;save.settings.sound=true;}

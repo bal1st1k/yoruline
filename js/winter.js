@@ -39,6 +39,34 @@
     }
   }
 
+  class Snowdrifts{
+    constructor(){
+      this.selector='#menu-shell .topbar, #modal-backdrop > .modal:not(.photo-modal), .race-mode-grid button, .mp-panel, .records-panel, .case-panel, .onboarding-card, .track-card, .car-card, .engine-card';
+    }
+    init(){
+      if(typeof document==='undefined')return;
+      const scan=node=>{
+        if(node.nodeType!==1)return;
+        if(node.matches(this.selector))this.attach(node);
+        node.querySelectorAll(this.selector).forEach(el=>this.attach(el));
+      };
+      scan(document.documentElement);
+      this.observer=new MutationObserver(records=>{
+        for(const record of records)for(const node of record.addedNodes)scan(node);
+      });
+      this.observer.observe(document.body,{childList:true,subtree:true});
+    }
+    attach(el){
+      if(el.dataset.snowdrift)return;
+      el.dataset.snowdrift='1';
+      if(root.getComputedStyle(el).position==='static')el.classList.add('snowdrift-host');
+      const cap=document.createElement('span');
+      cap.className='winter-snowdrift';cap.setAttribute('aria-hidden','true');
+      cap.innerHTML='<svg viewBox="0 0 300 20" preserveAspectRatio="none" focusable="false"><path class="drift-base" d="M0 18 Q8 13 22 14 Q34 5 52 11 Q67 15 78 10 Q96 1 113 8 Q128 13 143 9 Q157 5 171 11 Q185 14 199 7 Q216 0 231 8 Q248 15 261 10 Q278 7 290 14 L300 18 L300 20 L0 20Z"/><path class="drift-light" d="M4 17 Q13 13 23 15 Q35 7 51 12 Q66 16 79 11 Q96 3 112 9 Q128 15 144 10 Q157 7 171 12 Q186 16 200 8 Q216 2 231 9 Q248 16 262 11 Q277 9 290 15 Q277 12 262 14 Q246 18 230 12 Q215 6 201 11 Q185 19 170 15 Q154 10 144 13 Q127 18 111 12 Q95 6 80 14 Q65 18 50 15 Q35 10 23 17Z"/></svg>';
+      el.appendChild(cap);
+    }
+  }
+
   class Garlands{
     constructor(){this.started=false;this.items=[];this.observer=null;this.onResize=()=>this.items.forEach(item=>this.draw(item));}
     init(){
@@ -249,8 +277,8 @@
     }
   }
 
-  root.NDWinter={Snow,Garlands,GarageSprites};
-  const boot=()=>{new Garlands().init();new GarageSprites().init();};
+  root.NDWinter={Snow,Snowdrifts,Garlands,GarageSprites};
+  const boot=()=>{new Garlands().init();new GarageSprites().init();new Snowdrifts().init();};
   if(typeof document==='undefined')return;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })(globalThis);
