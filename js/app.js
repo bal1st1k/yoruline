@@ -8,10 +8,10 @@
   const STORAGE_KEY = 'neon-drift.garage.v1';
   const MP_NAME_KEY = 'neon-drift.mp.name';
   const MP_ENDPOINT_KEY = 'neon-drift.mp.endpoint';
-  const APP_VERSION = '5.1.2';
+  const APP_VERSION = '5.1.3';
   const NEWS_SEEN_KEY = 'neon-drift.news.seen';
   const RELEASE_NOTES = [
-    { title: 'Что нового', text: 'Теперь окно показывает только изменения текущего обновления.' }
+    { title: 'Три машины для старта', text: 'Новые игроки сразу получают бесплатные Suzuki Alto Works RS-R, Toyota Corolla Levin AE91 и Toyota Starlet KP61.' }
   ];
   const raceModes = { race:'Обычная гонка', 'time-attack':'Time Attack', duel:'Cat & Mouse', random:'Случайный старт' };
   const weatherNames = { dry:'Сухо', rain:'Дождь', fog:'Туман' };

@@ -150,8 +150,8 @@ function engineChecks() {
     }
     assert.equal(createTrack('missing').id, 'akina');
   });
-  check('the supplied 66 cars, 56 engines and 11 upgrades form a complete usable catalogue', () => {
-    assert.equal(cars.length, 66); assert.equal(engines.length, 56); assert.equal(upgrades.length, 11);
+  check('the supplied 69 cars, 59 engines and 11 upgrades form a complete usable catalogue', () => {
+    assert.equal(cars.length, 69); assert.equal(engines.length, 59); assert.equal(upgrades.length, 11);
     assert.equal(cars.find(car=>!car.shopExclusive).id, 'ae85');
     assert.equal(new Set(cars.map(car => car.id)).size, cars.length);
     for (let i = 0; i < cars.length; i++) {
@@ -705,7 +705,7 @@ function documentChecks() {
     assert.match(html, /js\/multiplayer\.js\?v=5\.0\.2/);
     assert.match(multiplayer, /PRODUCTION_ENDPOINT\s*=\s*'wss:\/\/yoruline-online\.onrender\.com\/ws'/);
     assert.match(html, /js\/app\.js\?v=5\.0\.8/);
-    assert.match(app, /const APP_VERSION = '5\.1\.2'/);
+    assert.match(app, /const APP_VERSION = '5\.1\.3'/);
     assert.match(app, /version:APP_VERSION/);
     assert.match(app, /NDMultiplayer\.Client/);
     assert.match(app, /RouteMapView/);
@@ -823,7 +823,7 @@ function documentChecks() {
   check('version three defaults and schema mismatches restore the starter touge garage', () => {
     const clean = plain(defaults());
     assert.equal(clean.version, 3); assert.equal(clean.credits, 1200);
-    assert.deepEqual(clean.owned, ['ae85']); assert.equal(clean.selectedCar, 'ae85');
+    assert.deepEqual(clean.owned, ['ae85', 'alto-works-cc72v', 'ae91', 'kp61']); assert.equal(clean.selectedCar, 'ae85');
     assert.equal(clean.selectedTrack, 'akina');
     assert.deepEqual(clean.inventory, { cases: { street: 0, s2000: 0, 'ae86-akina':0, 'ae86-project-d':0, legends:0,brothers:0,roadster:0,mercedes:0,blackbird:0,italy:0,mustang:0,bmw:0,vw:0,audi:0,tlt:0 }, cards: {} });
     for (const car of core.cars) assert.deepEqual(clean.equippedCards[car.id], {});

@@ -17,7 +17,7 @@
   const defaultTrack = tracks.some(track => track.id === 'akina') ? 'akina' : tracks[0].id;
   function defaults() {
     return {
-      schema: 'neon-drift', version: 3, credits: 1200, owned: [baseId], selectedCar: baseId, selectedTrack: defaultTrack,
+      schema: 'neon-drift', version: 3, credits: 1200, owned: [baseId, 'alto-works-cc72v', 'ae91', 'kp61'], selectedCar: baseId, selectedTrack: defaultTrack,
       upgrades: Object.fromEntries(cars.map(car => [car.id, Object.fromEntries(upgrades.map(upgrade => [upgrade.id, 0]))])),
       paints: {},
       selectedEngines: Object.fromEntries(cars.map(car => [car.id, car.stockEngineId])),

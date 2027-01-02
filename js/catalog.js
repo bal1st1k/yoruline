@@ -44,6 +44,12 @@
       'Рядная турбо-шестёрка Supra. Одна подтверждённая котировка; наличие и комплектность требуют уточнения у продавца.'],
     ['3au', '3A-U', 80, 189, [600, 1400], 'estimate', null,
       'Штатный мотор AE85. Масса сохранена из пользовательской таблицы; цена оценочная.'],
+    ['f5a-turbo', 'F5A Turbo', 64, 60, [0, 0], 'stock-only', null,
+      'Штатный мотор Suzuki Alto Works RS-R. Внутриигровая масса двигателя — оценка; свап отключён.'],
+    ['5a-f', '5A-F', 85, 126, [0, 0], 'stock-only', null,
+      'Штатный мотор Toyota Corolla Levin AE91. Масса двигателя взята как внутриигровая оценка; свап отключён.'],
+    ['4k-u', '4K-U', 72, 105, [0, 0], 'stock-only', null,
+      'Штатный мотор Toyota Starlet KP61. Внутриигровая масса двигателя — оценка; свап отключён.'],
     ['4age', '4A-GE 16V', 130, 111, [3250, 3250], 'offer',
       'https://partnests.com/engine/toyota-4a-ge-engine-for-sale/',
       'Предложение семейства 4A-GE; продавец предлагает уточнять 16-клапанную версию перед покупкой.'],
@@ -109,7 +115,7 @@
   ];
   const engines = engineRows.map(([id, name, powerHp, weightKg, referenceUsd, priceBasis, sourceUrl, description]) => ({
     id, name, powerHp, weightKg, referenceUsd, priceBasis, sourceUrl, description,
-    gamePrice: (id === 'trd-4age' ? 12000 : round50((referenceUsd[0] + referenceUsd[1]) / 2 * discount)), swapAllowed: !id.startsWith('vw-') && !['cepa','s14b25','s50b32','s54b32','modular-46-3v','182-b6','ar67203','ar16102','835a8','4ageu','vq35de','m102-992','type-930-60'].includes(id), offerDate: ['1jz-gte','3sge','4age','1g-fe','2jz-ge','k20a','bp-ve','b6-ze','l24','vq35de'].includes(id) ? '2026-10-30' : ['f20c','4ageu','trd-4age'].includes(id) ? '2026-10-28' : offerDate
+    gamePrice: (id === 'trd-4age' ? 12000 : round50((referenceUsd[0] + referenceUsd[1]) / 2 * discount)), swapAllowed: !id.startsWith('vw-') && !['cepa','s14b25','s50b32','s54b32','modular-46-3v','182-b6','ar67203','ar16102','835a8','4ageu','vq35de','m102-992','type-930-60','f5a-turbo','5a-f','4k-u'].includes(id), offerDate: ['1jz-gte','3sge','4age','1g-fe','2jz-ge','k20a','bp-ve','b6-ze','l24','vq35de'].includes(id) ? '2026-10-30' : ['f20c','4ageu','trd-4age'].includes(id) ? '2026-10-28' : offerDate
   }));
   // Игровые параметры и палитры из техпаспорта «Тольяттинский цех».
   const vazRows = [
@@ -289,6 +295,12 @@
     ['s2000', 'Honda S2000 (AP1)', 'Honda', 'FR', 'f20c', 250, 1240, 's2000-sprite.jpg'],
     ['ae85', 'Toyota Corolla Levin SR (AE85)', 'Toyota', 'FR', '3au', 80, 900,
       'ae85-sprite-original.jpg'],
+    ['alto-works-cc72v', 'Suzuki Alto Works RS-R (CC72V)', 'Suzuki', 'AWD', 'f5a-turbo', 64, 650,
+      'assets/source/starter-cars/alto-works-cc72v.jpg'],
+    ['ae91', 'Toyota Corolla Levin (AE91)', 'Toyota', 'FF', '5a-f', 85, 940,
+      'assets/source/starter-cars/ae91.jpg'],
+    ['kp61', 'Toyota Starlet (KP61)', 'Toyota', 'FR', '4k-u', 72, 730,
+      'assets/source/starter-cars/kp61.jpg'],
     ['ae86', 'Toyota Sprinter Trueno GT-APEX (AE86)', 'Toyota', 'FR', '4age', 130, 960,
       'ae86-sprite.jpg'],
     ['s13', "Nissan Silvia K's (S13)", 'Nissan', 'FR', 'ca18det', 175, 1120,
@@ -365,7 +377,9 @@
     };
   }
   const stockLevels = { gearbox: 0, tires: 0, suspension: 0, differential: 0, nitro: 0 };
+  const starterCarIds = new Set(['alto-works-cc72v','ae91','kp61']);
   const cars = carRows.map(([id, name, brand, drivetrain, stockEngineId, stockPowerHp, weightKg, sprite]) => {
+    const starterCar = starterCarIds.has(id);
     const powerToWeight = stockPowerHp / weightKg;
     const vaz=vazModels[id];
     if(vaz)return {id,name,brand,drivetrain,stockEngineId,stockEngineLabel:engineById[stockEngineId].name,stockPowerHp,weightKg,
@@ -387,12 +401,12 @@
     const exclusive = audi || id === 's2000' || !!edition || legend || brother || pityOnly || roadster || mercedes || blackbird || italian || mustang || bmw || !!vw;
     return {
       id, name, brand, drivetrain, stockEngineId, stockEngineLabel, stockPowerHp, weightKg,
-      sprite: audi||vw||bmw||mustang||italian||mercedes||blackbird?sprite:updateSprites[id]?'for promt/major update 4.0/машины реворк/'+updateSprites[id]:roadster?sprite:pityOnly?'for promt/гарант/'+sprite:id==='altezza'?'for promt/«Заокеанские братья»/altezza-sprite.jpg':brother?'for promt/«Заокеанские братья»/'+sprite:legend ? 'for promt/легенды интернета/' + sprite : edition ? 'for promt/призрак акины/' + sprite : id === 's2000' ? 'for promt/S2000/' + sprite : spriteRoot + sprite,
-      raceSprite: audi||vw ? sprite : `assets/cars/${id}${updateSprites[id] ? '-v4' : revisedSprites.has(id) ? '-v2' : ''}.png`,
-      spriteAngle: audi||vw ? 0 : leftFacingSprites.has(id) ? Math.PI : downFacingSprites.has(id) ? Math.PI / 2 : -Math.PI / 2,
+      sprite: starterCar ? sprite : audi||vw||bmw||mustang||italian||mercedes||blackbird?sprite:updateSprites[id]?'for promt/major update 4.0/машины реворк/'+updateSprites[id]:roadster?sprite:pityOnly?'for promt/гарант/'+sprite:id==='altezza'?'for promt/«Заокеанские братья»/altezza-sprite.jpg':brother?'for promt/«Заокеанские братья»/'+sprite:legend ? 'for promt/легенды интернета/' + sprite : edition ? 'for promt/призрак акины/' + sprite : id === 's2000' ? 'for promt/S2000/' + sprite : spriteRoot + sprite,
+      raceSprite: starterCar ? `assets/cars/${id}.png` : audi||vw ? sprite : `assets/cars/${id}${updateSprites[id] ? '-v4' : revisedSprites.has(id) ? '-v2' : ''}.png`,
+      spriteAngle: starterCar||audi||vw ? 0 : leftFacingSprites.has(id) ? Math.PI : downFacingSprites.has(id) ? Math.PI / 2 : -Math.PI / 2,
       ...(audi ? {paint:'LZ3M'} : vw ? {paint:vw.paint} : {}),
       powerToWeight, hpPerTonne: powerToWeight * 1000,
-      price: audi?44000:vw?vw.price:bmw?({'m3-e30':46000,'m3-e36':39000,'m3-e46':49000})[id]:mustang?32000:italian?({'fiat-coupe':24000,'alfa-155':26000,'alfa-gtv':28000,'delta-evo2':42000})[id]:blackbird?62000:mercedes?48000:roadster?12000:brother?({is200:23000,is300:27000})[id]:legend ? ({fd2:31000,nb8c:15000,s30:39000,z33:29000})[id] : id === 's2000' ? 43000 : id === 'ae86-akina' ? 23000 : id === 'ae86-project-d' ? 54000 : Math.round((6000 * Math.pow(powerToWeight / (80 / 900), 2)) / 100) * 100,
+      price: starterCar?0:audi?44000:vw?vw.price:bmw?({'m3-e30':46000,'m3-e36':39000,'m3-e46':49000})[id]:mustang?32000:italian?({'fiat-coupe':24000,'alfa-155':26000,'alfa-gtv':28000,'delta-evo2':42000})[id]:blackbird?62000:mercedes?48000:roadster?12000:brother?({is200:23000,is300:27000})[id]:legend ? ({fd2:31000,nb8c:15000,s30:39000,z33:29000})[id] : id === 's2000' ? 43000 : id === 'ae86-akina' ? 23000 : id === 'ae86-project-d' ? 54000 : Math.round((6000 * Math.pow(powerToWeight / (80 / 900), 2)) / 100) * 100,
       shopExclusive: exclusive, pityOnly, swapLocked: audi||!!vw||bmw||mustang||italian||mercedes||blackbird, tuningLocked: !audi && !vw && !bmw && !italian && exclusive && !pityOnly && !brother && !roadster && !mercedes && !blackbird && (!legend || id === 'z33'), edition, team: audi?'Городской спорткласс':vw?'Народный калибр':bmw?'BMW Motorsport':mustang?'American Pony':italian?'Salone Italiano':blackbird?'Blackbird Spec':mercedes?'HOMOLOGATION 502':roadster?'Always the Answer':pityOnly?'Гарант':brother?'USDM Brothers':legend ? 'Legends of the Internet' : id === 's2000' ? 'Purple Shadow' : '', showcaseId: audi?'audi-showcase':vw?'vw-showcase':bmw?'bmw-showcase':mustang?'mustang-showcase':italian?'italy-showcase':blackbird?'blackbird-showcase':mercedes?'mercedes-showcase':roadster?'roadster-showcase':pityOnly?'pity-showcase':brother?'brothers-showcase':legend ? 'legends-showcase' : edition ? 'takumi-showcase' : 's2000-showcase',
       tag: `${drivetrain} / ${stockPowerHp} PS`, color: colors[brand],
       stats: buildStats(stockPowerHp, weightKg, drivetrain, stockLevels),

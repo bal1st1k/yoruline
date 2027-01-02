@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="css/mercedes.css?v=4.0.2">
   <link rel="stylesheet" href="css/loot-opening.css?v=3.14.0">
   <link rel="stylesheet" href="css/multiplayer.css?v=5.0.0">
-  <script src="js/catalog.js?v=4.4.31" defer></script>
+  <script src="js/catalog.js?v=4.4.32" defer></script>
   <script src="js/tuning-cards.js?v=4.0.3" defer></script>
   <script src="js/tracks.js?v=4.0.4" defer></script>
   <script src="js/traffic.js" defer></script>
@@ -44,7 +44,7 @@
   <script src="js/tlt.js?v=3" defer></script>
   <script src="js/garage.js?v=4.4.33" defer></script>
   <script src="js/multiplayer.js?v=5.0.2" defer></script>
-  <script src="js/app.js?v=5.0.8" defer></script>
+  <script src="js/app.js?v=5.0.9" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -147,8 +147,8 @@
                 <p id="race-setup-note" role="status">Погода применяется к выбранной трассе.</p>
               </div>
             </section>
-            <div class="hero-actions"><button class="button button-lime" id="start-race">НА СТАРТ <svg><use href="#i-arrow"/></svg></button><button class="button button-outline" data-nav="garage">ГАРАЖ <span data-car-count>66</span></button><a class="button button-outline hero-route-link" href="#track-grid">ВЫБРАТЬ МАРШРУТ</a></div>
-            <div class="hero-facts"><div><strong data-touge-count>16</strong><span>ТОГЕ</span></div><div><strong data-car-count>66</strong><span>МАШИН</span></div><div><strong data-engine-count>56</strong><span>МОТОРОВ</span></div></div>
+            <div class="hero-actions"><button class="button button-lime" id="start-race">НА СТАРТ <svg><use href="#i-arrow"/></svg></button><button class="button button-outline" data-nav="garage">ГАРАЖ <span data-car-count>69</span></button><a class="button button-outline hero-route-link" href="#track-grid">ВЫБРАТЬ МАРШРУТ</a></div>
+            <div class="hero-facts"><div><strong data-touge-count>16</strong><span>ТОГЕ</span></div><div><strong data-car-count>69</strong><span>МАШИН</span></div><div><strong data-engine-count>59</strong><span>МОТОРОВ</span></div></div>
             <button class="text-button hero-shop-link" data-nav="shop"><svg><use href="#i-shop"/></svg> МАГАЗИН / КЕЙСЫ И ДЕТАЛИ <svg><use href="#i-arrow"/></svg></button>
           </div>
           <div class="hero-visual" id="hero-visual">
@@ -281,10 +281,10 @@
       </section>
 
       <section id="view-garage" class="page" aria-labelledby="garage-title" hidden>
-        <div class="page-heading"><div><span class="eyebrow">ТВОЙ ГАРАЖ / <span data-car-count>66</span> МОДЕЛЕЙ</span><h1 id="garage-title">ЖЕЛЕЗО С<br><span>ХАРАКТЕРОМ.</span></h1></div><p>Мощность решает. Масса имеет значение.<br>Собери машину под любой маршрут.</p></div>
-        <section class="owned-garage" aria-labelledby="owned-garage-title"><div class="owned-garage-heading"><h2 id="owned-garage-title">МОИ МАШИНЫ <span id="owned-car-count">1</span></h2><p>Выбери машину для заезда</p></div><div id="owned-car-list" class="owned-car-list" role="group" aria-label="Машины игрока"></div></section>
+        <div class="page-heading"><div><span class="eyebrow">ТВОЙ ГАРАЖ / <span data-car-count>69</span> МОДЕЛЕЙ</span><h1 id="garage-title">ЖЕЛЕЗО С<br><span>ХАРАКТЕРОМ.</span></h1></div><p>Мощность решает. Масса имеет значение.<br>Собери машину под любой маршрут.</p></div>
+        <section class="owned-garage" aria-labelledby="owned-garage-title"><div class="owned-garage-heading"><h2 id="owned-garage-title">МОИ МАШИНЫ <span id="owned-car-count">4</span></h2><p>Выбери машину для заезда</p></div><div id="owned-car-list" class="owned-car-list" role="group" aria-label="Машины игрока"></div></section>
         <div id="build-summary" class="build-summary"></div>
-        <div class="garage-tabs" role="group" aria-label="Раздел гаража"><button data-garage-tab="cars" class="active" aria-pressed="true">АВТОСАЛОН <span data-car-count>66</span></button><button data-garage-tab="workshop" aria-pressed="false">МАСТЕРСКАЯ <span>11</span></button><button data-garage-tab="engines" aria-pressed="false">СВАП МОТОРА <span data-engine-count>56</span></button><button data-garage-tab="inventory" aria-pressed="false">ИНВЕНТАРЬ <span data-case-count>0</span></button></div>
+        <div class="garage-tabs" role="group" aria-label="Раздел гаража"><button data-garage-tab="cars" class="active" aria-pressed="true">АВТОСАЛОН <span data-car-count>69</span></button><button data-garage-tab="workshop" aria-pressed="false">МАСТЕРСКАЯ <span>11</span></button><button data-garage-tab="engines" aria-pressed="false">СВАП МОТОРА <span data-engine-count>59</span></button><button data-garage-tab="inventory" aria-pressed="false">ИНВЕНТАРЬ <span data-case-count>0</span></button></div>
         <div id="garage-pane-cars" class="garage-pane"><div class="catalog-toolbar"><label class="search-box"><span class="sr-only">Поиск машины</span><input type="search" id="car-search" placeholder="Модель или кузов…" autocomplete="off"></label><label><span class="sr-only">Марка</span><select id="car-brand"><option value="all">Все марки</option></select></label><label><span class="sr-only">Сортировать машины</span><select id="car-sort"><option value="ratio">По л.с./кг ↑</option><option value="ratio-desc">По л.с./кг ↓</option><option value="name">По названию</option></select></label><button class="filter-button" id="owned-filter" aria-pressed="false">МОИ МАШИНЫ</button></div><div class="catalog-caption"><span id="car-results-count"></span><span>ЦЕНА КУЗОВА · ХАРАКТЕРИСТИКИ В СТОКЕ</span></div><div id="car-grid" class="car-grid"></div><div class="pagination" id="car-pagination"></div></div>
         <div id="garage-pane-workshop" class="garage-pane" hidden><div class="section-heading"><div><span class="eyebrow">ТЮНИНГ / <span id="upgrade-car-name"></span></span><h2>Каждая деталь решает<span>.</span></h2></div><span class="section-note">УЛУЧШЕНИЯ СОХРАНЯЮТСЯ ПРИ СВАПЕ</span></div><p class="economy-note">Детали устанавливаются карточками из кейсов. Синяя — уровень 1, жёлтая — 2, красная — 3. Уровни одного слота не суммируются. Прежние оплаченные улучшения остаются базой сборки.</p><div id="upgrade-grid" class="card-slot-grid"></div></div>
         <div id="garage-pane-engines" class="garage-pane" hidden><div class="section-heading"><div><span class="eyebrow">ДРУГОЙ МОТОР. ДРУГОЙ ХАРАКТЕР.</span><h2>Сердце твоей сборки<span>.</span></h2></div><span class="section-note">ДОСТУПНОСТЬ СВАПА ЗАВИСИТ ОТ МОТОРА</span></div><div class="economy-note">Не каждый мотор доступен для свапа: недоступные показаны в полном каталоге. Купленный мотор остаётся у этой машины; повторная установка бесплатна. <details class="engine-price-details"><summary>Как рассчитываются цены</summary><p>Ориентиры в долларах — цены продавцов или оценка по семейству. Игровая цена снижена для баланса и ограничена 75% цены машины.</p></details></div><aside id="vaz-swap-summary" hidden></aside><div id="engine-toolbar" class="engine-toolbar"><label><span class="filter-label">Совместимость</span><select id="engine-compatibility"><option value="compatible">Можно установить на эту машину</option><option value="all">Все моторы каталога</option></select></label><label><span class="filter-label">Тип</span><select id="engine-type"><option value="all">Все типы</option><option value="na">Атмосферные (NA)</option><option value="turbo">Турбо</option><option value="rotary">Роторные</option><option value="v8">V8</option></select></label><label><span class="filter-label">Сортировка</span><select id="engine-sort"><option value="name">По названию</option><option value="weight-asc">По весу: лёгкие сначала</option><option value="weight-desc">По весу: тяжёлые сначала</option><option value="power-asc">По мощности: меньше сначала</option><option value="power-desc">По мощности: больше сначала</option></select></label><span id="engine-results-count" class="engine-results-count"></span></div><div id="engine-grid" class="engine-grid"></div><a class="text-button source-document" href="ECONOMY.md" target="_blank" rel="noopener">ФОРМУЛЫ И ИСТОЧНИКИ ЦЕН ↗</a></div>
